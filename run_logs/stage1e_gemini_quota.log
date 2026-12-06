@@ -1,0 +1,33 @@
+python3 -m taskfactory run --no-docker
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+[tesseract] 2428 existing tests pass at base
+[tesseract] model cache hit ee3973f2790e090e46f56e7c.json (propose)
+[tesseract] proposed 9, kept 7, chosen 5
+[tesseract] model cache hit d27983beda8592efa28f28c0.json (generate:mutually_exclusive_option_groups:0)
+[tesseract] mutually_exclusive_option_groups attempt 0: rejected
+[tesseract] mutually_exclusive_option_groups attempt 1: rejected
+[tesseract] model cache hit c006e140b1df45a061e558ee.json (generate:mutually_exclusive_option_groups:2)
+[tesseract] mutually_exclusive_option_groups attempt 2: rejected
+[tesseract] regex_param_type attempt 0: rejected
+[tesseract] network error The read operation timed out, waiting 5s
+[tesseract] regex_param_type attempt 1: rejected
+[tesseract] model cache hit 1afccf8fbabde8dbb2b5cef9.json (generate:regex_param_type:2)
+[tesseract] regex_param_type attempt 2: rejected
+[tesseract] prompt_response_mocking attempt 0: rejected
+[tesseract] prompt_response_mocking attempt 1: rejected
+[tesseract] prompt_response_mocking attempt 2: rejected
+[tesseract] custom_help_sections attempt 0: rejected
+[tesseract] custom_help_sections attempt 1: rejected
+[tesseract] custom_help_sections attempt 2: rejected
+[tesseract] dynamic_shell_completion attempt 0: accepted
+[tesseract] clarity dynamic_shell_completion run 1: reward 1.0
+[tesseract] weak dynamic_shell_completion run 1: reward 0.0
+[tesseract] HTTP 429, waiting 5s (retry 1/8): [{
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error
+[tesseract] HTTP 429, waiting 10s (retry 2/8): [{
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error
+make: *** [Makefile:18: all-no-docker] Terminated

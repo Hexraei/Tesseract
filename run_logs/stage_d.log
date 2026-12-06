@@ -1,0 +1,50 @@
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+[tesseract] 2428 existing tests pass at base
+[tesseract] using 3 given specs from /tmp/claude-1000/s/468038421883/scratchpad/run/retry4.json
+[tesseract] model cache hit d27983beda8592efa28f28c0.json (generate:mutually_exclusive_option_groups:0)
+[tesseract] mutually_exclusive_option_groups attempt 0: rejected
+[tesseract] model cache hit b868d2db9034649caeb35bd1.json (generate:mutually_exclusive_option_groups:1)
+[tesseract] mutually_exclusive_option_groups attempt 1: rejected
+[tesseract] model cache hit 42ee9c5ccff59f1c85cca1f4.json (generate:mutually_exclusive_option_groups:2)
+[tesseract] mutually_exclusive_option_groups attempt 2: rejected
+[tesseract] model cache hit 42ee9c5ccff59f1c85cca1f4.json (generate:mutually_exclusive_option_groups:3)
+[tesseract] mutually_exclusive_option_groups attempt 3: rejected
+[tesseract] model cache hit b2f13ef2ec2322d667b4a100.json (generate:regex_param_type:0)
+[tesseract] regex_param_type attempt 0: rejected
+[tesseract] model cache hit b20b30f4db72a4a261e2a0f1.json (generate:regex_param_type:1)
+[tesseract] regex_param_type attempt 1: rejected
+[tesseract] model cache hit 364ce36b3a9665ba931c5b81.json (generate:regex_param_type:2)
+[tesseract] regex_param_type attempt 2: rejected
+[tesseract] regex_param_type attempt 3: rejected
+[tesseract] model cache hit b29ae56c629c19cbc789b067.json (generate:option_value_transformer:0)
+[tesseract] option_value_transformer attempt 0: rejected
+[tesseract] model cache hit af456117b5cdcd1f412863a2.json (generate:option_value_transformer:1)
+[tesseract] option_value_transformer attempt 1: rejected
+[tesseract] model cache hit af456117b5cdcd1f412863a2.json (generate:option_value_transformer:2)
+[tesseract] option_value_transformer attempt 2: rejected
+[tesseract] model cache hit af456117b5cdcd1f412863a2.json (generate:option_value_transformer:3)
+[tesseract] option_value_transformer attempt 3: rejected
+# Tesseract run report
+
+Base: click 8.5.1. Pass marks (proposed): mutation kill rate >= 0.7, pair distance >= 0.5, oracle stable over 3 runs.
+
+| Task | Category | Local pre-check | Dup check | Leak check | Mutation kill | nop = 0 | oracle = 1 x3 | Clarity solver | Difficulty |
+|---|---|---|---|---|---|---|---|---|---|
+
+Variation: min pair distance None, mean None, 0 distinct categories.
+
+Clarity solver: a second model gets only instruction.md and a source excerpt; the score is its reward under the Harbor rule (1.0 = its change passed all feature tests and no old test broke). Difficulty: weak and strong solver pass rates (proposed thresholds in difficulty.py). Both read 'not run' unless TF_CLARITY=1 or the two model variables were set.
+
+Dropped candidates (rejected by the pipeline, not hand-fixed):
+
+- mutually_exclusive_option_groups: no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0)
+The first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:
+--- exact text of
+- regex_param_type: no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/types.py (matched 0)
+The first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:
+--- exact text o
+- option_value_transformer: no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0)
+The first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:
+--- exact text of
+
+exit=0

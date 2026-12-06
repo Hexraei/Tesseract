@@ -1,0 +1,57 @@
+[
+ {
+  "anchors": [
+   "Option",
+   "Group",
+   "option"
+  ],
+  "category": "option_behavior",
+  "files": [
+   "src/click/core.py",
+   "src/click/decorators.py"
+  ],
+  "id": "mutually_exclusive_option_groups",
+  "new_symbols": [
+   "OptionGroup",
+   "mutually_exclusive"
+  ],
+  "summary": "Add an OptionGroup class and a mutually_exclusive() decorator to declare sets of options where at most one may be used per invocation. The parser validates the constraint and produces a clear error message naming the conflicting options. Existing commands without groups are unaffected.",
+  "title": "Mutually exclusive option groups"
+ },
+ {
+  "anchors": [
+   "ParamType",
+   "Choice",
+   "convert"
+  ],
+  "category": "parameter_type",
+  "files": [
+   "src/click/types.py"
+  ],
+  "id": "regex_param_type",
+  "new_symbols": [
+   "RegexParamType",
+   "Regex"
+  ],
+  "summary": "Introduce RegexParamType that validates values against a compiled regular expression and optionally returns the match object or captured groups as a tuple. It supports a `pattern` argument (str or compiled regex) and a `group` parameter to select which group(s) to return. Shell completion suggests the pattern description.",
+  "title": "Regex parameter type with capture groups"
+ },
+ {
+  "id": "option_value_transformer",
+  "title": "Post-parsing option value transformation",
+  "category": "option_behavior",
+  "files": [
+   "src/click/core.py"
+  ],
+  "new_symbols": [
+   "Option.transform",
+   "Option.transform_callback"
+  ],
+  "anchors": [
+   "Option.process_value",
+   "Option.callback",
+   "Parameter.consume_value"
+  ],
+  "summary": "Add an optional transform parameter to Option that receives the already-validated value and returns a transformed version (e.g., path expansion, case normalization). The transform runs after type conversion and callbacks, enabling reusable value post-processing without custom ParamType subclasses. It is distinct from the existing callback which runs during parsing."
+ }
+]

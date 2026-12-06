@@ -1,0 +1,38 @@
+[
+ {
+  "id": "typed_context_object",
+  "title": "Typed context object storage and retrieval",
+  "category": "context_feature",
+  "files": [
+   "src/click/core.py"
+  ],
+  "new_symbols": [
+   "Context.get_typed_obj",
+   "Context.set_typed_obj"
+  ],
+  "anchors": [
+   "Context.ensure_object",
+   "Context.find_object",
+   "Context.obj"
+  ],
+  "summary": "Add generic-typed helpers get_typed_obj(T) and set_typed_obj(obj) to Context for type-safe storage and retrieval of the context object. They wrap the existing obj attribute with runtime type checking and optional default factory, improving IDE support and reducing casting in user code. The underlying obj attribute remains unchanged."
+ },
+ {
+  "id": "option_value_transformer",
+  "title": "Post-parsing option value transformation",
+  "category": "option_behavior",
+  "files": [
+   "src/click/core.py"
+  ],
+  "new_symbols": [
+   "Option.transform",
+   "Option.transform_callback"
+  ],
+  "anchors": [
+   "Option.process_value",
+   "Option.callback",
+   "Parameter.consume_value"
+  ],
+  "summary": "Add an optional transform parameter to Option that receives the already-validated value and returns a transformed version (e.g., path expansion, case normalization). The transform runs after type conversion and callbacks, enabling reusable value post-processing without custom ParamType subclasses. It is distinct from the existing callback which runs during parsing."
+ }
+]

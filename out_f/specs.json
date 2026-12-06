@@ -1,0 +1,42 @@
+{
+  "candidates": 2,
+  "chosen": [
+    {
+      "anchors": [
+        "get_current_context",
+        "push_context",
+        "resolve_color_default"
+      ],
+      "category": "context_feature",
+      "files": [
+        "src/click/globals.py"
+      ],
+      "id": "context_envvar_prefix",
+      "new_symbols": [
+        "envvar_prefix",
+        "push_envvar_prefix",
+        "pop_envvar_prefix"
+      ],
+      "summary": "Introduce a thread-local stack for environment variable prefixes managed via push_envvar_prefix/pop_envvar_prefix context managers. Parameter.envvar lookup automatically uses the current prefix, allowing nested commands to have distinct envvar namespaces.",
+      "title": "Per-Context Environment Variable Prefix"
+    },
+    {
+      "anchors": [
+        "prompt",
+        "confirm"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/termui.py"
+      ],
+      "id": "prompt_default_factory",
+      "new_symbols": [
+        "prompt_default_factory"
+      ],
+      "summary": "Allow prompt() to accept a callable as default that is invoked each time the prompt is shown. This enables dynamic defaults like timestamps, random values, or context-aware suggestions without pre-computing them.",
+      "title": "Callable Default Factory for Prompt"
+    }
+  ],
+  "from": "/tmp/claude-1000/s/468038421883/scratchpad/run/specs_f.json",
+  "rejected": []
+}

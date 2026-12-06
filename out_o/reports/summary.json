@@ -1,0 +1,19 @@
+{
+  "dropped": [
+    {
+      "id": "context_envvar_prefix",
+      "reason": "no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:\n--- exact text of"
+    },
+    {
+      "id": "cli_runner_env_context",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_cli_runner_env_context.py::test_cli_runner_env_basic, tests/test_feature_cli_runner_env_context.py::test_cli_runner_env_kwargs_precedence, tests"
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

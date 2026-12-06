@@ -1,0 +1,19 @@
+{
+  "dropped": [
+    {
+      "id": "prompt_default_factory",
+      "reason": "no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/termui.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:\n--- exact text "
+    },
+    {
+      "id": "completion_item_hidden",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_completion_item_hidden.py::test_bash_completion_filters_hidden, tests/test_feature_completion_item_hidden.py::test_shell_complete_filters_hidden"
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

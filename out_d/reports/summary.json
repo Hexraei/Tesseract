@@ -1,0 +1,23 @@
+{
+  "dropped": [
+    {
+      "id": "mutually_exclusive_option_groups",
+      "reason": "no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:\n--- exact text of"
+    },
+    {
+      "id": "regex_param_type",
+      "reason": "no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/types.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:\n--- exact text o"
+    },
+    {
+      "id": "option_value_transformer",
+      "reason": "no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:\n--- exact text of"
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

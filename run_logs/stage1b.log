@@ -1,0 +1,22 @@
+python3 -m taskfactory run --no-docker
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+[tesseract] 2428 existing tests pass at base
+[tesseract] proposed 9, kept 7, chosen 5
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hexraei/Projects/Tesseract/taskfactory/__main__.py", line 2, in <module>
+    main()
+  File "/home/hexraei/Projects/Tesseract/taskfactory/cli.py", line 60, in main
+    cards, var, dropped = build()
+                          ^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/cli.py", line 15, in build
+    it = generate.generate(clone, spec, p2p)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/generate.py", line 51, in generate
+    text = llm.complete(SYSTEM, build_prompt(clone, spec, feedback), tag=f"generate:{spec['id']}:{attempt}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/llm.py", line 117, in complete
+    raise RuntimeError(f"model returned an empty answer ({tag})")
+RuntimeError: model returned an empty answer (generate:mutually_exclusive_option_groups:0)
+make: *** [Makefile:18: all-no-docker] Error 1

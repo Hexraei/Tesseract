@@ -1,0 +1,51 @@
+{
+  "attempts_used": 1,
+  "category": "shell_completion",
+  "clarity": {
+    "ran": false,
+    "reason": "TF_CLARITY not set to 1"
+  },
+  "difficulty": {
+    "ran": false,
+    "reason": "TF_WEAK_MODEL / TF_STRONG_MODEL not set"
+  },
+  "docker": {
+    "nop_ok": true,
+    "nop_reward": 0.0,
+    "oracle_ok": true,
+    "oracle_rewards": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "oracle_stable": true
+  },
+  "duplicate_check": {
+    "against": [
+      "8.5.1",
+      "upstream main"
+    ],
+    "checked": [
+      "CompletionContext",
+      "DynamicCompleter"
+    ],
+    "ok": true
+  },
+  "leak_check": {
+    "ok": true,
+    "problems": []
+  },
+  "local_precheck": {
+    "existing_tests_unbroken": true,
+    "fail_before_pass_after": true,
+    "feature_tests": 4
+  },
+  "mutation": {
+    "kill_rate": 1.0,
+    "killed": 8,
+    "mutants": 8
+  },
+  "mutation_ok": true,
+  "task": "dynamic_shell_completion",
+  "title": "Dynamic shell completion based on parsed arguments"
+}

@@ -1,0 +1,35 @@
+[
+ {
+  "anchors": [
+   "HelpFormatter",
+   "wrap_text"
+  ],
+  "category": "help_formatting",
+  "files": [
+   "src/click/formatting.py"
+  ],
+  "id": "help_formatter_max_width",
+  "new_symbols": [
+   "HelpFormatter.max_width"
+  ],
+  "summary": "Add a max_width parameter to HelpFormatter.__init__ that caps the wrapping width regardless of terminal size. This allows consistent help output in tests and CI environments without relying on COLUMNS environment variable.",
+  "title": "Configurable Help Formatter Max Width"
+ },
+ {
+  "anchors": [
+   "ParamType",
+   "Choice",
+   "convert_type"
+  ],
+  "category": "parameter_type",
+  "files": [
+   "src/click/types.py"
+  ],
+  "id": "enum_param_type",
+  "new_symbols": [
+   "EnumParamType"
+  ],
+  "summary": "Add EnumParamType that accepts Python enum members by name or value. It subclasses Choice and automatically populates choices from the enum class, supporting case-insensitive matching and custom normalization.",
+  "title": "Enum Parameter Type"
+ }
+]

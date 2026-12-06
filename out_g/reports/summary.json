@@ -1,0 +1,19 @@
+{
+  "dropped": [
+    {
+      "id": "cli_runner_env_context",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_cli_runner_env_context.py::test_env_context_manager_basic, tests/test_feature_cli_runner_env_context.py::test_env_context_manager_exception_rest"
+    },
+    {
+      "id": "completion_item_hidden",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_completion_item_hidden.py::test_shell_complete_filters_hidden_items, tests/test_feature_completion_item_hidden.py::test_shell_complete_returns_a"
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

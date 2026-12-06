@@ -1,0 +1,35 @@
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+[tesseract] 2428 existing tests pass at base
+[tesseract] using 2 given specs from /tmp/claude-1000/s/468038421883/scratchpad/run/specs_m.json
+[tesseract] model cache hit 57a1f7422aaf1f46cd49badd.json (generate:help_formatter_max_width:0)
+[tesseract] help_formatter_max_width attempt 0: rejected
+[tesseract] help_formatter_max_width attempt 1: rejected
+[tesseract] help_formatter_max_width attempt 2: rejected
+[tesseract] help_formatter_max_width attempt 3: rejected
+[tesseract] model cache hit c9ea3623a6df47af71ee8e67.json (generate:enum_param_type:0)
+[tesseract] enum_param_type attempt 0: rejected
+[tesseract] model cache hit d2d307126e3d24dbc16a73c7.json (generate:enum_param_type:1)
+[tesseract] enum_param_type attempt 1: rejected
+[tesseract] model cache hit 97f44bb8d1df822a86c3d61f.json (generate:enum_param_type:2)
+[tesseract] enum_param_type attempt 2: rejected
+[tesseract] model cache hit 5884b449293c140ceb6bccb8.json (generate:enum_param_type:3)
+[tesseract] enum_param_type attempt 3: rejected
+# Tesseract run report
+
+Base: click 8.5.1. Pass marks (proposed): mutation kill rate >= 0.7, pair distance >= 0.5, oracle stable over 3 runs.
+
+| Task | Category | Local pre-check | Dup check | Leak check | Mutation kill | nop = 0 | oracle = 1 x3 | Clarity solver | Difficulty |
+|---|---|---|---|---|---|---|---|---|---|
+
+Variation: min pair distance None, mean None, 0 distinct categories.
+
+Clarity solver: a second model gets only instruction.md and a source excerpt; the score is its reward under the Harbor rule (1.0 = its change passed all feature tests and no old test broke). Difficulty: weak and strong solver pass rates (proposed thresholds in difficulty.py). Both read 'not run' unless TF_CLARITY=1 or the two model variables were set.
+
+Dropped candidates (rejected by the pipeline, not hand-fixed):
+
+- help_formatter_max_width: no candidate passed the checks: these feature tests already PASS before the change (all must fail): tests/test_feature_help_formatter_max_width.py::test_max_width_affects_width_calculation
+- enum_param_type: no candidate passed the checks: feature tests fail after the change: tests/test_feature_enum_param_type.py::test_convert_type_auto_enum
+....F                                                                    [100%]
+================
+
+exit=0

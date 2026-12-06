@@ -1,0 +1,34 @@
+[
+ {
+  "anchors": [
+   "prompt",
+   "confirm"
+  ],
+  "category": "termui_feature",
+  "files": [
+   "src/click/termui.py"
+  ],
+  "id": "prompt_default_factory",
+  "new_symbols": [
+   "prompt_default_factory"
+  ],
+  "summary": "Allow prompt() to accept a callable as default that is invoked each time the prompt is shown. This enables dynamic defaults like timestamps, random values, or context-aware suggestions without pre-computing them.",
+  "title": "Callable Default Factory for Prompt"
+ },
+ {
+  "anchors": [
+   "CompletionItem",
+   "ShellComplete"
+  ],
+  "category": "shell_completion",
+  "files": [
+   "src/click/shell_completion.py"
+  ],
+  "id": "completion_item_hidden",
+  "new_symbols": [
+   "CompletionItem.hidden"
+  ],
+  "summary": "Add a hidden boolean field to CompletionItem. Hidden items are returned by completion generators but suppressed from user-visible completion lists, enabling internal-only completions like hidden flags or deprecated aliases.",
+  "title": "Hidden Shell Completion Items"
+ }
+]

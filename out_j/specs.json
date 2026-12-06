@@ -1,0 +1,72 @@
+{
+  "candidates": 4,
+  "chosen": [
+    {
+      "anchors": [
+        "HelpFormatter",
+        "wrap_text"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/formatting.py"
+      ],
+      "id": "help_formatter_max_width",
+      "new_symbols": [
+        "HelpFormatter.max_width"
+      ],
+      "summary": "Add a max_width parameter to HelpFormatter.__init__ that caps the wrapping width regardless of terminal size. This allows consistent help output in tests and CI environments without relying on COLUMNS environment variable.",
+      "title": "Configurable Help Formatter Max Width"
+    },
+    {
+      "anchors": [
+        "prompt",
+        "confirm"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/termui.py"
+      ],
+      "id": "prompt_default_factory",
+      "new_symbols": [
+        "prompt_default_factory"
+      ],
+      "summary": "Allow prompt() to accept a callable as default that is invoked each time the prompt is shown. This enables dynamic defaults like timestamps, random values, or context-aware suggestions without pre-computing them.",
+      "title": "Callable Default Factory for Prompt"
+    },
+    {
+      "anchors": [
+        "ParamType",
+        "Choice",
+        "convert_type"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "enum_param_type",
+      "new_symbols": [
+        "EnumParamType"
+      ],
+      "summary": "Add EnumParamType that accepts Python enum members by name or value. It subclasses Choice and automatically populates choices from the enum class, supporting case-insensitive matching and custom normalization.",
+      "title": "Enum Parameter Type"
+    },
+    {
+      "anchors": [
+        "CompletionItem",
+        "ShellComplete"
+      ],
+      "category": "shell_completion",
+      "files": [
+        "src/click/shell_completion.py"
+      ],
+      "id": "completion_item_hidden",
+      "new_symbols": [
+        "CompletionItem.hidden"
+      ],
+      "summary": "Add a hidden boolean field to CompletionItem. Hidden items are returned by completion generators but suppressed from user-visible completion lists, enabling internal-only completions like hidden flags or deprecated aliases.",
+      "title": "Hidden Shell Completion Items"
+    }
+  ],
+  "from": "/tmp/claude-1000/s/468038421883/scratchpad/run/specs_j.json",
+  "rejected": []
+}

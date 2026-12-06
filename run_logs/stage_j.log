@@ -1,0 +1,6 @@
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+[tesseract] 2428 existing tests pass at base
+[tesseract] using 4 given specs from /tmp/claude-1000/s/468038421883/scratchpad/run/specs_j.json
+[tesseract] HTTP 504, waiting 5s (retry 1/8): 
+[tesseract] HTTP 503, waiting 10s (retry 2/8): {"message":"Service temporarily overloaded","type":"Overloaded","code":503}
+[tesseract] HTTP 503, waiting 20s (retry 3/8): {"message":"router policy class \"default\" queue max_wait_ms limit reached (current=15000, limit=15000)","type":"Overloaded","code":503,"details":{"policy_clas

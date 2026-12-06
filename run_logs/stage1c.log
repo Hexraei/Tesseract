@@ -1,0 +1,7 @@
+python3 -m taskfactory run --no-docker
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+[tesseract] 2428 existing tests pass at base
+[tesseract] model cache hit ee3973f2790e090e46f56e7c.json (propose)
+[tesseract] proposed 9, kept 7, chosen 5
+[tesseract] mutually_exclusive_option_groups attempt 0: rejected
+make: *** [Makefile:18: all-no-docker] Terminated

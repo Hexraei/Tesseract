@@ -1,0 +1,21 @@
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hexraei/Projects/Tesseract/taskfactory/__main__.py", line 2, in <module>
+    main()
+  File "/home/hexraei/Projects/Tesseract/taskfactory/cli.py", line 60, in main
+    cards, var, dropped = build()
+                          ^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/cli.py", line 10, in build
+    p2p = localcheck.baseline(clone)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/localcheck.py", line 51, in baseline
+    wt = fresh_tree(clone, "baseline")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/localcheck.py", line 25, in fresh_tree
+    wt.mkdir(parents=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+FileExistsError: [Errno 17] File exists: '/home/hexraei/Projects/Tesseract/work/wt/baseline'
+exit=1

@@ -1,0 +1,9 @@
+python3 -m taskfactory run --no-docker
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+[tesseract] 2428 existing tests pass at base
+[tesseract] HTTP 504, waiting 5s (retry 1/8): 
+[tesseract] HTTP 504, waiting 10s (retry 2/8): 
+[tesseract] HTTP 504, waiting 20s (retry 3/8): 
+[tesseract] HTTP 503, waiting 40s (retry 4/8): {"message":"router policy class \"default\" queue max_wait_ms limit reached (current=15001, limit=15000)","type":"Overloaded","code":503,"details":{"policy_clas
+[tesseract] HTTP 503, waiting 80s (retry 5/8): {"message":"router policy class \"default\" queue max_wait_ms limit reached (current=15001, limit=15000)","type":"Overloaded","code":503,"details":{"policy_clas
+make: *** [Makefile:18: all-no-docker] Terminated

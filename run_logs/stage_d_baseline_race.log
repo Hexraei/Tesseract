@@ -1,0 +1,30 @@
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hexraei/Projects/Tesseract/taskfactory/__main__.py", line 2, in <module>
+    main()
+  File "/home/hexraei/Projects/Tesseract/taskfactory/cli.py", line 60, in main
+    cards, var, dropped = build()
+                          ^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/cli.py", line 10, in build
+    p2p = localcheck.baseline(clone)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/localcheck.py", line 51, in baseline
+    wt = fresh_tree(clone, "baseline")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/localcheck.py", line 29, in fresh_tree
+    run(GIT + ["add", "-A"], cwd=wt, check=True)
+  File "/home/hexraei/Projects/Tesseract/taskfactory/util.py", line 8, in run
+    raise RuntimeError(f"{' '.join(map(str, cmd))} failed:\n{p.stdout}\n{p.stderr}")
+RuntimeError: git -c user.name=tf -c user.email=tf@example.invalid add -A failed:
+
+fatal: Unable to create '/home/hexraei/Projects/Tesseract/work/wt/baseline/.git/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git commit'. Please make sure all processes
+are terminated then try again. If it still fails, a git process
+may have crashed in this repository earlier:
+remove the file manually to continue.
+
+exit=1

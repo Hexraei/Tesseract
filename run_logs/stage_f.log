@@ -1,0 +1,37 @@
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+[tesseract] 2428 existing tests pass at base
+[tesseract] using 2 given specs from /tmp/claude-1000/s/468038421883/scratchpad/run/specs_f.json
+[tesseract] network error Remote end closed connection without response, waiting 5s
+[tesseract] context_envvar_prefix attempt 0: rejected
+[tesseract] context_envvar_prefix attempt 1: rejected
+[tesseract] context_envvar_prefix attempt 2: rejected
+[tesseract] model cache hit c9e24eab19c42b29754f1b29.json (generate:context_envvar_prefix:3)
+[tesseract] context_envvar_prefix attempt 3: rejected
+[tesseract] network error Remote end closed connection without response, waiting 5s
+[tesseract] prompt_default_factory attempt 0: rejected
+[tesseract] network error Remote end closed connection without response, waiting 5s
+[tesseract] prompt_default_factory attempt 1: rejected
+[tesseract] prompt_default_factory attempt 2: rejected
+[tesseract] model cache hit 449e279bcb0053f12c3ff55e.json (generate:prompt_default_factory:3)
+[tesseract] prompt_default_factory attempt 3: rejected
+# Tesseract run report
+
+Base: click 8.5.1. Pass marks (proposed): mutation kill rate >= 0.7, pair distance >= 0.5, oracle stable over 3 runs.
+
+| Task | Category | Local pre-check | Dup check | Leak check | Mutation kill | nop = 0 | oracle = 1 x3 | Clarity solver | Difficulty |
+|---|---|---|---|---|---|---|---|---|---|
+
+Variation: min pair distance None, mean None, 0 distinct categories.
+
+Clarity solver: a second model gets only instruction.md and a source excerpt; the score is its reward under the Harbor rule (1.0 = its change passed all feature tests and no old test broke). Difficulty: weak and strong solver pass rates (proposed thresholds in difficulty.py). Both read 'not run' unless TF_CLARITY=1 or the two model variables were set.
+
+Dropped candidates (rejected by the pipeline, not hand-fixed):
+
+- context_envvar_prefix: no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/globals.py (matched 0)
+The first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:
+--- exact text
+- prompt_default_factory: no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/termui.py (matched 0)
+The first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:
+--- exact text 
+
+exit=0

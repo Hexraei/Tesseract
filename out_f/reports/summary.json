@@ -1,0 +1,19 @@
+{
+  "dropped": [
+    {
+      "id": "context_envvar_prefix",
+      "reason": "no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/globals.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:\n--- exact text"
+    },
+    {
+      "id": "prompt_default_factory",
+      "reason": "no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/termui.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:\n--- exact text "
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "dropped": [
+    {
+      "id": "help_formatter_max_width",
+      "reason": "no candidate passed the checks: these feature tests already PASS before the change (all must fail): tests/test_feature_help_formatter_max_width.py::test_max_width_affects_width_calculation"
+    },
+    {
+      "id": "enum_param_type",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_enum_param_type.py::test_convert_type_auto_enum\n....F                                                                    [100%]\n================"
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

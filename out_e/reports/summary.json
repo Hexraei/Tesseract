@@ -1,0 +1,19 @@
+{
+  "dropped": [
+    {
+      "id": "enum_param_type",
+      "reason": "no candidate passed the checks: need at least 3 feature tests, collected 0 after the change.\n"
+    },
+    {
+      "id": "help_formatter_max_width",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_help_formatter_max_width.py::test_help_formatter_max_width_with_forced_width\n......F.                                                           "
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}
