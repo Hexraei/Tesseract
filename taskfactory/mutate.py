@@ -47,6 +47,8 @@ def candidates(tree, lines):
             if isinstance(node.value, (bool, int)) or (
                     isinstance(node.value, str) and node.value):
                 c.append((node, "const"))
+        elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
+            c.append((node, "drop_call"))      # statement deletion: the call is replaced by a no-op
         elif isinstance(node, ast.Return) and node.value is not None and not (
                 isinstance(node.value, ast.Constant) and node.value.value is None):
             c.append((node, "return"))
@@ -63,7 +65,7 @@ def apply(node, kind):
     elif kind == "const":
         v = node.value
         node.value = (not v) if isinstance(v, bool) else (v + 1 if isinstance(v, int) else v + "_x")
-    elif kind == "return":
+    elif kind in ("return", "drop_call"):
         node.value = ast.Constant(value=None)
 
 
