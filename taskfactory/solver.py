@@ -10,6 +10,7 @@ from pathlib import Path
 from . import config, llm, localcheck
 from .edits import apply_edits, parse_response
 from .excerpt import excerpt
+from .generate import ANCHOR_HELP
 from .util import log, write
 
 SYSTEM = config.fill("""You are a coding agent. You receive a feature request for the Python library @NAME@ and excerpts of its source.
@@ -22,7 +23,7 @@ Implement the feature. Output ONLY edit blocks, in exactly this form, and nothin
 <replacement lines>
 >>>>>>> REPLACE
 
-Only edit files under @SRC@/. Keep existing behaviour working. Hidden tests will check the behaviour described.""")
+Only edit files under @SRC@/. Keep existing behaviour working. Hidden tests will check the behaviour described.""") + ANCHOR_HELP
 
 
 def solver_prompt(clone, task, run_idx, n_runs):
@@ -45,27 +46,34 @@ def reward_of(status, f2p, p2p):
 def attempt(clone, task, p2p, model, run_idx=0, n_runs=1, label="solve"):
     """task: id, instruction, files, anchors, test_file (text), fail_to_pass. Returns a result dict, never raises on model trouble."""
     res = {"model": model or config.MODEL, "run": run_idx + 1, "reward": None, "note": ""}
-    try:
-        text = llm.complete(SYSTEM, solver_prompt(clone, task, run_idx, n_runs),
-                            tag=f"solve:{label}:{task['id']}:{run_idx}", model=model)
-    except llm.LLMUnavailable as e:
-        res["note"] = f"not run: {e}"
+    prompt = solver_prompt(clone, task, run_idx, n_runs)
+    wt = None
+    for round_ in range(2):     # one repair round: an edit that does not apply is a format slip, not a verdict on the task
+        try:
+            text = llm.complete(SYSTEM, prompt, tag=f"solve:{label}:{task['id']}:{run_idx}:{round_}", model=model)
+        except llm.LLMUnavailable as e:
+            res["note"] = f"not run: {e}"
+            return res
+        except RuntimeError as e:
+            res["note"] = f"model error: {str(e)[:200]}"
+            return res
+        edits = parse_response(text)["edits"]
+        if not edits:
+            res.update(reward=0.0, note="no edit blocks in the answer")
+            return res
+        wt = localcheck.fresh_tree(clone, f"{task['id']}-{label}-{run_idx}")
+        test_rel = f"tests/test_feature_{task['id']}.py"
+        write(wt / test_rel, task["test_file"])
+        try:
+            apply_edits(wt, edits)
+            break
+        except ValueError as e:
+            res.update(reward=0.0, note=f"edits did not apply: {str(e)[:160]}")
+            prompt += (f"\n\nYour previous answer did not apply: {str(e)[:1200]}\n"
+                       "Answer again with edit blocks that apply (prefer ANCHOR or FUNCTION edits).")
+    else:
         return res
-    except RuntimeError as e:
-        res["note"] = f"model error: {str(e)[:200]}"
-        return res
-    edits = parse_response(text)["edits"]
-    if not edits:
-        res.update(reward=0.0, note="no edit blocks in the answer")
-        return res
-    wt = localcheck.fresh_tree(clone, f"{task['id']}-{label}-{run_idx}")
-    test_rel = f"tests/test_feature_{task['id']}.py"
-    write(wt / test_rel, task["test_file"])
-    try:
-        apply_edits(wt, edits)
-    except ValueError as e:
-        res.update(reward=0.0, note=f"edits did not apply: {str(e)[:160]}")
-        return res
+    res["note"] = ""
     p, status = localcheck.pytest(wt, ["tests"])
     reward, n_ok, regress = reward_of(status, task["fail_to_pass"], p2p)
     res.update(reward=round(reward, 3), feature_passed=n_ok, feature_total=len(task["fail_to_pass"]),
