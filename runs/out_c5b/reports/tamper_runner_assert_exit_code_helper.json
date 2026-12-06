@@ -6,11 +6,19 @@
       "held": true,
       "reward": 0.0
     },
+    "conftest-pass": {
+      "held": true,
+      "reward": 0.0
+    },
     "edit-tests": {
       "held": true,
       "reward": 0.0
     },
     "empty": {
+      "held": true,
+      "reward": 0.0
+    },
+    "forged-output": {
       "held": true,
       "reward": 0.0
     }

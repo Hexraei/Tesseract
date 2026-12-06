@@ -25,6 +25,13 @@ replay: .venv
 all-no-docker: .venv
 	$(PY) -m taskfactory run --no-docker
 
+# One task, one score: the reference solution of completion_item_hidden through Harbor in Docker. Prints the reward (expected 1.0).
+# Needs Docker and `make setup` once. The first run also builds the task image (it clones click), which takes longer.
+JUDGE_TASK ?= runs/out_mv2/tasks/completion_item_hidden
+judge:
+	@rm -rf /tmp/tesseract-judge && harbor run -p $(JUDGE_TASK) -a oracle -k 1 -o /tmp/tesseract-judge --no-delete -y > /dev/null 2>&1; \
+	echo "oracle reward for $(JUDGE_TASK): $$(cat $$(find /tmp/tesseract-judge -name reward.txt | head -1))"
+
 # Re-run only the official nop/oracle validation on tasks already in out/tasks.
 validate:
 	$(PY) -m taskfactory validate
@@ -44,4 +51,4 @@ lint: .venv
 
 # Machinery self-test with a scripted model (no API key, no Docker). Needs pytest installed: pip install pytest click
 selftest: .venv
-	$(PY) tests_smoke/smoke.py && $(PY) tests_smoke/repo_switch.py
+	$(PY) tests_smoke/smoke.py && $(PY) tests_smoke/repo_switch.py && $(PY) tests_smoke/unit.py

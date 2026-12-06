@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "runs/out_v/tasks/enum_param_type"
+    },
+    "trial_name": "enum_param_type__H3FbsRi",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_v/logs/enum_param_type/nop-1/2026-12-07__02-59-03",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "67792aca-df4b-4b4a-a527-48b8ac0e0fa0"
+}

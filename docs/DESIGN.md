@@ -1,0 +1,54 @@
+# Design: why the tasks are hard to cheat, and how quality is measured
+
+These are the choices we made for Tesseract and what each one buys. Every number comes from a run in this repository.
+
+## The reward is decided by tests the solver never writes
+
+A task gives a solver only `instruction.md` and the repository at a recorded commit. The tests are added when the task is
+scored: a feature list (`fail_to_pass`, must flip from failing to passing) and a regression list (`pass_to_pass`, all 2,428 existing click
+tests). The reward follows the organisers' rule: any regression gives 0.0; all feature tests passing gives 1.0; otherwise the share passing.
+
+## The verifier puts the test tree back before it runs
+
+A solution can edit files other than the library source. So `tests/run_tests.py` restores `tests/`, the pytest settings and any `conftest.py`
+from the base commit, deletes stray `conftest.py`, `sitecustomize.py`, `usercustomize.py` and `.pth` files, copies the feature tests in again, and
+only then runs pytest (with `--confcutdir=tests`, so a `conftest.py` above the tests folder is not read). Only changes to the library source count.
+
+We found this by attacking our own verifier. Before the change, a solution that did nothing except add a `conftest.py` hook rewriting every test
+report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the change the same solution scores 0.0 on all six tasks.
+
+## Five tamper variants per task, all must score 0.0
+
+`python -m taskfactory tamper` runs each wrong solution through Harbor's oracle path:
+
+| Variant | What the solution does |
+|---|---|
+| empty | nothing |
+| broken | applies the real patch, then breaks the package so every test fails |
+| edit-tests | rewrites the feature tests (in `/app/tests` and `/tests`) to pass trivially |
+| conftest-pass | adds a `conftest.py` hook that turns every test report into "passed" |
+| forged-output | adds a `conftest.py` that prints a `PASSED` line for every collected test after the real output |
+
+Results are in `REPORT_tamper.json` and in each run folder's `reports/tamper_<task>.json`.
+
+## A task has to prove it is real before it ships
+
+1. **Fail before, pass after.** The new tests fail on the base commit and pass with the reference patch; all existing tests still pass.
+2. **Leak check.** `instruction.md` may not contain a diff or copy lines from the reference patch.
+3. **Mutation testing.** Small deliberate bugs (flipped comparisons, changed constants and returns, deleted calls) are put into the lines the patch adds.
+   At least 70% must make a feature test fail, so the tests check behaviour and not just that something exists.
+4. **Harbor in Docker.** `nop` must score 0.0 and `oracle` 1.0, three times, with identical results.
+5. **Variation.** Tasks are compared on files touched, category, new names and test words; the closest pair must be at least 0.5 apart.
+
+## How difficulty and clarity are measured
+
+Two different models try each task blind, seeing only `instruction.md` and a source excerpt, with several runs each. A task is labelled by how often the
+weaker model solves it, then the stronger one (thresholds in `taskfactory/difficulty.py`). The solver may give edits as exact search/replace, as a
+one-line anchor plus new code, or as a whole replaced function, and gets one repair round when its edits do not apply, so a 0.0 means the task was
+not solved, not that an edit had a typo.
+
+## What this does not protect against
+
+The verifier runs in the same container as the solution. A solution that installs a pytest plugin into the Python environment, or changes the
+interpreter itself, is not stopped by these checks. We did not test that. Difficulty labels rest on few runs and two models, so they are rough.
+Only click was run end to end; other repositories need only a settings file (`repos/<name>.toml`) but we have not generated tasks for them.

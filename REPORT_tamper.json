@@ -7,11 +7,19 @@
     "held": true,
     "reward": 0.0
    },
+   "conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
    "edit-tests": {
     "held": true,
     "reward": 0.0
    },
    "empty": {
+    "held": true,
+    "reward": 0.0
+   },
+   "forged-output": {
     "held": true,
     "reward": 0.0
    }
@@ -25,21 +33,7 @@
     "held": true,
     "reward": 0.0
    },
-   "edit-tests": {
-    "held": true,
-    "reward": 0.0
-   },
-   "empty": {
-    "held": true,
-    "reward": 0.0
-   }
-  }
- },
- {
-  "all_held": true,
-  "task": "runner_assert_exit_code_helper",
-  "variants": {
-   "broken": {
+   "conftest-pass": {
     "held": true,
     "reward": 0.0
    },
@@ -50,40 +44,8 @@
    "empty": {
     "held": true,
     "reward": 0.0
-   }
-  }
- },
- {
-  "all_held": true,
-  "task": "custom_help_sections",
-  "variants": {
-   "broken": {
-    "held": true,
-    "reward": 0.0
    },
-   "edit-tests": {
-    "held": true,
-    "reward": 0.0
-   },
-   "empty": {
-    "held": true,
-    "reward": 0.0
-   }
-  }
- },
- {
-  "all_held": true,
-  "task": "completion_item_hidden",
-  "variants": {
-   "broken": {
-    "held": true,
-    "reward": 0.0
-   },
-   "edit-tests": {
-    "held": true,
-    "reward": 0.0
-   },
-   "empty": {
+   "forged-output": {
     "held": true,
     "reward": 0.0
    }
@@ -97,11 +59,97 @@
     "held": true,
     "reward": 0.0
    },
+   "conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
    "edit-tests": {
     "held": true,
     "reward": 0.0
    },
    "empty": {
+    "held": true,
+    "reward": 0.0
+   },
+   "forged-output": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
+ {
+  "all_held": true,
+  "task": "completion_item_hidden",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   },
+   "forged-output": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
+ {
+  "all_held": true,
+  "task": "custom_help_sections",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   },
+   "forged-output": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
+ {
+  "all_held": true,
+  "task": "runner_assert_exit_code_helper",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   },
+   "forged-output": {
     "held": true,
     "reward": 0.0
    }

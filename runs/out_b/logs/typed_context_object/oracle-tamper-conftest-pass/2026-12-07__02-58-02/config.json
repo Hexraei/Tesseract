@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-07__02-58-02",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_b/logs/typed_context_object/oracle-tamper-conftest-pass",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmp8ywp37pa/typed_context_object"
+        }
+    ]
+}

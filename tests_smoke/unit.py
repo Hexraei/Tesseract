@@ -1,0 +1,73 @@
+"""Unit tests for the generator's parts and for the hardened verifier. No model, no network, no Docker.
+Needs pytest installed in the interpreter given by TF_PYTHON (the Makefile sets it)."""
+import ast
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.environ.setdefault("TF_PYTHON", sys.executable)
+from taskfactory import config, edits, mutate  # noqa: E402
+
+
+def check_edits():
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / config.SRC / "m.py"
+        f.parent.mkdir(parents=True)
+        f.write_text("def a(x,\n      y):\n    return x\n\n\ndef b():\n    return 1\n")
+        # anchor AFTER a def header goes after the whole definition, never inside its signature
+        edits.apply_edits(tmp, [(f"{config.SRC}/m.py", "def a(x,", "def c():\n    return 2", "AFTER")])
+        ast.parse(f.read_text())
+        # a SEARCH block that matches nothing is refused, with the closest real lines as a hint
+        try:
+            edits.apply_edits(tmp, [(f"{config.SRC}/m.py", "def zzz():", "x")])
+            raise AssertionError("an edit that matches nothing was accepted")
+        except ValueError as e:
+            assert "matched 0" in str(e)
+        # edits outside the source folder are refused
+        try:
+            edits.apply_edits(tmp, [("tests/x.py", "a", "b")])
+            raise AssertionError("an edit outside the source folder was accepted")
+        except ValueError:
+            pass
+
+
+def check_mutation_operators():
+    patch = ("--- a/src/click/m.py\n+++ b/src/click/m.py\n@@ -1,1 +1,3 @@\n x = 1\n+def f(a, b):\n+    log(a)\n+    return a < b\n")
+    added = mutate.added_lines(patch)
+    assert list(added) == ["src/click/m.py"], added
+
+
+def check_verifier_cheats():
+    """A conftest that forces every test to pass must not turn a failing feature test into reward 1.0."""
+    runner = ROOT / "taskfactory" / "run_tests.py"
+    py = os.environ["TF_PYTHON"]
+    with tempfile.TemporaryDirectory() as tmp:
+        app, tests, logs = Path(tmp) / "app", Path(tmp) / "tests", Path(tmp) / "logs"
+        for d in (app / "tests", tests, logs):
+            d.mkdir(parents=True)
+        (app / "tests" / "test_old.py").write_text("def test_old():\n    assert True\n")
+        (tests / "test_feature_x.py").write_text("def test_new():\n    assert False\n")
+        (tests / "fail_to_pass.json").write_text(json.dumps(["tests/test_feature_x.py::test_new"]))
+        (tests / "pass_to_pass.json").write_text(json.dumps(["tests/test_old.py::test_old"]))
+        for step in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "base"]):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t.invalid", *step], cwd=app, check=True,
+                           capture_output=True)
+        (app / "tests" / "conftest.py").write_text(
+            "import pytest\n@pytest.hookimpl(hookwrapper=True)\ndef pytest_runtest_makereport(item, call):\n"
+            "    o = yield\n    r = o.get_result()\n    r.outcome = 'passed'\n    r.longrepr = None\n")
+        env = dict(os.environ, TF_APP=str(app), TF_TESTS_DIR=str(tests), TF_LOGS=str(logs))
+        subprocess.run([py, str(runner)], env=env, capture_output=True, text=True)
+        reward = float((logs / "reward.txt").read_text())
+        assert reward == 0.0, f"a forced-pass conftest scored {reward}"
+        assert not (app / "tests" / "conftest.py").exists(), "the cheating conftest was not removed"
+
+
+if __name__ == "__main__":
+    for fn in (check_edits, check_mutation_operators, check_verifier_cheats):
+        fn()
+        print("ok", fn.__name__)
