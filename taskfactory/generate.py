@@ -106,9 +106,13 @@ def missing_parts(text, gen):
 def generate(clone, spec, p2p):
     feedback = previous = None
     attempts = []
+    recorded = Path(os.environ["TF_ANSWERS_DIR"]) / f"{spec['id']}.txt" if os.environ.get("TF_ANSWERS_DIR") else None
     for attempt in range(config.MAX_REPAIRS + 1):
+        if recorded and attempt:      # replay mode: one recorded answer, same checks, nobody to repair it
+            break
         try:
-            text = llm.complete(SYSTEM, build_prompt(clone, spec, feedback, previous), tag=f"generate:{spec['id']}:{attempt}")
+            text = (recorded.read_text() if recorded else
+                    llm.complete(SYSTEM, build_prompt(clone, spec, feedback, previous), tag=f"generate:{spec['id']}:{attempt}"))
         except llm.LLMUnavailable as e:
             attempts.append({"attempt": attempt, "result": f"no model response: {e}"})
             break

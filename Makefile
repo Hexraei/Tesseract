@@ -11,8 +11,15 @@ setup:
 	docker info > /dev/null && harbor --version
 
 # Full pipeline: pin click, propose features, generate, pre-check, package, mutate, validate in Docker, report.
+# With no model key set, `make all` replays the recorded model answers (replay/answers) through the same gates instead.
 all: .venv
-	$(PY) -m taskfactory run
+	@if [ -z "$$OPENAI_API_KEY$$ANTHROPIC_API_KEY" ]; then $(MAKE) --no-print-directory replay; else $(PY) -m taskfactory run; fi
+
+# Keyless: the recorded answer for each shipped task goes through the real gates (host pre-check, leak, mutation, Docker nop/oracle).
+# Output goes to out_replay/ so the shipped tasks in out/ and runs/ are untouched.
+replay: .venv
+	TF_SPEC_FILE=$(CURDIR)/replay/specs.json TF_ANSWERS_DIR=$(CURDIR)/replay/answers TF_PRUNE_EARLY=1 TF_REPAIR_V2=1 \
+	TF_OUT=$(CURDIR)/out_replay $(PY) -m taskfactory run
 
 # Same without the Docker/Harbor step (shows "not run" for nop/oracle in the report).
 all-no-docker: .venv

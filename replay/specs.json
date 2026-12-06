@@ -1,0 +1,107 @@
+[
+ {
+  "anchors": [
+   "ShellComplete.get_completions",
+   "Parameter.shell_complete",
+   "CompletionItem"
+  ],
+  "category": "shell_completion",
+  "files": [
+   "src/click/shell_completion.py",
+   "src/click/core.py"
+  ],
+  "id": "dynamic_shell_completion",
+  "new_symbols": [
+   "CompletionContext",
+   "DynamicCompleter"
+  ],
+  "summary": "Provide a CompletionContext object passed to completion callbacks containing the partially parsed command line (including already-resolved options and arguments). Completers can inspect this context to filter suggestions dynamically (e.g., complete file paths only after --dir is set). Backwards compatible with existing static completers.",
+  "title": "Dynamic shell completion based on parsed arguments"
+ },
+ {
+  "anchors": [
+   "Context.ensure_object",
+   "Context.find_object",
+   "Context.obj"
+  ],
+  "category": "context_feature",
+  "files": [
+   "src/click/core.py"
+  ],
+  "id": "typed_context_object",
+  "new_symbols": [
+   "Context.get_typed_obj",
+   "Context.set_typed_obj"
+  ],
+  "summary": "Add generic-typed helpers get_typed_obj(T) and set_typed_obj(obj) to Context for type-safe storage and retrieval of the context object. They wrap the existing obj attribute with runtime type checking and optional default factory, improving IDE support and reducing casting in user code. The underlying obj attribute remains unchanged.",
+  "title": "Typed context object storage and retrieval"
+ },
+ {
+  "anchors": [
+   "ParamType",
+   "Choice",
+   "convert_type"
+  ],
+  "category": "parameter_type",
+  "files": [
+   "src/click/types.py"
+  ],
+  "id": "enum_param_type",
+  "new_symbols": [
+   "EnumParamType"
+  ],
+  "summary": "Add EnumParamType that accepts Python enum members by name or value. It subclasses Choice and automatically populates choices from the enum class, supporting case-insensitive matching and custom normalization.",
+  "title": "Enum Parameter Type"
+ },
+ {
+  "anchors": [
+   "CompletionItem",
+   "ShellComplete"
+  ],
+  "category": "shell_completion",
+  "files": [
+   "src/click/shell_completion.py"
+  ],
+  "id": "completion_item_hidden",
+  "new_symbols": [
+   "CompletionItem.hidden"
+  ],
+  "summary": "Add a hidden boolean field to CompletionItem. Hidden items are returned by completion generators but suppressed from user-visible completion lists, enabling internal-only completions like hidden flags or deprecated aliases.",
+  "title": "Hidden Shell Completion Items"
+ },
+ {
+  "anchors": [
+   "HelpFormatter",
+   "Command.format_help",
+   "Command.format_options"
+  ],
+  "category": "help_formatting",
+  "files": [
+   "src/click/formatting.py",
+   "src/click/core.py"
+  ],
+  "id": "custom_help_sections",
+  "new_symbols": [
+   "HelpFormatter.write_section",
+   "Command.format_custom_sections"
+  ],
+  "summary": "Extend HelpFormatter with a write_section(title, content) method and add a format_custom_sections hook on Command that subclasses can override to inject arbitrary formatted sections (e.g., examples, environment variables) into the help output. The default implementation does nothing, preserving current output.",
+  "title": "Custom help sections via formatter API"
+ },
+ {
+  "anchors": [
+   "Result.output",
+   "CliRunner.invoke"
+  ],
+  "category": "testing_utils",
+  "files": [
+   "src/click/testing.py"
+  ],
+  "id": "runner_assert_exit_code_helper",
+  "new_symbols": [
+   "Result.assert_success"
+  ],
+  "summary": "Add an `assert_success` method to `click.testing.Result` that asserts the command exited with status code 0 and optionally checks that standard error is empty. If the assertion fails, it raises an AssertionError containing full stdout/stderr details for easier test debugging.",
+  "title": "Add helper assertion utilities on testing Result objects"
+ }
+]

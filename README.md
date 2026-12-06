@@ -43,8 +43,11 @@ make all                       # tasks in out/tasks/ (or $TF_OUT/tasks/), logs i
 ```
 
 Every model response is saved in `cache/` and reused when the same prompt is sent again (`TF_REFRESH=1` forces new model calls).
-Replay has a limit: a prompt change in commit `8d6e6cf` means a keyless `make all` today only reproduces `custom_help_sections`;
-the three earliest tasks were recorded under the earlier prompts. The task folders in `out/` and `runs/` are the evidence for those.
+
+**No key needed.** With no model key set, `make all` replays the recorded answer behind each of the 6 shipped tasks (`replay/answers/`, specs in
+`replay/specs.json`) through the same gates: host pre-check, leak check, mutation testing and Harbor nop/oracle in Docker. Output goes to `out_replay/`.
+Run on this repo, all 6 recorded answers were accepted and every rebuilt patch is byte-identical to the shipped one. This replays the
+model's answers; it does not call a model, so it shows the gates and the packaging are repeatable, not that a model would write the same tasks again.
 
 ## What the pipeline does
 

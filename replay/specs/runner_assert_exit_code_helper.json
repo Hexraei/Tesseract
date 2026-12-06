@@ -1,0 +1,18 @@
+[
+ {
+  "anchors": [
+   "Result.output",
+   "CliRunner.invoke"
+  ],
+  "category": "testing_utils",
+  "files": [
+   "src/click/testing.py"
+  ],
+  "id": "runner_assert_exit_code_helper",
+  "new_symbols": [
+   "Result.assert_success"
+  ],
+  "summary": "Add an `assert_success` method to `click.testing.Result` that asserts the command exited with status code 0 and optionally checks that standard error is empty. If the assertion fails, it raises an AssertionError containing full stdout/stderr details for easier test debugging.",
+  "title": "Add helper assertion utilities on testing Result objects"
+ }
+]

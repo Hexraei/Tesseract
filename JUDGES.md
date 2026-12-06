@@ -23,9 +23,8 @@ make lint          # ruff
 
 ## What a fresh `make all` does
 
-It needs a model key (README, "Run it"). Without a key it stops at the first model call. Replaying the recorded answers without a key
-only reproduces `custom_help_sections` under today's prompts: the three earliest tasks were generated before the review-fix prompt change
-(commit `8d6e6cf`), so their cache entries no longer match. The task folders themselves are the evidence for those.
+With a model key (see "Run it" in the README) it runs the whole factory. With no key it replays the recorded answers for the 6 shipped tasks
+through the same gates (`make replay`, output in `out_replay/`). The rebuilt patches are byte-identical to the shipped ones.
 
 ## Where things are
 

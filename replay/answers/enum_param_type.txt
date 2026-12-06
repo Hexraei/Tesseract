@@ -1,0 +1,143 @@
+=== INSTRUCTION ===
+<instruction.md text:
+Add `EnumParamType` to `click.types` (and expose it in top-level `click`), a parameter type subclassing `Choice` for Python `enum.Enum` types.
+
+`EnumParamType(enum_type, case_sensitive=True, use_values=False)`
+- `enum_type`: A Python `enum.Enum` subclass.
+- `case_sensitive`: Boolean indicating whether string matching against enum members or values is case-sensitive (defaults to `True`).
+- `use_values`: Boolean indicating whether matching and string representation use enum member values instead of enum member names (defaults to `False`).
+
+Behavior:
+- Inherits from `Choice` initialized with all members of `enum_type`.
+- The instance attribute `name` is `"enum"`.
+- Attributes `enum_type` and `use_values` are stored on the instance.
+- `normalize_choice(choice, ctx)`: If `use_values` is `True`, the string representation used for normalization of an enum member `choice` is `str(choice.value)`. Otherwise, it uses `choice.name`. String inputs and contexts are normalized consistent with `Choice`.
+- `convert(value, param, ctx)`: If `value` is already an instance of `enum_type`, it is returned directly. If matching by value (`use_values=False` or `True`), `value` can also match the enum member directly or via its string representation. When `value` matches an enum member (by name or value depending on `use_values`, or if passed as a raw member), it returns the matching enum member instance. If no match is found, it raises a `BadParameter` exception using `get_invalid_choice_message`.
+
+Usage example:
+```python
+import enum
+import click
+
+class Color(enum.Enum):
+    RED = "red"
+    BLUE = "blue"
+
+@click.command()
+@click.option("--color", type=click.EnumParamType(Color))
+def cli(color):
+    click.echo(f"Selected {color.name}")
+```
+>
+=== EDIT: src/click/types.py ===
+<<<<<<< ANCHOR BEFORE
+class DateTimeInfoDict(ParamTypeInfoDict):
+=======
+class EnumParamType(Choice[_ValueT_co]):
+    """Choice type for Python :class:`enum.Enum` types."""
+
+    name: str = "enum"
+
+    def __init__(
+        self,
+        enum_type: type[enum.Enum],
+        case_sensitive: bool = True,
+        use_values: bool = False,
+    ) -> None:
+        self.enum_type = enum_type
+        self.use_values = use_values
+        super().__init__(choices=list(enum_type), case_sensitive=case_sensitive)
+
+    def normalize_choice(self, choice: object, ctx: Context | None) -> str:
+        if isinstance(choice, self.enum_type):
+            normed_value = str(choice.value) if self.use_values else choice.name
+        else:
+            normed_value = str(choice)
+
+        if ctx is not None and ctx.token_normalize_func is not None:
+            normed_value = ctx.token_normalize_func(normed_value)
+
+        if not self.case_sensitive:
+            normed_value = normed_value.casefold()
+
+        return normed_value
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> _ValueT_co:
+        if isinstance(value, self.enum_type):
+            return t.cast(_ValueT_co, value)
+
+        return super().convert(value, param, ctx)
+
+
+>>>>>>> REPLACE
+=== EDIT: src/click/__init__.py ===
+<<<<<<< ANCHOR BEFORE
+from .types import Choice as Choice
+=======
+from .types import EnumParamType as EnumParamType
+>>>>>>> REPLACE
+=== TEST FILE ===
+import enum
+import pytest
+import click
+from click.testing import CliRunner
+
+class Color(enum.Enum):
+    RED = "red"
+    GREEN = "green"
+    BLUE = "blue"
+
+class NumberEnum(enum.Enum):
+    ONE = 1
+    TWO = 2
+
+def test_enum_param_type_by_name():
+    @click.command()
+    @click.option("--color", type=click.EnumParamType(Color))
+    def cli(color):
+        click.echo(f"Type: {type(color).__name__}, Value: {color.name}")
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--color", "RED"])
+    assert result.exit_code == 0
+    assert result.output == "Type: Color, Value: RED\n"
+
+def test_enum_param_type_case_insensitive():
+    @click.command()
+    @click.option("--color", type=click.EnumParamType(Color, case_sensitive=False))
+    def cli(color):
+        click.echo(f"Value: {color.name}")
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--color", "red"])
+    assert result.exit_code == 0
+    assert result.output == "Value: RED\n"
+
+def test_enum_param_type_use_values():
+    @click.command()
+    @click.option("--num", type=click.EnumParamType(NumberEnum, use_values=True))
+    def cli(num):
+        click.echo(f"Member: {num.name}, Value: {num.value}")
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--num", "1"])
+    assert result.exit_code == 0
+    assert result.output == "Member: ONE, Value: 1\n"
+
+def test_enum_param_type_invalid_choice():
+    @click.command()
+    @click.option("--color", type=click.EnumParamType(Color))
+    def cli(color):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--color", "YELLOW"])
+    assert result.exit_code != 0
+    assert "Invalid value for '--color': 'YELLOW' is not one of 'RED', 'GREEN', 'BLUE'." in result.output
+
+def test_enum_param_type_direct_instance():
+    param = click.EnumParamType(Color)
+    assert param.convert(Color.GREEN, None, None) == Color.GREEN
+=== END ===
