@@ -9,7 +9,8 @@ A task counts only if it passes **every** gate: host pre-check (feature tests fa
 - Validated, all gates pass: **3**
 - Passed Harbor but rejected by our own gates, not counted: **1** distinct task(s), 3 result(s)
 - Dropped, no candidate passed: **9**
-- Distinct candidates tried: **13**
+- Assisted tasks (written by Claude Code, validated by the same gates, listed separately below, NOT counted as factory output): **2**, both pass every gate
+- Distinct candidates tried by the factory: **13**
 
 ## Validated tasks
 
@@ -44,6 +45,15 @@ Clarity solver and difficulty checks: **not run** (model quota and time). They a
 | prompt_default_factory | 17 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_prompt_default_factory.py::test_callable_default_basic, tests/test_feature_prompt_de |
 | prompt_response_mocking | 3 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/testing.py (matched 0) |
 | regex_param_type | 4 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/types.py (matched 0) |
+
+## Assisted tasks (written by Claude Code, validated by the factory; NOT counted as factory output)
+
+These were written by hand by Claude Code, not by the factory's generator model, and then put through exactly the same gates. See `ASSISTED.md`.
+
+| Task | Category | Feature tests | Leak | Mutation killed | nop | oracle (3 runs) | All gates | Task folder |
+|---|---|---|---|---|---|---|---|---|
+| parse_size_helper | utility_function | 36 | pass | 12/12 | 0.0 | 1.0, 1.0, 1.0 | yes | `out_a/tasks/parse_size_helper` |
+| comma_list_param_type | parameter_type | 7 | pass | 4/5 | 0.0 | 1.0, 1.0, 1.0 | yes | `out_a/tasks/comma_list_param_type` |
 
 ## Models and keys
 

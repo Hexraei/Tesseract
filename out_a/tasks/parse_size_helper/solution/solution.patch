@@ -1,0 +1,43 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..5e99530 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -427,6 +427,38 @@ def open_file(
+     return f
+ 
+ 
++_SIZE_UNITS = {
++    "b": 1,
++    "kb": 1000,
++    "mb": 1000**2,
++    "gb": 1000**3,
++    "tb": 1000**4,
++    "kib": 1024,
++    "mib": 1024**2,
++    "gib": 1024**3,
++    "tib": 1024**4,
++}
++_SIZE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*([a-zA-Z]*)")
++
++
++def parse_size(text: str) -> int:
++    """Convert a size string such as ``"10KB"`` or ``"1.5 MiB"`` to bytes.
++
++    Decimal units (KB, MB, ...) are powers of 1000, binary units (KiB, MiB,
++    ...) are powers of 1024. No unit means bytes. Raises :exc:`ValueError`
++    for anything else.
++    """
++    from decimal import Decimal
++
++    match = _SIZE_RE.fullmatch(text.strip())
++    unit = match.group(2).lower() if match else ""
++
++    if match is None or (unit and unit not in _SIZE_UNITS):
++        raise ValueError(f"Invalid size: {text!r}")
++
++    return int(Decimal(match.group(1)) * _SIZE_UNITS[unit or "b"])
++
++
+ def format_filename(
+     filename: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+     shorten: bool = False,

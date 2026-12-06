@@ -1,0 +1,39 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..a7bd119 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -301,6 +301,34 @@ class UnprocessedParamType(ParamType[t.Any]):
+         return "UNPROCESSED"
+ 
+ 
++class CommaList(ParamType[list[t.Any]]):
++    """Split one value on a separator and convert every item.
++
++    :param item_type: type used to convert each item, plain text by default.
++    :param separator: string the value is split on.
++    """
++
++    name = "list"
++
++    def __init__(self, item_type: t.Any = None, separator: str = ",") -> None:
++        if not separator:
++            raise ValueError("separator must not be empty")
++
++        self.item_type = convert_type(item_type)
++        self.separator = separator
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> list[t.Any]:
++        if isinstance(value, str):
++            pieces = [piece.strip() for piece in value.split(self.separator)]
++            items = [piece for piece in pieces if piece]
++        else:
++            items = list(value)
++
++        return [self.item_type(item, param, ctx) for item in items]
++
++
+ class StringParamType(ParamType[str]):
+     name = "text"
+ 

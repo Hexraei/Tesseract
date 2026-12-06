@@ -1,0 +1,32 @@
+{
+  "nop": {
+    "exit": 0,
+    "log": "/home/hexraei/Projects/Tesseract/out_a/logs/parse_size_helper/nop-1",
+    "reward": 0.0,
+    "seconds": 21
+  },
+  "nop_ok": true,
+  "oracle_ok": true,
+  "oracle_runs": [
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/out_a/logs/parse_size_helper/oracle-1",
+      "reward": 1.0,
+      "seconds": 22
+    },
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/out_a/logs/parse_size_helper/oracle-2",
+      "reward": 1.0,
+      "seconds": 22
+    },
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/out_a/logs/parse_size_helper/oracle-3",
+      "reward": 1.0,
+      "seconds": 21
+    }
+  ],
+  "oracle_stable": true,
+  "ran": true
+}

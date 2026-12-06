@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/out_a/tasks/parse_size_helper"
+    },
+    "trial_name": "parse_size_helper__judkVfm",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out_a/logs/parse_size_helper/oracle-1/2026-12-06__23-04-35",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "32d567f4-c286-4fc0-93c1-9e2e90c99967"
+}

@@ -89,7 +89,21 @@ def _repair_context(clone, spec, gen, err):
     return out
 
 
+def generate_assisted(clone, spec, p2p, path):
+    """ASSISTED task: the answer (instruction, edits, tests) was written by hand by Claude Code, not by the factory's model.
+    It goes through exactly the same checks as a model answer. One attempt, no repair, marked in the report."""
+    gen = parse_response(Path(path).read_text())
+    ok, info = localcheck.check(clone, spec["id"], gen, p2p) if gen["edits"] and gen["test_file"] else (
+        False, {"error": "response missing edits or test file"})
+    log(f"{spec['id']} ASSISTED (written by Claude Code, not the model): {'accepted' if ok else 'rejected'}")
+    return {"spec": spec, "gen": gen if ok else None, "check": info if ok else None, "assisted": True,
+            "attempts": [{"attempt": 0, "result": "accepted" if ok else info["error"][:400]}]}
+
+
 def generate(clone, spec, p2p):
+    hand = os.environ.get("TF_ASSISTED_DIR")     # folder of hand-written answers named <spec id>.txt
+    if hand and (Path(hand) / f"{spec['id']}.txt").exists():
+        return generate_assisted(clone, spec, p2p, Path(hand) / f"{spec['id']}.txt")
     feedback = None
     attempts = []
     for attempt in range(config.MAX_REPAIRS + 1):

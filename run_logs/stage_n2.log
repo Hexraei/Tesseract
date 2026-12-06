@@ -3,3 +3,5 @@
 [tesseract] using 1 given specs from /tmp/claude-1000/s/468038421883/scratchpad/run/specs_n2.json
 [tesseract] network error The read operation timed out, waiting 5s
 [tesseract] network error The read operation timed out, waiting 10s
+[tesseract] network error The read operation timed out, waiting 20s
+[tesseract] network error The read operation timed out, waiting 40s

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "parse_size_helper",
+  "title": "Human-readable size parser in click.utils",
+  "category": "utility_function",
+  "files": [
+   "src/click/utils.py"
+  ],
+  "new_symbols": [
+   "parse_size"
+  ],
+  "anchors": [
+   "format_filename"
+  ],
+  "summary": "Add click.utils.parse_size(text) which turns strings such as '10KB' or '1.5 MiB' into an integer number of bytes."
+ },
+ {
+  "id": "comma_list_param_type",
+  "title": "CommaList parameter type",
+  "category": "parameter_type",
+  "files": [
+   "src/click/types.py"
+  ],
+  "new_symbols": [
+   "CommaList"
+  ],
+  "anchors": [
+   "StringParamType"
+  ],
+  "summary": "Add click.types.CommaList, a parameter type that splits one option value on a separator and converts each item with an item type."
+ }
+]
