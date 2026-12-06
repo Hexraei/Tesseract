@@ -1,0 +1,3 @@
+Add a `max_width` attribute to `HelpFormatter` that stores the maximum wrapping width used when the terminal width is auto-detected. The `HelpFormatter.__init__` method already accepts a `max_width` parameter (default 80) but does not expose it as an instance attribute. Store the resolved `max_width` value as `self.max_width` so users can inspect it and rely on consistent help output in tests and CI environments without depending on the `COLUMNS` environment variable or terminal size.
+
+The `max_width` caps the auto-detected terminal width: when `width` is `None`, the effective width becomes `max(min(terminal_columns, max_width) - 2, 50)`. An explicitly provided `width` argument is used directly and is not capped by `max_width`.

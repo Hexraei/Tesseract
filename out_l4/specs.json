@@ -1,0 +1,23 @@
+{
+  "candidates": 1,
+  "chosen": [
+    {
+      "anchors": [
+        "prompt",
+        "confirm"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/termui.py"
+      ],
+      "id": "prompt_default_factory",
+      "new_symbols": [
+        "prompt_default_factory"
+      ],
+      "summary": "Allow prompt() to accept a callable as default that is invoked each time the prompt is shown. This enables dynamic defaults like timestamps, random values, or context-aware suggestions without pre-computing them.",
+      "title": "Callable Default Factory for Prompt"
+    }
+  ],
+  "from": "/tmp/claude-1000/s/468038421883/scratchpad/run/specs_l4.json",
+  "rejected": []
+}

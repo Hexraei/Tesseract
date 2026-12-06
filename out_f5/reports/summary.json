@@ -1,0 +1,15 @@
+{
+  "dropped": [
+    {
+      "id": "help_formatter_max_width",
+      "reason": "no candidate passed the checks: these feature tests already PASS before the change (all must fail): tests/test_feature_help_formatter_max_width.py::test_help_formatter_forced_width_overrides_max_width, tests/test_feature_help_format"
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

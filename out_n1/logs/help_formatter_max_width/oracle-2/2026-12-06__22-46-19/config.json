@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/out_n1/logs/help_formatter_max_width/oracle-2",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/out_n1/tasks/help_formatter_max_width"
+        }
+    ]
+}

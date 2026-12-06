@@ -1,0 +1,10 @@
+[
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_auto_width_between_min_and_max",
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_auto_width_capped_by_max_width",
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_auto_width_respects_minimum",
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_custom_max_width",
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_default_max_width",
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_explicit_width_not_capped_by_max_width",
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_max_width_attribute_accessible_after_write",
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_max_width_used_in_write_dl"
+]

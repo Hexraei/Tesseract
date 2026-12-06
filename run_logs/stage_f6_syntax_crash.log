@@ -1,0 +1,33 @@
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+[tesseract] 2428 existing tests pass at base
+[tesseract] using 1 given specs from /tmp/claude-1000/s/468038421883/scratchpad/run/specs_f6.json
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hexraei/Projects/Tesseract/taskfactory/__main__.py", line 2, in <module>
+    main()
+  File "/home/hexraei/Projects/Tesseract/taskfactory/cli.py", line 60, in main
+    cards, var, dropped = build()
+                          ^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/cli.py", line 15, in build
+    it = generate.generate(clone, spec, p2p)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/generate.py", line 102, in generate
+    ok, info = localcheck.check(clone, spec["id"], gen, p2p) if gen["edits"] and gen["test_file"] else (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/localcheck.py", line 73, in check
+    apply_edits(wt, gen["edits"])
+  File "/home/hexraei/Projects/Tesseract/taskfactory/edits.py", line 90, in apply_edits
+    f.write_text(_replace_function(src, search, edit[2]))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/edits.py", line 17, in _replace_function
+    tree, parts = ast.parse(src), name.split(".")
+                  ^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/ast.py", line 52, in parse
+    return compile(source, filename, mode, flags,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<unknown>", line 391
+    ) -> list[CompletionItem[str]]:
+    ^
+SyntaxError: unmatched ')'
+exit=1

@@ -1,0 +1,23 @@
+{
+  "candidates": 1,
+  "chosen": [
+    {
+      "anchors": [
+        "HelpFormatter",
+        "wrap_text"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/formatting.py"
+      ],
+      "id": "help_formatter_max_width",
+      "new_symbols": [
+        "HelpFormatter.max_width"
+      ],
+      "summary": "Add a max_width parameter to HelpFormatter.__init__ that caps the wrapping width regardless of terminal size. This allows consistent help output in tests and CI environments without relying on COLUMNS environment variable.",
+      "title": "Configurable Help Formatter Max Width"
+    }
+  ],
+  "from": "/tmp/claude-1000/s/468038421883/scratchpad/run/specs_l1.json",
+  "rejected": []
+}

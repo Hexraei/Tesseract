@@ -1,0 +1,15 @@
+{
+  "dropped": [
+    {
+      "id": "completion_item_hidden",
+      "reason": "no candidate passed the checks: these feature tests already PASS before the change (all must fail): tests/test_feature_completion_item_hidden.py::test_completion_item_hidden_explicit\nSo they do not exercise the new behaviour. Rewrit"
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

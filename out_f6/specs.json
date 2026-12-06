@@ -1,0 +1,23 @@
+{
+  "candidates": 1,
+  "chosen": [
+    {
+      "anchors": [
+        "CompletionItem",
+        "ShellComplete"
+      ],
+      "category": "shell_completion",
+      "files": [
+        "src/click/shell_completion.py"
+      ],
+      "id": "completion_item_hidden",
+      "new_symbols": [
+        "CompletionItem.hidden"
+      ],
+      "summary": "Add a hidden boolean field to CompletionItem. Hidden items are returned by completion generators but suppressed from user-visible completion lists, enabling internal-only completions like hidden flags or deprecated aliases.",
+      "title": "Hidden Shell Completion Items"
+    }
+  ],
+  "from": "/tmp/claude-1000/s/468038421883/scratchpad/run/specs_f6.json",
+  "rejected": []
+}

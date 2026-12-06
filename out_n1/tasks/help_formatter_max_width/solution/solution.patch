@@ -1,0 +1,12 @@
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..6fd1598 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -133,6 +133,7 @@ class HelpFormatter:
+         self.indent_increment = indent_increment
+         if max_width is None:
+             max_width = 80
++        self.max_width = max_width
+         if width is None:
+             import shutil
+ 

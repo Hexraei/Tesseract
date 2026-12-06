@@ -1,0 +1,15 @@
+{
+  "dropped": [
+    {
+      "id": "cli_runner_env_context",
+      "reason": "no candidate passed the checks: response missing edits or test file"
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}
