@@ -1,5 +1,5 @@
 """Search/replace edit blocks. The model edits files; git produces the real patch."""
-import difflib, re
+import ast, difflib, re, textwrap
 from pathlib import Path
 
 BLOCK = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< SEARCH\n(.*?)\n=======\n(.*?)\n>>>>>>> REPLACE", re.S)
@@ -8,9 +8,32 @@ BLOCK = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< SEARCH\n(.*?)\n=======\n(.*?)\
 ANCHOR = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< ANCHOR (AFTER|BEFORE)\n([^\n]+)\n=======\n(.*?)\n>>>>>>> (?:INSERT|REPLACE)", re.S)
 
 
+# Function-replace edit: the full new text of ONE existing function or method, applied by name through the AST.
+FUNC = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< FUNCTION (\S+)\n(.*?)\n>>>>>>> (?:END|REPLACE|INSERT)", re.S)
+
+
+def _replace_function(src, name, code):
+    """name is `func` (top level) or `Class.method`. Replaces decorators + body of that one definition; error unless it exists once."""
+    tree, parts = ast.parse(src), name.split(".")
+    scope, node = tree.body, None
+    for i, part in enumerate(parts):
+        hits = [n for n in scope if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name == part]
+        if len(hits) != 1:
+            raise ValueError(f"FUNCTION {name} must match exactly once (matched {len(hits)}); give `func` or `Class.method`")
+        node = hits[0]
+        scope = node.body
+    first = min([node.lineno] + [d.lineno for d in node.decorator_list])
+    lines = src.split("\n")
+    pad = " " * node.col_offset
+    new = [pad + l if l.strip() else l for l in textwrap.dedent(code.rstrip("\n")).split("\n")]
+    lines[first - 1:node.end_lineno] = new
+    return "\n".join(lines)
+
+
 def anchor_edits(text):
     """ANCHOR blocks become (path, anchor_line, code, where) edits; apply_edits checks the line matches exactly once."""
-    return [(path, line, code, where) for path, where, line, code in ANCHOR.findall(text)]
+    return ([(path, line, code, where) for path, where, line, code in ANCHOR.findall(text)]
+            + [(path, name, code, "FUNCTION") for path, name, code in FUNC.findall(text)])
 
 
 def _anchor(src, line, code, where):
@@ -61,6 +84,9 @@ def apply_edits(root, edits):
             raise ValueError(f"edit outside src/click/: {path}")
         f = Path(root) / path
         src = f.read_text()
+        if len(edit) == 4 and edit[3] == "FUNCTION":
+            f.write_text(_replace_function(src, search, edit[2]))
+            continue
         if len(edit) == 4:      # anchor edit: the anchor is one whole line that must occur exactly once
             n = src.split("\n").count(search)
             if n != 1:

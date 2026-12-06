@@ -40,6 +40,12 @@ ANCHOR edits (preferred, because copying one line exactly is easy): instead of a
 Use ANCHOR BEFORE to insert the new lines directly before the anchor line. To add a new top-level function or class,
 anchor BEFORE an existing unique top-level `def` or `class` line. To add a method, anchor BEFORE a unique `def` line
 of a neighbouring method (same indentation). Use SEARCH/REPLACE only when you must change existing lines.
+FUNCTION edits (best when you change an existing function or method): give its full new text, replaced by name.
+=== EDIT: src/click/<file>.py ===
+<<<<<<< FUNCTION name_or_Class.method
+<the COMPLETE new definition, decorators included, indentation as in the file>
+>>>>>>> END
+Use `func` for a top-level function and `Class.method` for a method. The name must exist exactly once. Write the whole function, not a diff.
 """
 
 
