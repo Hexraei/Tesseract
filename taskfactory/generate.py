@@ -2,7 +2,7 @@
 model with the error text (up to MAX_REPAIRS times). Nothing is edited by hand."""
 import os
 from pathlib import Path
-from . import config, llm, localcheck
+from . import checks, config, llm, localcheck, mutate
 from .edits import parse_response
 from .excerpt import excerpt
 from .util import log
@@ -26,6 +26,13 @@ Do NOT paste the implementation, do NOT mention tests files or the patch.>
 Every test must FAIL on the unmodified code and PASS with your edits. Use only behaviour the instruction states.
 Tests must be deterministic.>
 === END ===
+Edit format rules: ONE search/replace pair per EDIT block (never repeat the <<<<<<< SEARCH or ======= markers inside one block).
+Prefer FUNCTION edits (see below) over SEARCH/REPLACE: the model must never retype a signature or body from memory. A SEARCH block
+may only contain lines copied character for character from the source shown below, at most 6 lines; never put "..." in it.
+Edit only files whose source is shown below. If the feature needs another file, keep the feature inside the shown files.
+Test rules: import click names inside each test function, never at module level, so the module always collects. Every test must
+call the NEW behaviour and assert something that is false before your edits; do not assert behaviour that already exists.
+A new method or attribute must not reuse a name that already exists on the same class or module: check the source shown, and pick a distinctive name.
 Rules: a feature or behaviour change, not a bug fix. Backwards compatible. Keep it to about 20-80 changed lines."""
 
 
@@ -56,13 +63,30 @@ def build_prompt(clone, spec, feedback=None):
         ex, used = excerpt(src, spec.get("anchors", []), hint=spec["title"] + " " + spec["summary"])
         files += (f"\n===== {f}: excerpt (imports, outline of all definitions, full text of the parts to change: {used}) "
                   f"=====\nEdit blocks must copy SEARCH text exactly from the full-source parts below.\n{ex}\n")
-    p = (ANCHOR_HELP if os.environ.get("TF_ANCHOR") else "")
+    p = ANCHOR_HELP
     p += (f"Feature spec:\nid: {spec['id']}\ntitle: {spec['title']}\ncategory: {spec['category']}\n"
          f"summary: {spec['summary']}\nnew identifiers to introduce: {spec['new_symbols']}\n\n"
          f"Source excerpts (click {config.BASE_TAG}):\n{files}")
     if feedback:
         p += f"\n\nYour previous attempt was rejected by the automatic validator:\n{feedback}\nWrite the full answer again, fixed."
     return p
+
+
+def _repair_context(clone, spec, gen, err):
+    """Extra repair text: when a SEARCH block failed, show the real full source of the file(s) the answer edited if the model never saw
+    them, and tell it to use a FUNCTION edit. No effect on other errors."""
+    if "SEARCH block must match" not in err:
+        return ""
+    out = "\nRepair rule: do NOT use SEARCH/REPLACE for this edit. Use FUNCTION or ANCHOR edits, which need no multi-line exact copy."
+    shown = set(spec["files"][:2])
+    for e in gen["edits"]:
+        f = e[0]
+        if f in shown or not f.startswith("src/click/") or not (Path(clone) / f).exists():
+            continue
+        shown.add(f)
+        ex, _ = excerpt((Path(clone) / f).read_text(), spec.get("anchors", []), hint=spec["title"] + " " + spec["summary"])
+        out += f"\n===== {f}: excerpt of a file you edited but had not been shown =====\n{ex}"
+    return out
 
 
 def generate(clone, spec, p2p):
@@ -79,7 +103,25 @@ def generate(clone, spec, p2p):
             False, {"error": "response missing edits or test file"})
         attempts.append({"attempt": attempt, "result": "accepted" if ok else info["error"][:400]})
         log(f"{spec['id']} attempt {attempt}: {'accepted' if ok else 'rejected'}")
+        if ok and os.environ.get("TF_GATE_FEEDBACK") and attempt < config.MAX_REPAIRS:
+            # Our own pass marks, checked early: a candidate that would fail the leak or mutation mark goes back to the model.
+            leak = checks.leak_check(gen["instruction"], info["patch"])
+            mut = mutate.mutation_score(info["workdir"], info["patch"], info["fail_to_pass"])
+            problems = []
+            if not leak["ok"]:
+                problems.append("The instruction leaks the solution (" + "; ".join(leak["problems"]) + "). Describe behaviour in prose "
+                                "and do not repeat code lines from your own patch in instruction.md.")
+            if mut["kill_rate"] is not None and mut["kill_rate"] < config.MIN_MUTATION_KILL:
+                alive = [f"{m['file']} line {m['line']} ({m['operator']})" for m in mut["detail"] if not m["killed"]][:8]
+                problems.append(f"The tests are too weak: only {mut['killed']}/{mut['mutants']} small mutations of your patch made a test fail "
+                                f"(need at least {config.MIN_MUTATION_KILL:.0%}). Mutations nobody noticed: {', '.join(alive)}. "
+                                "Add tests that pin down exact values, boundaries and error cases for those lines.")
+            if problems:
+                attempts.append({"attempt": attempt, "result": "gate feedback: " + " ".join(problems)[:400]})
+                log(f"{spec['id']} attempt {attempt}: passed host checks, sent back for the leak or mutation mark")
+                feedback = " ".join(problems)
+                continue
         if ok:
             return {"spec": spec, "gen": gen, "check": info, "attempts": attempts}
-        feedback = info["error"]
+        feedback = info["error"] + _repair_context(clone, spec, gen, info["error"])
     return {"spec": spec, "gen": None, "check": None, "attempts": attempts}
