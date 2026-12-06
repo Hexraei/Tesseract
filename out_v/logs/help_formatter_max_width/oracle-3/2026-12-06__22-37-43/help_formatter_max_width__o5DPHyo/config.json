@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/out_v/tasks/help_formatter_max_width"
+    },
+    "trial_name": "help_formatter_max_width__o5DPHyo",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out_v/logs/help_formatter_max_width/oracle-3/2026-12-06__22-37-43",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "80cd2659-bd93-4dd2-9c20-fe8619ee8284"
+}

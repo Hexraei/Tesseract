@@ -1,0 +1,30 @@
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..f1fec32 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -120,6 +120,7 @@ class HelpFormatter:
+     """
+ 
+     indent_increment: int
++    max_width: int | None
+     width: int
+     current_indent: int
+     buffer: list[str]
+@@ -131,14 +132,14 @@ class HelpFormatter:
+         max_width: int | None = None,
+     ) -> None:
+         self.indent_increment = indent_increment
+-        if max_width is None:
+-            max_width = 80
++        self.max_width = max_width
+         if width is None:
+             import shutil
+ 
++            effective_max = max_width if max_width is not None else 80
+             width = FORCED_WIDTH
+             if width is None:
+-                width = max(min(shutil.get_terminal_size().columns, max_width) - 2, 50)
++                width = max(min(shutil.get_terminal_size().columns, effective_max) - 2, 50)
+         self.width = width
+         self.current_indent = 0
+         self.buffer = []

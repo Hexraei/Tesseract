@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/out_v/tasks/enum_param_type"
+    },
+    "trial_name": "enum_param_type__yPCkjYW",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out_v/logs/enum_param_type/oracle-3/2026-12-06__22-36-19",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e2357e63-b83c-4c3c-bb5a-eb95b31d81ea"
+}

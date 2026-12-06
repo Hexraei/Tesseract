@@ -1,0 +1,61 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..83eb476 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -54,6 +54,7 @@ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
++from .types import EnumParamType as EnumParamType
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
+ from .types import File as File
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..60833ae 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -515,6 +515,44 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         return [CompletionItem(c) for c in matched]
+ 
+ 
++class EnumParamType(Choice[_ValueT_co]):
++    """Choice type for Python :class:`enum.Enum` types."""
++
++    name: str = "enum"
++
++    def __init__(
++        self,
++        enum_type: type[enum.Enum],
++        case_sensitive: bool = True,
++        use_values: bool = False,
++    ) -> None:
++        self.enum_type = enum_type
++        self.use_values = use_values
++        super().__init__(choices=list(enum_type), case_sensitive=case_sensitive)
++
++    def normalize_choice(self, choice: object, ctx: Context | None) -> str:
++        if isinstance(choice, self.enum_type):
++            normed_value = str(choice.value) if self.use_values else choice.name
++        else:
++            normed_value = str(choice)
++
++        if ctx is not None and ctx.token_normalize_func is not None:
++            normed_value = ctx.token_normalize_func(normed_value)
++
++        if not self.case_sensitive:
++            normed_value = normed_value.casefold()
++
++        return normed_value
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> _ValueT_co:
++        if isinstance(value, self.enum_type):
++            return t.cast(_ValueT_co, value)
++
++        return super().convert(value, param, ctx)
++
++
+ class DateTimeInfoDict(ParamTypeInfoDict):
+     formats: cabc.Sequence[str]
+ 

@@ -1,0 +1,7 @@
+[
+  "tests/test_feature_enum_param_type.py::test_enum_param_type_by_name",
+  "tests/test_feature_enum_param_type.py::test_enum_param_type_case_insensitive",
+  "tests/test_feature_enum_param_type.py::test_enum_param_type_direct_instance",
+  "tests/test_feature_enum_param_type.py::test_enum_param_type_invalid_choice",
+  "tests/test_feature_enum_param_type.py::test_enum_param_type_use_values"
+]

@@ -1,0 +1,40 @@
+{
+  "candidates": 2,
+  "chosen": [
+    {
+      "anchors": [
+        "CompletionItem",
+        "ShellComplete"
+      ],
+      "category": "shell_completion",
+      "files": [
+        "src/click/shell_completion.py"
+      ],
+      "id": "completion_item_hidden",
+      "new_symbols": [
+        "CompletionItem.hidden"
+      ],
+      "summary": "Add a hidden boolean field to CompletionItem. Hidden items are returned by completion generators but suppressed from user-visible completion lists, enabling internal-only completions like hidden flags or deprecated aliases.",
+      "title": "Hidden Shell Completion Items"
+    },
+    {
+      "anchors": [
+        "CliRunner",
+        "isolation",
+        "Result"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "cli_runner_env_context",
+      "new_symbols": [
+        "CliRunner.env"
+      ],
+      "summary": "Add an env() context manager to CliRunner that temporarily sets environment variables for the duration of the block. It restores the original environment on exit, simplifying tests that need to manipulate os.environ.",
+      "title": "CliRunner Environment Isolation Context Manager"
+    }
+  ],
+  "from": "/tmp/claude-1000/s/468038421883/scratchpad/run/specs_w.json",
+  "rejected": []
+}

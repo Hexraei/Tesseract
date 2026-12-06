@@ -1,3 +1,37 @@
 [tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
 [tesseract] 2428 existing tests pass at base
 [tesseract] proposed 7, kept 5, chosen 3
+[tesseract] help_formatter_table_row_styles attempt 0: rejected
+[tesseract] help_formatter_table_row_styles attempt 1: rejected
+[tesseract] help_formatter_table_row_styles attempt 2: rejected
+[tesseract] help_formatter_table_row_styles attempt 3: rejected
+[tesseract] echo_with_prefix_formatting attempt 0: rejected
+[tesseract] echo_with_prefix_formatting attempt 1: rejected
+[tesseract] echo_with_prefix_formatting attempt 2: rejected
+[tesseract] HTTP 429, waiting 5s (retry 1/8): [{
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error
+[tesseract] echo_with_prefix_formatting attempt 3: rejected
+[tesseract] runner_assert_exit_code_helper attempt 0: rejected
+[tesseract] HTTP 429, waiting 5s (retry 1/8): [{
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error
+[tesseract] HTTP 429, waiting 10s (retry 2/8): [{
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error
+[tesseract] HTTP 429, waiting 20s (retry 3/8): [{
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error
+[tesseract] HTTP 429, waiting 40s (retry 4/8): [{
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error
+[tesseract] HTTP 429, waiting 80s (retry 5/8): [{
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error
+exit=143
