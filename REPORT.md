@@ -31,17 +31,17 @@ Clarity solver and difficulty checks: **not run** (model quota and time). They a
 
 ## Dropped candidates (rejected by the gates)
 
-| Task | Generation attempts logged | Models tried | Last reason |
+| Task | Model answers recorded | Models tried | Last reason |
 |---|---|---|---|
-| cli_runner_env_context | 12 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_cli_runner_env_context.py::test_cli_runner_env_basic, tests/test_feature_cli_runner_ |
-| completion_item_hidden | 16 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_completion_item_hidden.py::test_hidden_false_items_included_in_complete_output, test |
-| context_envvar_prefix | 12 | gemini-3.5-flash, nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
-| custom_help_sections | 9 | nemotron-3-ultra-550b-a55b | these feature tests already PASS before the change (all must fail): tests/test_feature_custom_help_sections.py::test_command_format_custom_s |
-| mutually_exclusive_option_groups | 17 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
-| option_value_transformer | 7 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
-| prompt_default_factory | 24 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_prompt_default_factory.py::test_callable_default_basic, tests/test_feature_prompt_de |
-| prompt_response_mocking | 9 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/testing.py (matched 0) |
-| regex_param_type | 13 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/types.py (matched 0) |
+| cli_runner_env_context | 9 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_cli_runner_env_context.py::test_cli_runner_env_basic, tests/test_feature_cli_runner_ |
+| completion_item_hidden | 23 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_completion_item_hidden.py::test_hidden_false_items_included_in_complete_output, test |
+| context_envvar_prefix | 11 | gemini-3.5-flash, nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
+| custom_help_sections | 3 | nemotron-3-ultra-550b-a55b | these feature tests already PASS before the change (all must fail): tests/test_feature_custom_help_sections.py::test_command_format_custom_s |
+| mutually_exclusive_option_groups | 3 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
+| option_value_transformer | 2 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
+| prompt_default_factory | 17 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_prompt_default_factory.py::test_callable_default_basic, tests/test_feature_prompt_de |
+| prompt_response_mocking | 3 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/testing.py (matched 0) |
+| regex_param_type | 4 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/types.py (matched 0) |
 
 ## Models and keys
 
