@@ -11,15 +11,19 @@ Base commit: click release tag `8.5.1` (the full 40-character hash is written in
 ```bash
 python3 --version              # 3.12 or newer
 make setup                     # installs harbor 0.25.x, checks Docker
-# Generator used for our submission: Groq API, model openai/gpt-oss-120b (OpenAI-compatible endpoint)
+# Models used for our submitted tasks (see REPORT.md for which model wrote which task):
+#   nvidia/nemotron-3-ultra-550b-a55b on NVIDIA NIM, and gemini-3.5-flash on Google AI Studio.
+# Both are called through the OpenAI-compatible chat endpoint. Keys are read from the environment only.
 export TF_PROVIDER=openai
-export TF_BASE_URL=https://api.groq.com/openai/v1
-export TF_MODEL=openai/gpt-oss-120b
-export OPENAI_API_KEY="$GROQ_API_KEY"   # the Groq key goes in this variable. Keys are read from the environment only.
-# Optional: TF_MIN_INTERVAL=3 (seconds between calls, for rate limits), TF_REASONING_EFFORT=medium
+export TF_BASE_URL=https://integrate.api.nvidia.com/v1          # NVIDIA NIM
+export TF_MODEL=nvidia/nemotron-3-ultra-550b-a55b
+export OPENAI_API_KEY="$NVIDIA_API_KEY"                          # the NIM key goes in this variable
+# For Gemini instead: TF_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai  TF_MODEL=gemini-3.5-flash
+#                     OPENAI_API_KEY="$GEMINI_API_KEY"   (free tier: we rotated 6 keys, quota is about 20 requests per model per day)
+# Optional: TF_MIN_INTERVAL=3 (seconds between calls), TF_MAX_REPAIRS=3 (4 attempts per task, as used for our runs), TF_CACHE_SALT=<text> to force fresh calls
 # Anthropic also works: TF_PROVIDER=anthropic, TF_MODEL=<model>, ANTHROPIC_API_KEY=...
 # Optional extras: export TF_CLARITY=1  TF_WEAK_MODEL=<weak model>  TF_STRONG_MODEL=<strong model>
-make all                       # 5 tasks in out/tasks/, logs in out/logs/, report in out/reports/REPORT.md
+make all                       # tasks in out/tasks/ (or $TF_OUT/tasks/), logs in out/logs/, report in out/reports/REPORT.md
 ```
 
 Every model response is saved in `cache/`. With the same prompts the pipeline replays the cache, so a judge can
@@ -29,13 +33,13 @@ re-run `make all` without a key and get the same tasks. `TF_REFRESH=1` forces ne
 
 1. `repo.py`: clone click, check out the tag, record the 40-char hash, list the public API.
 2. `propose.py`: the model proposes candidate features. The duplicate check greps every new identifier in the pinned tree
-   and in upstream `main`; a candidate whose name already exists is dropped. Five are kept, with different categories
+   and in upstream `main`; a candidate whose name already exists is dropped. Up to TF_N_TASKS are kept, with different categories
    and different source files.
 3. `generate.py`: the model writes `instruction.md`, search/replace edits to `src/click/`, and a pytest file.
-   `git` makes the real patch from the edits. A candidate that fails a check is sent back with the error (up to 2 repairs),
-   then dropped. Nothing is edited by hand.
+   `git` makes the real patch from the edits. A candidate that fails a check is sent back with the error (`TF_MAX_REPAIRS` repairs, default 2; our runs used 3,
+   so up to 4 attempts), then dropped. Nothing is edited by hand.
 4. `localcheck.py`: host pre-check. The new tests must fail before the change and pass after it, and the existing
-   2434 tests that pass at the base commit must still pass.
+   2428 tests that pass at the base commit must still pass.
 5. `package.py`: writes the Harbor package: `instruction.md`, `task.toml`, `environment/Dockerfile`,
    `solution/` (patch plus `solve.sh`), `tests/` (feature tests, `fail_to_pass.json`, `pass_to_pass.json`, runner).
 6. `mutate.py`: puts small deliberate bugs into the lines the patch added and checks that the feature tests fail.
@@ -69,11 +73,23 @@ make report                                  # rebuild REPORT.md from the cache 
 
 ## Tools and models used (declared as the guide requires)
 
-Generator model: Groq API, `openai/gpt-oss-120b` (OpenAI-compatible endpoint). It proposes the features and writes the
-instruction, reference change and tests; the provider and model are recorded in every `cache/*.json` response.
+AI models used inside the pipeline, as recorded in the `model` field of every `cache/*.json` answer:
+- `nvidia/nemotron-3-ultra-550b-a55b` on NVIDIA NIM: proposes features, writes tasks and repairs.
+- `gemini-3.5-flash` on Google AI Studio: proposes features, writes tasks and repairs. `gemini-3.5-flash-lite` was tried too and produced no accepted task.
+  Free-tier quota ran out several times, so we rotated 6 keys from separate projects.
+- Tried and not used for any result: `moonshotai/kimi-k3.1-pro` (NIM timeouts, aborted) and Groq `openai/gpt-oss-120b` (8000 tokens per minute is too small for our prompts).
+- Clarity solver and difficulty tag (`clarity.py`, `difficulty.py`): implemented, but **not run**, because of model quota and time. The report says "not run".
+
 Rate limits (HTTP 429) are retried with backoff. Reasoning text is stripped from answers before parsing.
-Solver steps, if enabled, use the models named in `TF_CLARITY_MODEL`, `TF_WEAK_MODEL` and `TF_STRONG_MODEL`; their names are recorded in the report. No other AI model is used inside the pipeline. The pipeline code itself was written with the help of an AI assistant
-(Instinct) and a local Claude Code session, which is declared here too.
+
+Result: 3 tasks pass every gate (leak check, mutation kill rate of at least 0.70, Harbor nop 0.0, oracle 1.0 three times):
+`dynamic_shell_completion`, `enum_param_type`, `typed_context_object`. Many other candidates were dropped by the gates; each one is listed with its reason in `REPORT.md`.
+The validated packages are `out/tasks/dynamic_shell_completion`, `out_b/tasks/typed_context_object` and
+`out_v/tasks/enum_param_type`.
+
+Late in the run we reviewed the recorded generator answers (130 in `cache/`) to find why candidates failed (mostly SEARCH text copied inexactly, tests that already pass, edits to files the model was not shown). That review changed the prompts: function-replace and anchor edits are always offered, one edit pair per block, tests import new names inside the test function, and the repair prompt shows the real source of files the answer edited without seeing.
+
+The pipeline code was written with the help of an AI assistant (Instinct) and a local Claude Code session, which is declared here too. No generated task was edited by hand.
 Tools: Python standard library, git, pytest, Docker, Harbor 0.25.x.
 Tasks were also pre-checked on the host before Docker; Docker results are the official validation.
 
@@ -82,7 +98,9 @@ Tasks were also pre-checked on the host before Docker; Docker results are the of
 ```
 taskfactory/   the pipeline (solver.py, clarity.py, difficulty.py are the optional solver steps)
 cache/         recorded model responses
-out/tasks/     generated Harbor task packages
+out*/tasks/    generated Harbor task packages (each run writes to its own TF_OUT folder)
+REPORT.md      final report across all runs: every candidate, every gate result, every rejection reason
+run_logs/      logs of every run
 out/logs/      harbor nop and oracle logs
 out/reports/   report cards and REPORT.md
 tests_smoke/   machinery self-test with a scripted model

@@ -19,6 +19,8 @@ A task counts only if it passes **every** gate: host pre-check (feature tests fa
 | enum_param_type | parameter_type | 5 | 8/10 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `out_v/tasks/enum_param_type` |
 | typed_context_object | context_feature | 8 | 9/11 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `out_b/tasks/typed_context_object` |
 
+Variation across the validated tasks (pipeline's own score, `checks.variation`: distance on files touched, category, new identifiers and test-name words; pass mark 0.5): minimum pair distance **0.868**, mean **0.948**, **3** distinct categories. Pairs: dynamic_shell_completion vs typed_context_object 0.868; dynamic_shell_completion vs enum_param_type 0.989; typed_context_object vs enum_param_type 0.986.
+
 Clarity solver and difficulty checks: **not run** (model quota and time). They are implemented in `taskfactory/clarity.py` and `taskfactory/difficulty.py`.
 
 ## Passed Harbor, rejected by our own gates (not counted)

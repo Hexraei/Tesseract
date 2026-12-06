@@ -5,8 +5,10 @@ cache and needs no API key. Set TF_REFRESH=1 to ignore the cache and call the mo
 
 Providers:
   TF_PROVIDER=anthropic  needs ANTHROPIC_API_KEY
-  TF_PROVIDER=openai     any OpenAI-compatible chat API. Used with Groq:
-      TF_BASE_URL=https://api.groq.com/openai/v1  TF_MODEL=openai/gpt-oss-120b  OPENAI_API_KEY=<Groq key>
+  TF_PROVIDER=openai     any OpenAI-compatible chat API. Used for our submission with:
+      NVIDIA NIM:  TF_BASE_URL=https://integrate.api.nvidia.com/v1  TF_MODEL=nvidia/nemotron-3-ultra-550b-a55b
+      Gemini:      TF_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai  TF_MODEL=gemini-3.5-flash
+      The provider's key goes in OPENAI_API_KEY.
 Rate limits (HTTP 429) and server errors (5xx) are retried with backoff, honouring Retry-After.
 Reasoning text is removed from the answer, so only the answer reaches the JSON / edit-block parsers.
 """
