@@ -1,0 +1,19 @@
+# runs/
+
+One folder per factory run (`runs/out_<name>`), each written with its own `TF_OUT`. Every run is kept, including the ones that
+produced nothing, because the record of what failed is part of the evidence. Inside a run folder: `specs.json` (the features
+proposed), `tasks/` (Harbor packages), `reports/` (one card per task, Docker results, tamper results), `logs/` (Harbor output).
+The command line and console log of each run are in `../run_logs/`.
+
+## Where the shipped tasks live
+
+| Task | Folder |
+|---|---|
+| dynamic_shell_completion | `../out/tasks/dynamic_shell_completion` (the first run, default output folder) |
+| typed_context_object | `runs/out_b/tasks/typed_context_object` |
+| enum_param_type | `runs/out_v/tasks/enum_param_type` |
+| completion_item_hidden | `runs/out_mv2/tasks/completion_item_hidden` |
+| custom_help_sections | `runs/out_chs/tasks/custom_help_sections` |
+| runner_assert_exit_code_helper | `runs/out_c5b/tasks/runner_assert_exit_code_helper` |
+
+Every other folder here is a run whose candidates were dropped, or passed Harbor but failed one of our own gates; `../REPORT.md` lists each candidate with its reason.
