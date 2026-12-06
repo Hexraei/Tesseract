@@ -5,7 +5,7 @@ from . import config
 from .util import write, write_json
 
 DOCKERFILE = """FROM python:3.12-slim
-RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends git less && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 # click at the recorded base commit. History is dropped so the agent cannot read upstream's future.
 RUN git clone -q {url} /app && git checkout -q {sha} && rm -rf .git \\

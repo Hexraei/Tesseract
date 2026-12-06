@@ -56,6 +56,7 @@ def baseline(clone):
     # run twice, keep only stable tests
     p2, res2 = pytest(wt, ["tests"])
     passed = sorted(set(passed) & {k for k, v in res2.items() if v == "PASSED"})
+    passed = [k for k in passed if "0x" not in k]  # test ids containing memory addresses change on every run
     import json
     write(f, json.dumps(passed))
     return passed

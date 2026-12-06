@@ -1,16 +1,20 @@
 # Tesseract. Needs Python 3.12+, git, Docker (running), Harbor 0.25.x and a model API key for a fresh run.
 PY ?= python3
+# Host pre-checks must see the same pytest and click as the Docker image (latest pytest, click 8.5.1), or test ids differ.
+export TF_PYTHON ?= $(CURDIR)/.venv/bin/python
+.venv:
+	$(PY) -m venv .venv && .venv/bin/pip install -q pytest "click==8.5.1"
 
 setup:
 	$(PY) -m pip install "harbor==0.25.*"
 	docker info > /dev/null && harbor --version
 
 # Full pipeline: pin click, propose features, generate, pre-check, package, mutate, validate in Docker, report.
-all:
+all: .venv
 	$(PY) -m taskfactory run
 
 # Same without the Docker/Harbor step (shows "not run" for nop/oracle in the report).
-all-no-docker:
+all-no-docker: .venv
 	$(PY) -m taskfactory run --no-docker
 
 # Re-run only the official nop/oracle validation on tasks already in out/tasks.
@@ -18,5 +22,5 @@ validate:
 	$(PY) -m taskfactory validate
 
 # Machinery self-test with a scripted model (no API key, no Docker). Needs pytest installed: pip install pytest click
-selftest:
+selftest: .venv
 	$(PY) tests_smoke/smoke.py
