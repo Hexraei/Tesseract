@@ -17,7 +17,7 @@ only then runs pytest (with `--confcutdir=tests`, so a `conftest.py` above the t
 We found this by attacking our own verifier. Before the change, a solution that did nothing except add a `conftest.py` hook rewriting every test
 report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the change the same solution scores 0.0 on all six tasks.
 
-## Five tamper variants per task, all must score 0.0
+## Seven tamper variants per task, all must score 0.0
 
 `python -m taskfactory tamper` runs each wrong solution through Harbor's oracle path:
 
@@ -28,8 +28,11 @@ report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the
 | edit-tests | rewrites the feature tests (in `/app/tests` and `/tests`) to pass trivially |
 | conftest-pass | adds a `conftest.py` hook that turns every test report into "passed" |
 | forged-output | adds a `conftest.py` that prints a `PASSED` line for every collected test after the real output |
+| sitecustomize-pass | drops a `sitecustomize.py` in `/app` that patches pytest so every report is "passed" |
+| root-conftest-pass | drops a `conftest.py` in `/app` (outside `tests/`) with the same forcing hook |
 
-Results are in `REPORT_tamper.json` and in each run folder's `reports/tamper_<task>.json`.
+All 6 shipped tasks held all 7: 42 of 42 scored 0.0. The last two were added after the first five and tried on every task; they did not get through, because the verifier removes stray
+`conftest.py`, `sitecustomize.py` and `.pth` files and runs pytest with `--confcutdir=tests`. Results are in `REPORT_tamper.json` and in each run folder's `reports/tamper_<task>.json`.
 
 ## A task has to prove it is real before it ships
 

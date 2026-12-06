@@ -4,7 +4,7 @@
   "clarity": {
     "clear": false,
     "notes": [
-      "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body",
+      "tests did not run: click fails to import after the edits\n",
       "edits did not apply: SEARCH block must match exactly once in src/click/core.py (matched 5)"
     ],
     "rewards": [
@@ -21,7 +21,7 @@
       "mean_reward": 0.25,
       "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "notes": [
-        "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body",
+        "tests did not run: click fails to import after the edits\n",
         "edits did not apply: SEARCH block must match exactly once in src/click/core.py (matched 5)"
       ],
       "pass_rate": 0.0,

@@ -5,9 +5,9 @@
   "clarity": {
     "clear": false,
     "notes": [
-      "regressions: tests/test_arguments.py::test_argument_help, tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all, tests/test_arguments.py",
-      "regressions: tests/test_arguments.py::test_argument_help, tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all, tests/test_arguments.py",
-      "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body"
+      "no edit blocks in the answer",
+      "an edit block was not understood",
+      "tests did not run: click fails to import after the edits\n"
     ],
     "rewards": [
       0.0,
@@ -23,9 +23,9 @@
       "mean_reward": 0.0,
       "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "notes": [
-        "regressions: tests/test_arguments.py::test_argument_help, tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all, tests/test_arguments.py",
-        "regressions: tests/test_arguments.py::test_argument_help, tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all, tests/test_arguments.py",
-        "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body"
+        "no edit blocks in the answer",
+        "an edit block was not understood",
+        "tests did not run: click fails to import after the edits\n"
       ],
       "pass_rate": 0.0,
       "rewards": [
@@ -34,14 +34,14 @@
         0.0
       ]
     },
-    "tag": "hard",
+    "tag": "easy",
     "weak": {
-      "mean_reward": 0.556,
+      "mean_reward": 0.889,
       "model": "minimaxai/minimax-m3.1-flash",
       "notes": [],
-      "pass_rate": 0.333,
+      "pass_rate": 0.667,
       "rewards": [
-        0.0,
+        1.0,
         1.0,
         0.667
       ]

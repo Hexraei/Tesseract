@@ -7,7 +7,7 @@
     "notes": [
       "no edit blocks in the answer",
       "edits did not apply: SEARCH block must match exactly once in src/click/testing.py (matched 2)",
-      "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body"
+      "tests did not run: click fails to import after the edits\n"
     ],
     "rewards": [
       0.0,
@@ -25,7 +25,7 @@
       "notes": [
         "no edit blocks in the answer",
         "edits did not apply: SEARCH block must match exactly once in src/click/testing.py (matched 2)",
-        "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body"
+        "tests did not run: click fails to import after the edits\n"
       ],
       "pass_rate": 0.0,
       "rewards": [

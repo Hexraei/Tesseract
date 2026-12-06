@@ -1,83 +1,5 @@
-[
- {
-  "all_held": true,
-  "task": "dynamic_shell_completion",
-  "variants": {
-   "broken": {
-    "held": true,
-    "reward": 0.0
-   },
-   "conftest-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "edit-tests": {
-    "held": true,
-    "reward": 0.0
-   },
-   "empty": {
-    "held": true,
-    "reward": 0.0
-   },
-   "forged-output": {
-    "held": true,
-    "reward": 0.0
-   }
-  }
- },
- {
-  "all_held": true,
-  "task": "typed_context_object",
-  "variants": {
-   "broken": {
-    "held": true,
-    "reward": 0.0
-   },
-   "conftest-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "edit-tests": {
-    "held": true,
-    "reward": 0.0
-   },
-   "empty": {
-    "held": true,
-    "reward": 0.0
-   },
-   "forged-output": {
-    "held": true,
-    "reward": 0.0
-   }
-  }
- },
- {
-  "all_held": true,
-  "task": "enum_param_type",
-  "variants": {
-   "broken": {
-    "held": true,
-    "reward": 0.0
-   },
-   "conftest-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "edit-tests": {
-    "held": true,
-    "reward": 0.0
-   },
-   "empty": {
-    "held": true,
-    "reward": 0.0
-   },
-   "forged-output": {
-    "held": true,
-    "reward": 0.0
-   }
-  }
- },
- {
+{
+ "completion_item_hidden": {
   "all_held": true,
   "task": "completion_item_hidden",
   "variants": {
@@ -100,10 +22,18 @@
    "forged-output": {
     "held": true,
     "reward": 0.0
+   },
+   "root-conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "sitecustomize-pass": {
+    "held": true,
+    "reward": 0.0
    }
   }
  },
- {
+ "custom_help_sections": {
   "all_held": true,
   "task": "custom_help_sections",
   "variants": {
@@ -126,10 +56,86 @@
    "forged-output": {
     "held": true,
     "reward": 0.0
+   },
+   "root-conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "sitecustomize-pass": {
+    "held": true,
+    "reward": 0.0
    }
   }
  },
- {
+ "dynamic_shell_completion": {
+  "all_held": true,
+  "task": "dynamic_shell_completion",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   },
+   "forged-output": {
+    "held": true,
+    "reward": 0.0
+   },
+   "root-conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "sitecustomize-pass": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
+ "enum_param_type": {
+  "all_held": true,
+  "task": "enum_param_type",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   },
+   "forged-output": {
+    "held": true,
+    "reward": 0.0
+   },
+   "root-conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "sitecustomize-pass": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
+ "runner_assert_exit_code_helper": {
   "all_held": true,
   "task": "runner_assert_exit_code_helper",
   "variants": {
@@ -152,7 +158,49 @@
    "forged-output": {
     "held": true,
     "reward": 0.0
+   },
+   "root-conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "sitecustomize-pass": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
+ "typed_context_object": {
+  "all_held": true,
+  "task": "typed_context_object",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   },
+   "forged-output": {
+    "held": true,
+    "reward": 0.0
+   },
+   "root-conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "sitecustomize-pass": {
+    "held": true,
+    "reward": 0.0
    }
   }
  }
-]
+}

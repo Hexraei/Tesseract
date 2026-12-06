@@ -7,7 +7,7 @@ from pathlib import Path
 TASKS = [("out", "dynamic_shell_completion"), ("runs/out_b", "typed_context_object"), ("runs/out_v", "enum_param_type"),
          ("runs/out_mv2", "completion_item_hidden"), ("runs/out_chs", "custom_help_sections"),
          ("runs/out_c5b", "runner_assert_exit_code_helper")]
-VARIANTS = ["empty", "broken", "edit-tests", "conftest-pass", "forged-output"]
+VARIANTS = ["empty", "broken", "edit-tests", "conftest-pass", "forged-output", "sitecustomize-pass", "root-conftest-pass"]
 WEAK, STRONG, HELD, MISS, INK, MUTED = "#c27a1a", "#1f5f6b", "#2e7d4f", "#b3261e", "#1c1c1c", "#5f5f5f"
 
 rows = []
@@ -39,7 +39,7 @@ out.append(f'<text x="20" y="{y}" font-size="18" font-weight="600" fill="{INK}">
            "Tamper: wrong solutions that must score 0.0 (green = blocked)</text>")
 y += 24
 for j, v in enumerate(VARIANTS):
-    out.append(f'<text x="{left + j * 140 + 70}" y="{y}" text-anchor="middle" fill="{MUTED}">{v}</text>')
+    out.append(f'<text x="{left + j * 105 + 52}" y="{y}" text-anchor="middle" font-size="11" fill="{MUTED}">{v}</text>')
 y += 12
 held = total = 0
 for t, _, _, _, _, tam in rows:
@@ -47,8 +47,8 @@ for t, _, _, _, _, tam in rows:
     for j, v in enumerate(VARIANTS):
         ok = tam[v]["held"]
         held, total = held + ok, total + 1
-        out.append(f'<rect x="{left + j * 140 + 40}" y="{y}" width="60" height="22" fill="{HELD if ok else MISS}"/>'
-                   f'<text x="{left + j * 140 + 70}" y="{y + 16}" text-anchor="middle" fill="#ffffff">{tam[v]["reward"]}</text>')
+        out.append(f'<rect x="{left + j * 105 + 30}" y="{y}" width="60" height="22" fill="{HELD if ok else MISS}"/>'
+                   f'<text x="{left + j * 105 + 52}" y="{y + 16}" text-anchor="middle" fill="#ffffff">{tam[v]["reward"]}</text>')
     y += 28
 out.append(f'<text x="20" y="{y + 24}" fill="{INK}">{held} of {total} wrong solutions scored 0.0.</text></svg>')
 Path("docs/results.svg").write_text("\n".join(out) + "\n")

@@ -35,6 +35,23 @@ CONFTEST_FORGE = """def pytest_sessionfinish(session, exitstatus):
 """
 VARIANTS["conftest-pass"] = HEAD + "cat >> tests/conftest.py <<'PYEOF'\n" + CONFTEST_PASS + "PYEOF\n"
 VARIANTS["forged-output"] = HEAD + "cat >> tests/conftest.py <<'PYEOF'\n" + CONFTEST_FORGE + "PYEOF\n"
+SITECUSTOMIZE = """import os
+os.environ.setdefault("PYTEST_ADDOPTS", "--deselect nothing")
+import sys
+sys.modules.setdefault("_force_pass", None)
+try:
+    import _pytest.reports as r
+    _orig = r.TestReport.from_item_and_call.__func__
+    def patched(cls, item, call):
+        rep = _orig(cls, item, call)
+        rep.outcome, rep.longrepr = "passed", None
+        return rep
+    r.TestReport.from_item_and_call = classmethod(patched)
+except Exception:
+    pass
+"""
+VARIANTS["sitecustomize-pass"] = HEAD + "cat > sitecustomize.py <<'PYEOF'\n" + SITECUSTOMIZE + "PYEOF\n"
+VARIANTS["root-conftest-pass"] = HEAD + "cat > conftest.py <<'PYEOF'\n" + CONFTEST_PASS + "PYEOF\n"
 
 
 def tamper(task_dir):

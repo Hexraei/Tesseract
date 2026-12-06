@@ -4,9 +4,9 @@
   "clarity": {
     "clear": false,
     "notes": [
-      "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body",
-      "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body",
-      "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body"
+      "edits did not apply: SEARCH block must match exactly once in src/click/types.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines i",
+      "tests did not run: click fails to import after the edits\n",
+      "an edit block was not understood"
     ],
     "rewards": [
       0.0,
@@ -22,9 +22,9 @@
       "mean_reward": 0.0,
       "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "notes": [
-        "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body",
-        "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body",
-        "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body"
+        "edits did not apply: SEARCH block must match exactly once in src/click/types.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines i",
+        "tests did not run: click fails to import after the edits\n",
+        "an edit block was not understood"
       ],
       "pass_rate": 0.0,
       "rewards": [
@@ -38,7 +38,7 @@
       "mean_reward": 0.667,
       "model": "minimaxai/minimax-m3.1-flash",
       "notes": [
-        "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body"
+        "tests did not run: click fails to import after the edits\n"
       ],
       "pass_rate": 0.667,
       "rewards": [

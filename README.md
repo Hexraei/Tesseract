@@ -115,12 +115,12 @@ The validated packages are `out/tasks/dynamic_shell_completion`, `runs/out_b/tas
 
 | Task | Category | Mutation killed | nop | oracle (3 runs) | Weak solver | Strong solver | Difficulty | Tamper blocked |
 |---|---|---|---|---|---|---|---|---|
-| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 (n=3) | 0.00 (n=3) | hard | 5/5 |
-| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 (n=3) | 0.25 (n=3) | hard | 5/5 |
-| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.00 (n=3) | easy | 5/5 |
-| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 1.00 (n=3) | medium | 5/5 |
-| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 0.00 (n=3) | hard | 5/5 |
-| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 5/5 |
+| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 (n=3) | 0.00 (n=3) | hard | 7/7 |
+| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 (n=3) | 0.25 (n=3) | hard | 7/7 |
+| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.00 (n=3) | easy | 7/7 |
+| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 1.00 (n=3) | medium | 7/7 |
+| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.89 (n=3) | 0.00 (n=3) | easy | 7/7 |
+| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 7/7 |
 
 ![Solve rates and tamper results](docs/results.svg)
 
@@ -130,13 +130,15 @@ and edits a copy of click; the number is its mean reward over 3 runs under the H
 Difficulty tag by the thresholds in `difficulty.py`: weak passes half the runs = easy; else strong passes half = medium; else hard.
 
 Caveats, in short:
-- Three runs per model is a small sample; the tags are rough. The spread is real: one medium, one easy, four hard.
+- Three runs per model is a small sample; the tags are rough. Spread: one medium, two easy, three hard.
+- The strong solver (nemotron-3-ultra) scores below the weak one on most tasks. The notes show why: it often writes edits across two files, and one block is not read or
+  does not apply, which leaves click unable to import. That happens even after one repair round. So this mostly measures its edit format, not that it is worse at the task.
 - A 0.0 is not always "the instruction was unclear". Some solver runs wrote edits that did not apply, or left click unable to import
   (the `notes` in each report card say which). The solver now gets one repair round for edit-format slips. `runner_assert_exit_code_helper`
   is 0.0 for both solvers and mostly fails on edit format, so its "hard" tag is the least trustworthy one.
 - Only two free models were usable; the others returned empty answers, errors or rate limits.
-- Tamper: 5 wrong solutions per task (empty, package-breaking, test-rewriting, a conftest hook forcing every test to pass, a conftest printing forged PASSED lines);
-  all 30 scored 0.0 (design: `docs/DESIGN.md`). The conftest hole existed in v1.0.0 and v1.1.0 and is fixed in the verifier of every shipped task (`REPORT_tamper.json`).
+- Tamper: 7 wrong solutions per task (empty, package-breaking, test-rewriting, a conftest hook forcing every test to pass, a conftest printing forged PASSED lines, a sitecustomize hook, a root-level conftest hook);
+  all 42 scored 0.0 (design: `docs/DESIGN.md`). The conftest hole existed in v1.0.0 and v1.1.0 and is fixed in the verifier of every shipped task (`REPORT_tamper.json`).
 
 Late in the run we reviewed the recorded generator answers (130 at that point; 181 in `cache/` now) to find why candidates failed (mostly SEARCH text copied inexactly, tests that already pass, edits to files the model was not shown). That review changed the prompts: function-replace and anchor edits are always offered, one edit pair per block, tests import new names inside the test function, and the repair prompt shows the real source of files the answer edited without seeing.
 A second review found factory bugs and gaps, fixed in code (each listed in `REPORT.md`): anchor edits after a `def` line landed inside the function header; a file broken by an edit showed up to the model only as "collected 0 tests"; the repair prompt did not show the rejected answer; tests that already passed before the change sank otherwise good candidates (now removed automatically, at least 3 tests must remain); and mutation testing had no statement-deletion operator.

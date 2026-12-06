@@ -21,6 +21,14 @@
     "forged-output": {
       "held": true,
       "reward": 0.0
+    },
+    "root-conftest-pass": {
+      "held": true,
+      "reward": 0.0
+    },
+    "sitecustomize-pass": {
+      "held": true,
+      "reward": 0.0
     }
   }
 }
