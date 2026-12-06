@@ -67,6 +67,24 @@ def baseline(clone):
     return passed
 
 
+def prune_tests(test_src, test_ids):
+    """Remove the test functions (module level or in a class) named in test_ids. None if nothing was removed."""
+    import ast
+    names = {k.split("::")[-1].split("[")[0] for k in test_ids}
+    lines = test_src.split("\n")
+    drop = []
+    for node in ast.walk(ast.parse(test_src)):
+        for d in getattr(node, "body", []):
+            if isinstance(d, (ast.FunctionDef, ast.AsyncFunctionDef)) and d.name in names:
+                start = min([d.lineno] + [x.lineno for x in d.decorator_list])
+                drop.append((start - 1, d.end_lineno))
+    if not drop:
+        return None
+    for a, b in sorted(drop, reverse=True):
+        del lines[a:b]
+    return "\n".join(lines)
+
+
 def check(clone, task_id, gen, p2p):
     """Returns (ok, info). info has the patch and fail_to_pass on success, or an error text for the repair loop."""
     from .edits import apply_edits
@@ -92,6 +110,14 @@ def check(clone, task_id, gen, p2p):
             detail = pytest(wt, ["--tb=short", "-p", "no:warnings", *bad[:6]])[0].stdout[-3500:]
         return False, {"error": "feature tests fail after the change: " + ", ".join(bad) + "\n" + detail}
     early = [k for k in feats if before.get(k) == "PASSED"]
+    if early and os.environ.get("TF_PRUNE_EARLY") and not gen.get("pruned"):
+        pruned = prune_tests(gen["test_file"], early)
+        if pruned and len({k.split("::")[-1].split("[")[0] for k in feats} - {k.split("::")[-1].split("[")[0] for k in early}) >= 3:
+            # Tests that already pass on the old code do not test the feature: the factory drops them and checks again.
+            ok, info = check(clone, task_id, dict(gen, test_file=pruned, pruned=sorted(early)), p2p)
+            if ok:
+                gen["test_file"], gen["pruned"] = pruned, sorted(early)
+            return ok, info
     if early:
         return False, {"error": "these feature tests already PASS before the change (all must fail): " + ", ".join(early)
                        + "\nSo they do not exercise the new behaviour. "
