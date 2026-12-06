@@ -3,6 +3,7 @@ model with the error text (up to MAX_REPAIRS times). Nothing is edited by hand."
 from pathlib import Path
 from . import config, llm, localcheck
 from .edits import parse_response
+from .excerpt import excerpt
 from .util import log
 
 SYSTEM = """You write one feature-development task for evaluating AI coding agents on the Python library click.
@@ -30,10 +31,13 @@ Rules: a feature or behaviour change, not a bug fix. Backwards compatible. Keep 
 def build_prompt(clone, spec, feedback=None):
     files = ""
     for f in spec["files"][:2]:
-        files += f"\n----- {f} -----\n{(Path(clone) / f).read_text()}\n"
+        src = (Path(clone) / f).read_text()
+        ex, used = excerpt(src, spec.get("anchors", []), hint=spec["title"] + " " + spec["summary"])
+        files += (f"\n===== {f}: excerpt (imports, outline of all definitions, full text of the parts to change: {used}) "
+                  f"=====\nEdit blocks must copy SEARCH text exactly from the full-source parts below.\n{ex}\n")
     p = (f"Feature spec:\nid: {spec['id']}\ntitle: {spec['title']}\ncategory: {spec['category']}\n"
          f"summary: {spec['summary']}\nnew identifiers to introduce: {spec['new_symbols']}\n\n"
-         f"Current source of the files to change (click {config.BASE_TAG}):\n{files}")
+         f"Source excerpts (click {config.BASE_TAG}):\n{files}")
     if feedback:
         p += f"\n\nYour previous attempt was rejected by the automatic validator:\n{feedback}\nWrite the full answer again, fixed."
     return p

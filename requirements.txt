@@ -1,0 +1,6 @@
+# The pipeline itself uses only the Python standard library.
+# Needed to run it:
+harbor==0.25.*
+# Needed for the host pre-check (the pipeline runs click's tests on the host before Docker):
+pytest
+click
