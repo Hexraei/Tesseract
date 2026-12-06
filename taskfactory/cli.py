@@ -1,4 +1,4 @@
-"""python -m taskfactory run | validate | report"""
+"""python -m taskfactory run | validate | report | measure"""
 import argparse
 import json
 import sys
@@ -55,8 +55,8 @@ def finish(cards, var, dropped, docker=True):
 
 def main():
     ap = argparse.ArgumentParser(prog="taskfactory")
-    ap.add_argument("cmd", choices=["run", "validate", "report"])
-    ap.add_argument("--task", help="validate: a single task directory or task id")
+    ap.add_argument("cmd", choices=["run", "validate", "report", "measure"])
+    ap.add_argument("--task", action="append", help="validate / measure: a task directory or task id (repeatable)")
     ap.add_argument("--no-docker", action="store_true", help="skip the harbor nop/oracle runs")
     a = ap.parse_args()
     if a.cmd in ("run", "report"):
@@ -67,18 +67,37 @@ def main():
         finish(cards, var, dropped, docker=(a.cmd == "run" and not a.no_docker))
     elif a.cmd == "validate":
         from pathlib import Path
-        if a.task:
-            t = Path(a.task)
-            dirs = [t if t.is_dir() else config.TASKS / a.task]
-        else:
-            dirs = sorted(config.TASKS.iterdir())
+        named = [Path(t) if Path(t).is_dir() else config.TASKS / t for t in a.task or []]
+        dirs = named or sorted(config.TASKS.iterdir())
         for d in dirs:
             if not (d / "task.toml").exists():
                 sys.exit(f"not a task directory: {d}")
             r = val.validate(d)
             write_json(config.REPORTS / f"docker_{d.name}.json", r)   # picked up by `report` and `run --no-docker`
             print(d.name, json.dumps(r, indent=1))
+    elif a.cmd == "measure":
+        measure(a.task or sorted(str(p) for p in config.TASKS.iterdir()))
 
 
 if __name__ == "__main__":
     main()
+
+
+def measure(task_dirs):
+    """Clarity and difficulty for finished task packages; results go into each task's report card (reports/<id>.json)."""
+    from pathlib import Path
+    clone, _ = repo.prepare()
+    for d in map(Path, task_dirs):
+        t = d / "tests"
+        patch = (d / "solution" / "solution.patch").read_text()
+        task = {"id": d.name, "instruction": (d / "instruction.md").read_text(), "anchors": [],
+                "files": list(mutate.added_lines(patch).keys()),
+                "test_file": next(t.glob("test_feature_*.py")).read_text(),
+                "fail_to_pass": json.loads((t / "fail_to_pass.json").read_text())}
+        p2p = json.loads((t / "pass_to_pass.json").read_text())
+        cl, df = clarity.run(clone, task, p2p), difficulty.run(clone, task, p2p)
+        card_path = d.parent.parent / "reports" / f"{d.name}.json"
+        c = read_json(card_path)
+        c["clarity"], c["difficulty"] = report.clarity_entry(cl), report.difficulty_entry(df)
+        write_json(card_path, c)
+        log(f"measured {d.name}: clarity {c['clarity'].get('score', 'not run')}, difficulty {c['difficulty'].get('tag', 'not run')}")

@@ -7,6 +7,19 @@ def mark(v):
     return "not run" if v is None else ("pass" if v else "FAIL")
 
 
+def clarity_entry(cl):
+    if cl.get("ran"):
+        return {"score": cl["score"], "clear": cl["clear"], "solver_model": cl["model"],
+                "rewards": [r["reward"] for r in cl["runs"]]}
+    return {"ran": False, "reason": cl.get("reason", "not run")}
+
+
+def difficulty_entry(df):
+    if df.get("ran"):
+        return {"tag": df["tag"], "weak": df["weak"], "strong": df["strong"], "runs_per_model": df["runs_per_model"]}
+    return {"ran": False, "reason": df.get("reason", "not run")}
+
+
 def card(item, extras):
     s = item["spec"]
     local = extras["local"]
@@ -25,10 +38,8 @@ def card(item, extras):
         "leak_check": extras["leak"],
         "mutation": {k: mut[k] for k in ("mutants", "killed", "kill_rate")},
         "mutation_ok": None if mut["kill_rate"] is None else mut["kill_rate"] >= config.MIN_MUTATION_KILL,
-        "clarity": ({"score": cl["score"], "clear": cl["clear"], "solver_model": cl["model"]}
-                    if (cl := extras.get("clarity") or {}).get("ran") else {"ran": False, "reason": cl.get("reason", "not run")}),
-        "difficulty": ({"tag": df["tag"], "weak": df["weak"], "strong": df["strong"], "runs_per_model": df["runs_per_model"]}
-                       if (df := extras.get("difficulty") or {}).get("ran") else {"ran": False, "reason": df.get("reason", "not run")}),
+        "clarity": clarity_entry(extras.get("clarity") or {}),
+        "difficulty": difficulty_entry(extras.get("difficulty") or {}),
         "docker": ({"nop_reward": docker["nop"]["reward"], "oracle_rewards": [o["reward"] for o in docker["oracle_runs"]],
                     "nop_ok": docker["nop_ok"], "oracle_ok": docker["oracle_ok"], "oracle_stable": docker["oracle_stable"]}
                    if docker.get("ran") else {"ran": False, "reason": docker.get("reason", "not run")}),

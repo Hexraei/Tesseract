@@ -113,8 +113,9 @@ def complete(system, prompt, tag="", model=None):
         # and the pipeline parses the answer text itself. max_tokens is accepted by Groq and OpenAI-compatible servers.
         body = {"model": model, "temperature": 0.2, "max_tokens": MAX_OUT,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
-        effort = os.environ.get("TF_REASONING_EFFORT")      # optional: low | medium | high (gpt-oss)
-        if effort:
+        effort = os.environ.get("TF_REASONING_EFFORT")      # optional: none | low | medium | high
+        only = os.environ.get("TF_REASONING_EFFORT_MODELS")  # optional comma list: apply the effort to these models only
+        if effort and (not only or model in only.split(",")):
             body["reasoning_effort"] = effort
         out = _post(base + "/chat/completions",
                     {"Authorization": "Bearer " + key, "content-type": "application/json",
