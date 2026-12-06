@@ -47,6 +47,20 @@ weaker model solves it, then the stronger one (thresholds in `taskfactory/diffic
 one-line anchor plus new code, or as a whole replaced function, and gets one repair round when its edits do not apply, so a 0.0 means the task was
 not solved, not that an edit had a typo.
 
+## Expected values are not inside the container
+
+The task image (`environment/Dockerfile`) holds click at the base commit with its git history dropped, plus pytest. It holds no feature tests, no
+`fail_to_pass.json` and no solution. Harbor mounts `/tests` and `/solution` only when the verifier or the oracle runs, so a solver working in `/app`
+has nothing to read. At verify time the verifier restores the repository's own tests and test settings from the base commit and copies the
+feature tests in again (see the hardening above). We reasoned this from the Dockerfile and the Harbor run; we did not try to read `/tests`
+from inside a live agent session.
+
+## Reproducibility
+
+For every shipped task, `nop` was run once and `oracle` three times: nop 0.0 and oracle 1.0, 1.0, 1.0 on all 6 tasks, identical across runs
+(`docker_<task>.json` in each report folder). A task with a flaky oracle would be dropped by this check. Solver scores are different: they come from
+model calls and vary, which is why each is the mean of 3 runs and the table lists n.
+
 ## What this does not protect against
 
 The verifier runs in the same container as the solution. A solution that installs a pytest plugin into the Python environment, or changes the
