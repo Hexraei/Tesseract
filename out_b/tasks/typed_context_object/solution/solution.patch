@@ -1,0 +1,56 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..caf5c81 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -762,6 +762,51 @@ class Context:
+             self.obj = rv = object_type()
+         return rv
+ 
++    def get_typed_obj(
++        self, object_type: type[V], default: t.Callable[[], V] | None = None
++    ) -> V | None:
++        """Get the context object if it is an instance of `object_type`.
++
++        If a `default` factory is provided, it is called to create a new object,
++        which is then set as the context object and returned. This allows for
++        "get or create" patterns with type safety.
++
++        :param object_type: The expected type of the context object.
++        :param default: Optional callable that returns a new instance of
++            `object_type`. If provided, the factory is called and its result
++            is set as the new context object.
++        :return: The context object if it matches the type, or the result of
++            the default factory, or ``None`` if no object matches and no
++            default is provided.
++        """
++        if default is not None:
++            obj = default()
++            if not isinstance(obj, object_type):
++                raise TypeError(
++                    f"Default factory returned object of type {type(obj).__name__}, "
++                    f"expected {object_type.__name__}"
++                )
++            self.obj = obj
++            return obj
++
++        if isinstance(self.obj, object_type):
++            return self.obj
++        return None
++
++    def set_typed_obj(self, obj: V, object_type: type[V] | None = None) -> None:
++        """Set the context object with optional runtime type checking.
++
++        :param obj: The object to store in the context.
++        :param object_type: If provided, the object is checked to be an
++            instance of this type. A :exc:`TypeError` is raised if the check
++            fails.
++        """
++        if object_type is not None and not isinstance(obj, object_type):
++            raise TypeError(
++                f"Object is of type {type(obj).__name__}, expected {object_type.__name__}"
++            )
++        self.obj = obj
++
+     def _default_map_has(self, name: str | None) -> bool:
+         """Check if :attr:`default_map` contains a real value for ``name``.
+ 

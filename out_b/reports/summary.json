@@ -1,0 +1,60 @@
+{
+  "dropped": [
+    {
+      "id": "option_value_transformer",
+      "reason": "no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:\n--- exact text of"
+    }
+  ],
+  "tasks": [
+    {
+      "attempts_used": 3,
+      "category": "context_feature",
+      "clarity": {
+        "ran": false,
+        "reason": "TF_CLARITY not set to 1"
+      },
+      "difficulty": {
+        "ran": false,
+        "reason": "TF_WEAK_MODEL / TF_STRONG_MODEL not set"
+      },
+      "docker": {
+        "ran": false,
+        "reason": "not run"
+      },
+      "duplicate_check": {
+        "against": [
+          "8.5.1",
+          "upstream main"
+        ],
+        "checked": [
+          "Context.get_typed_obj",
+          "Context.set_typed_obj"
+        ],
+        "ok": true
+      },
+      "leak_check": {
+        "ok": true,
+        "problems": []
+      },
+      "local_precheck": {
+        "existing_tests_unbroken": true,
+        "fail_before_pass_after": true,
+        "feature_tests": 8
+      },
+      "mutation": {
+        "kill_rate": 0.818,
+        "killed": 9,
+        "mutants": 11
+      },
+      "mutation_ok": true,
+      "task": "typed_context_object",
+      "title": "Typed context object storage and retrieval"
+    }
+  ],
+  "variation": {
+    "distinct_categories": 1,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

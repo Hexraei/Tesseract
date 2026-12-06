@@ -1,0 +1,6 @@
+[
+  "tests/test_feature_dynamic_shell_completion.py::test_backwards_compatible_3_arg_completer",
+  "tests/test_feature_dynamic_shell_completion.py::test_completion_context_attributes",
+  "tests/test_feature_dynamic_shell_completion.py::test_dynamic_completer_wrapper",
+  "tests/test_feature_dynamic_shell_completion.py::test_dynamic_completion_context_signature"
+]

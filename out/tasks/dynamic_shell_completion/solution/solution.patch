@@ -1,0 +1,80 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..6b9bdef 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2876,7 +2876,25 @@ class Parameter(ABC):
+         .. versionadded:: 8.0
+         """
+         if self._custom_shell_complete is not None:
+-            results = self._custom_shell_complete(ctx, self, incomplete)
++            from click.shell_completion import CompletionContext, DynamicCompleter
++
++            cb = self._custom_shell_complete
++            is_dynamic = isinstance(cb, DynamicCompleter)
++            if not is_dynamic:
++                try:
++                    sig = inspect.signature(cb)
++                    params_count = len(sig.parameters)
++                    if params_count == 1:
++                        is_dynamic = True
++                except (ValueError, TypeError):
++                    pass
++
++            if is_dynamic:
++                comp_args = ctx.meta.get("_completion_args", [])
++                comp_ctx = CompletionContext(ctx, comp_args, incomplete, self)
++                results = cb(comp_ctx)
++            else:
++                results = cb(ctx, self, incomplete)
+ 
+             if results and isinstance(results[0], str):
+                 from click.shell_completion import CompletionItem
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..5c973ad 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -64,6 +64,36 @@ else:
+     _ValueT_co = t.TypeVar("_ValueT_co", covariant=True)
+ 
+ 
++class CompletionContext:
++    """Holds context for dynamic completion resolution."""
++
++    def __init__(
++        self,
++        ctx: Context,
++        args: list[str],
++        incomplete: str,
++        param: Parameter | None = None,
++    ) -> None:
++        self.ctx: Context = ctx
++        self.args: list[str] = args
++        self.incomplete: str = incomplete
++        self.param: Parameter | None = param
++
++    @property
++    def params(self) -> dict[str, t.Any]:
++        return self.ctx.params
++
++
++class DynamicCompleter:
++    """Wrapper or base for dynamic completion callbacks receiving CompletionContext."""
++
++    def __init__(self, func: t.Callable[..., t.Any]) -> None:
++        self.func = func
++
++    def __call__(self, comp_ctx: CompletionContext) -> t.Any:
++        return self.func(comp_ctx)
++
++
+ class CompletionItem(t.Generic[_ValueT_co]):
+     """Represents a completion value and metadata about the value. The
+     default metadata is ``type`` to indicate special shell handling,
+@@ -362,6 +392,7 @@ class ShellComplete:
+         """
+         ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+         obj, incomplete = _resolve_incomplete(ctx, args, incomplete)
++        ctx.meta["_completion_args"] = args
+         return obj.shell_complete(ctx, incomplete)
+ 
+     def format_completion(self, item: CompletionItem[str]) -> str:

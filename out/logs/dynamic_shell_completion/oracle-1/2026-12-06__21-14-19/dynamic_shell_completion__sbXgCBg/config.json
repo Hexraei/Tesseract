@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/out/tasks/dynamic_shell_completion"
+    },
+    "trial_name": "dynamic_shell_completion__sbXgCBg",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-1/2026-12-06__21-14-19",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "8c003839-3c6c-4f06-b557-b206ace13232"
+}

@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/out_b/tasks/typed_context_object"
+    },
+    "trial_name": "typed_context_object__odbtve2",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out_b/logs/typed_context_object/nop-1/2026-12-06__21-14-00",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b000c0b5-78b1-49be-8ac1-87ebb1d1f217"
+}

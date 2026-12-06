@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/out/tasks/dynamic_shell_completion"
+    },
+    "trial_name": "dynamic_shell_completion__FfFjYMu",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/nop-1/2026-12-06__21-13-59",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e1684b65-d5cf-41c3-ae6b-ec921f136658"
+}
