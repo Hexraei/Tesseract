@@ -117,6 +117,12 @@ def generate(clone, spec, p2p):
         except llm.LLMUnavailable as e:
             attempts.append({"attempt": attempt, "result": f"no model response: {e}"})
             break
+        except RuntimeError as e:   # e.g. an empty answer because reasoning used the whole token budget: one failed attempt
+            attempts.append({"attempt": attempt, "result": f"unusable model response: {e}"[:400]})
+            log(f"{spec['id']} attempt {attempt}: rejected (unusable model response)")
+            feedback = ("Your previous answer was empty or cut off before the answer sections. "
+                        "Think briefly and write the answer sections directly; keep the change small.")
+            continue
         gen = parse_response(text)
         if os.environ.get("TF_REPAIR_V2"):
             previous = text
