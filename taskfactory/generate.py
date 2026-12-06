@@ -2,6 +2,7 @@
 model with the error text (up to MAX_REPAIRS times). Nothing is edited by hand."""
 import os
 from pathlib import Path
+
 from . import checks, config, llm, localcheck, mutate
 from .edits import parse_response
 from .excerpt import excerpt
@@ -32,7 +33,8 @@ may only contain lines copied character for character from the source shown belo
 Edit only files whose source is shown below. If the feature needs another file, keep the feature inside the shown files.
 Test rules: import click names inside each test function, never at module level, so the module always collects. Every test must
 call the NEW behaviour and assert something that is false before your edits; do not assert behaviour that already exists.
-A new method or attribute must not reuse a name that already exists on the same class or module: check the source shown, and pick a distinctive name.
+A new method or attribute must not reuse a name that already exists on the same class or module: """ \
+    """check the source shown, and pick a distinctive name.
 Rules: a feature or behaviour change, not a bug fix. Backwards compatible. Keep it to about 20-80 changed lines."""
 
 
@@ -127,7 +129,8 @@ def generate(clone, spec, p2p):
                                 "and do not repeat code lines from your own patch in instruction.md.")
             if mut["kill_rate"] is not None and mut["kill_rate"] < config.MIN_MUTATION_KILL:
                 alive = [f"{m['file']} line {m['line']} ({m['operator']})" for m in mut["detail"] if not m["killed"]][:8]
-                problems.append(f"The tests are too weak: only {mut['killed']}/{mut['mutants']} small mutations of your patch made a test fail "
+                problems.append(f"The tests are too weak: only {mut['killed']}/{mut['mutants']} small mutations of your patch "
+                                "made a test fail "
                                 f"(need at least {config.MIN_MUTATION_KILL:.0%}). Mutations nobody noticed: {', '.join(alive)}. "
                                 "Add tests that pin down exact values, boundaries and error cases for those lines.")
             if problems:

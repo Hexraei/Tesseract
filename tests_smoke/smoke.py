@@ -1,15 +1,18 @@
 """Pipeline smoke test with a scripted model. Proves the machinery (edits -> patch -> checks -> package -> mutation
 -> report) works. The scripted task here is only for that test, it is not a submission task."""
-import json, os, sys
+import json
+import os
+import sys
+
 os.environ.update(TF_CLARITY="1", TF_WEAK_MODEL="weak", TF_STRONG_MODEL="strong", TF_DIFFICULTY_RUNS="1")
 sys.path.insert(0, ".")
-from taskfactory import llm, cli, config
-import taskfactory.propose as P
+from taskfactory import cli, config, llm
 
 SPEC = [{"id": "truncate_middle", "title": "Truncate text in the middle", "category": "termui_feature",
          "files": ["src/click/utils.py"], "new_symbols": ["truncate_middle_zq"], "anchors": ["make_str"], "summary": "x"}]
 GEN = '''=== INSTRUCTION ===
-Add `click.utils.truncate_middle_zq(text, width)` returning text unchanged when len(text) <= width, otherwise a string of exactly width characters with "..." in the middle. width below 5 raises ValueError.
+Add `click.utils.truncate_middle_zq(text, width)` returning text unchanged when len(text) <= width, ''' \
+    '''otherwise a string of exactly width characters with "..." in the middle. width below 5 raises ValueError.
 === EDIT: src/click/utils.py ===
 <<<<<<< SEARCH
 def make_str(value: t.Any) -> str:
@@ -56,7 +59,10 @@ def fake(system, prompt, tag="", model=None):
         return BAD if (model == "weak" or ":weak:" in tag) else GOOD
     return GEN
 llm.complete = fake
-config.OUT = config.ROOT / "out_smoke"; config.TASKS = config.OUT / "tasks"; config.LOGS = config.OUT / "logs"; config.REPORTS = config.OUT / "reports"
-import taskfactory.repo, taskfactory.localcheck, taskfactory.package, taskfactory.report, taskfactory.generate, taskfactory.propose
+config.OUT = config.ROOT / "out_smoke"
+config.TASKS = config.OUT / "tasks"
+config.LOGS = config.OUT / "logs"
+config.REPORTS = config.OUT / "reports"
+
 cards, var, dropped = cli.build()
 cli.finish(cards, var, dropped, docker=False)

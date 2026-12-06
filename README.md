@@ -84,8 +84,8 @@ Rate limits (HTTP 429) are retried with backoff. Reasoning text is stripped from
 
 Result: 3 tasks pass every gate (leak check, mutation kill rate of at least 0.70, Harbor nop 0.0, oracle 1.0 three times):
 `dynamic_shell_completion`, `enum_param_type`, `typed_context_object`. Many other candidates were dropped by the gates; each one is listed with its reason in `REPORT.md`.
-The validated packages are `out/tasks/dynamic_shell_completion`, `out_b/tasks/typed_context_object` and
-`out_v/tasks/enum_param_type`.
+The validated packages are `out/tasks/dynamic_shell_completion`, `runs/out_b/tasks/typed_context_object` and
+`runs/out_v/tasks/enum_param_type`.
 
 Late in the run we reviewed the recorded generator answers (130 in `cache/`) to find why candidates failed (mostly SEARCH text copied inexactly, tests that already pass, edits to files the model was not shown). That review changed the prompts: function-replace and anchor edits are always offered, one edit pair per block, tests import new names inside the test function, and the repair prompt shows the real source of files the answer edited without seeing.
 
@@ -98,10 +98,11 @@ Tasks were also pre-checked on the host before Docker; Docker results are the of
 ```
 taskfactory/   the pipeline (solver.py, clarity.py, difficulty.py are the optional solver steps)
 cache/         recorded model responses
-out*/tasks/    generated Harbor task packages (each run writes to its own TF_OUT folder)
+out/           default output of `make all`: tasks/, logs/ (harbor nop and oracle), reports/ (cards, REPORT.md)
+runs/out_*/    every other run, same layout (each run writes to its own TF_OUT folder)
+assisted/      the 2 hand-written ASSISTED answers and their specs (see ASSISTED.md)
 REPORT.md      final report across all runs: every candidate, every gate result, every rejection reason
 run_logs/      logs of every run
-out/logs/      harbor nop and oracle logs
-out/reports/   report cards and REPORT.md
 tests_smoke/   machinery self-test with a scripted model
+pyproject.toml project metadata and lint settings (`make lint`)
 ```

@@ -1,7 +1,11 @@
 """Docker-free pre-check on the host: new tests fail before, pass after, old tests keep passing.
 This is a fast filter. The official validation is still harbor nop/oracle in Docker (validate.py)."""
-import os, re, shutil, sys
+import os
+import re
+import shutil
+import sys
 from pathlib import Path
+
 from . import config
 from .util import run, write
 
@@ -38,7 +42,8 @@ def run_bytes(clone):
 
 def pytest(wt, args, timeout=600):
     env = dict(os.environ, PYTHONPATH=str(Path(wt) / "src"), PYTHONDONTWRITEBYTECODE="1")
-    p = run([PY, "-m", "pytest", "-p", "no:cacheprovider", "-rA", "-q", "--continue-on-collection-errors", *args], cwd=wt, env=env, timeout=timeout)
+    p = run([PY, "-m", "pytest", "-p", "no:cacheprovider", "-rA", "-q", "--continue-on-collection-errors", *args],
+            cwd=wt, env=env, timeout=timeout)
     return p, parse_ra(p.stdout)
 
 
@@ -86,7 +91,8 @@ def check(clone, task_id, gen, p2p):
     early = [k for k in feats if before.get(k) == "PASSED"]
     if early:
         return False, {"error": "these feature tests already PASS before the change (all must fail): " + ", ".join(early)
-                       + "\nSo they do not exercise the new behaviour. Rewrite them to call the NEW name or option you add, and to assert a "
+                       + "\nSo they do not exercise the new behaviour. "
+                         "Rewrite them to call the NEW name or option you add, and to assert a "
                          "result that cannot happen on the unmodified code (an AttributeError, TypeError or a different value there)."}
     p, full = pytest(wt, ["tests"])
     regress = [k for k in p2p if full.get(k) != "PASSED"]

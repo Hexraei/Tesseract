@@ -30,6 +30,10 @@ validate-one:
 report: .venv
 	$(PY) -m taskfactory run --no-docker
 
+# Lint (ruff, settings in pyproject.toml)
+lint: .venv
+	.venv/bin/pip install -q ruff && .venv/bin/ruff check taskfactory tests_smoke
+
 # Machinery self-test with a scripted model (no API key, no Docker). Needs pytest installed: pip install pytest click
 selftest: .venv
 	$(PY) tests_smoke/smoke.py

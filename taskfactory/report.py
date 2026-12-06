@@ -36,7 +36,8 @@ def card(item, extras):
 
 
 def summary(cards, variation, dropped):
-    rows = ["| Task | Category | Local pre-check | Dup check | Leak check | Mutation kill | nop = 0 | oracle = 1 x3 | Clarity solver | Difficulty |",
+    rows = ["| Task | Category | Local pre-check | Dup check | Leak check | Mutation kill "
+            "| nop = 0 | oracle = 1 x3 | Clarity solver | Difficulty |",
             "|---|---|---|---|---|---|---|---|---|---|"]
     for c in cards:
         d = c["docker"]
@@ -45,8 +46,9 @@ def summary(cards, variation, dropped):
         mu = c["mutation"]
         cl, df = c["clarity"], c["difficulty"]
         clt = f"{cl['score']}" if "score" in cl else "not run"
-        dft = df["tag"] if "tag" in df else "not run"
-        rows.append(f"| {c['task']}{' (ASSISTED)' if c.get('authorship', '').startswith('ASSISTED') else ''} | {c['category']} | pass | {mark(c['duplicate_check']['ok'])} | "
+        dft = df.get("tag", "not run")
+        tag = " (ASSISTED)" if c.get("authorship", "").startswith("ASSISTED") else ""
+        rows.append(f"| {c['task']}{tag} | {c['category']} | pass | {mark(c['duplicate_check']['ok'])} | "
                     f"{mark(c['leak_check']['ok'])} | {mu['killed']}/{mu['mutants']} | {nop} | {orc} | {clt} | {dft} |")
     md = ["# Tesseract run report", "", f"Base: click {config.BASE_TAG}. Pass marks (proposed): mutation kill rate >= "
           f"{config.MIN_MUTATION_KILL}, pair distance >= {config.MIN_PAIR_DISTANCE}, oracle stable over "

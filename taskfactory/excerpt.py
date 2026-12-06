@@ -1,6 +1,7 @@
 """Shrink a big source file for the model: imports, an outline of every definition, and the full text of only
 the definitions the feature touches (the spec's anchors). Keeps each generate call small."""
-import ast, re
+import ast
+import re
 
 MAX_CLASS_LINES = 220
 
@@ -52,7 +53,7 @@ def excerpt(text, anchors, hint="", max_chars=36000):
     valid = [a for a in anchors if _find(tree, a)[1] is not None]
     if not valid:
         valid = _guess(tree, [w for w in re.findall(r"[a-z]{4,}", hint.lower())])
-    budget = max_chars - sum(len(l) + 1 for l in out)
+    budget = max_chars - sum(len(ln) + 1 for ln in out)
     shown = []
     for a in valid:
         cls, node = _find(tree, a)

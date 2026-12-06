@@ -8,7 +8,8 @@ BASE_TAG = "8.5.1"            # release tag used as the starting commit
 LICENSE = "BSD-3-Clause"      # click's license (from its pyproject.toml)
 N_TASKS = int(os.environ.get("TF_N_TASKS", "5"))    # how many tasks to pick from the proposals
 WORK = ROOT / "work"          # clone of click and scratch worktrees (not committed)
-OUT = Path(os.environ.get("TF_OUT", ROOT / "out"))   # TF_OUT: separate output dir, e.g. for a parallel run; generated Harbor tasks, logs, reports (committed as sample output)
+# TF_OUT: separate output dir, e.g. for a parallel run. Holds generated Harbor tasks, logs and reports (committed as sample output).
+OUT = Path(os.environ.get("TF_OUT", ROOT / "out"))
 CACHE = ROOT / "cache"        # recorded model responses, so a run can be replayed without a key
 TASKS = OUT / "tasks"
 LOGS = OUT / "logs"

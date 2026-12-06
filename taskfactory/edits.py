@@ -1,5 +1,8 @@
 """Search/replace edit blocks. The model edits files; git produces the real patch."""
-import ast, difflib, re, textwrap
+import ast
+import difflib
+import re
+import textwrap
 from pathlib import Path
 
 BLOCK = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< SEARCH\n(.*?)\n=======\n(.*?)\n>>>>>>> REPLACE", re.S)
@@ -17,9 +20,9 @@ def _replace_function(src, name, code):
     try:
         tree, parts = ast.parse(src), name.split(".")
     except SyntaxError as e:     # an earlier edit in the same answer broke the file: report it to the repair loop, never crash
-        raise ValueError(f"the file no longer parses before FUNCTION {name} (an earlier edit broke it: {e.msg}, line {e.lineno})")
+        raise ValueError(f"the file no longer parses before FUNCTION {name} (an earlier edit broke it: {e.msg}, line {e.lineno})") from e
     scope, node = tree.body, None
-    for i, part in enumerate(parts):
+    for part in parts:
         hits = [n for n in scope if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name == part]
         if len(hits) > 1:      # typing overloads are stubs; the one real implementation is the target
             hits = [n for n in hits if not any("overload" in ast.unparse(d) for d in getattr(n, "decorator_list", []))]
@@ -30,7 +33,7 @@ def _replace_function(src, name, code):
     first = min([node.lineno] + [d.lineno for d in node.decorator_list])
     lines = src.split("\n")
     pad = " " * node.col_offset
-    new = [pad + l if l.strip() else l for l in textwrap.dedent(code.rstrip("\n")).split("\n")]
+    new = [pad + ln if ln.strip() else ln for ln in textwrap.dedent(code.rstrip("\n")).split("\n")]
     lines[first - 1:node.end_lineno] = new
     return "\n".join(lines)
 
@@ -68,11 +71,11 @@ def parse_response(text):
 def _closest(src, search, n=2, ctx=4):
     """Repair hint for the model: the real lines in the file that look most like the first SEARCH line."""
     lines = src.splitlines()
-    first = next((l.strip() for l in search.splitlines() if l.strip()), "")
-    near = difflib.get_close_matches(first, [l.strip() for l in lines], n=n, cutoff=0.5)
+    first = next((ln.strip() for ln in search.splitlines() if ln.strip()), "")
+    near = difflib.get_close_matches(first, [ln.strip() for ln in lines], n=n, cutoff=0.5)
     out = []
     for hit in near:
-        i = next(k for k, l in enumerate(lines) if l.strip() == hit)
+        i = next(k for k, ln in enumerate(lines) if ln.strip() == hit)
         out.append(f"--- exact text of {path_hint(i)} ---\n" + "\n".join(lines[i:i + ctx]))
     return ("\nThe first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:\n"
             + "\n".join(out)) if out else "\nNo similar line exists in this file; check the file name and copy text from the source shown."

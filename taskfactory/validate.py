@@ -1,8 +1,12 @@
 """Official validation in Docker with the Harbor CLI, using the organisers' exact commands."""
-import glob, os, shutil, time
+import glob
+import os
+import shutil
+import time
 from pathlib import Path
+
 from . import config
-from .util import run, log, write
+from .util import run, write
 
 
 def harbor_ready():

@@ -1,6 +1,6 @@
 """Quality checks that are not in the organisers' list: instruction leak, variation score."""
-import itertools, re
-from .mutate import added_lines
+import itertools
+import re
 
 
 def leak_check(instruction, patch):
@@ -8,15 +8,16 @@ def leak_check(instruction, patch):
     problems = []
     if re.search(r"^```(diff|patch)", instruction, re.M) or "diff --git" in instruction:
         problems.append("contains a diff")
-    added = [l[1:].strip() for l in patch.splitlines() if l.startswith("+") and not l.startswith("+++")]
-    copied = [l for l in added if len(l) >= 30 and not l.startswith(("#", '"""')) and l in instruction]
+    added = [ln[1:].strip() for ln in patch.splitlines() if ln.startswith("+") and not ln.startswith("+++")]
+    copied = [ln for ln in added if len(ln) >= 30 and not ln.startswith(("#", '"""')) and ln in instruction]
     if copied:
         problems.append(f"copies {len(copied)} added code line(s) verbatim")
     return {"ok": not problems, "problems": problems}
 
 
 def _features(t):
-    toks = lambda s: set(re.findall(r"[a-z]{3,}", s.lower()))
+    def toks(s):
+        return set(re.findall(r"[a-z]{3,}", s.lower()))
     return {"files": set(t["files"]), "category": {t["category"]}, "symbols": set(t["symbols"]),
             "tests": toks(" ".join(n.split("::")[-1] for n in t["tests"]))}
 

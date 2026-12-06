@@ -3,6 +3,7 @@ provider and key). Each solves the task from instruction.md only. The tag comes 
 Proposed thresholds (ours, not the organisers'): weak model passes at least half the runs -> easy; else strong passes at
 least half -> medium; else hard. With few runs this is a rough label and the report says how many runs it rests on."""
 import os
+
 from . import solver
 
 

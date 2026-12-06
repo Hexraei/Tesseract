@@ -6,10 +6,11 @@ Simplification, stated openly: a real agent explores the repo with a shell. Here
 file(s) the reference patch touches (outline plus the anchor definitions), so this measures whether the INSTRUCTION is
 enough to write a passing change, not how well a model searches a repo."""
 from pathlib import Path
+
 from . import config, llm, localcheck
-from .edits import parse_response, apply_edits
+from .edits import apply_edits, parse_response
 from .excerpt import excerpt
-from .util import write, log
+from .util import log, write
 
 SYSTEM = """You are a coding agent. You receive a feature request for the Python library click and excerpts of its source.
 Implement the feature. Output ONLY edit blocks, in exactly this form, and nothing else:

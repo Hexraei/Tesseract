@@ -12,9 +12,17 @@ Providers:
 Rate limits (HTTP 429) and server errors (5xx) are retried with backoff, honouring Retry-After.
 Reasoning text is removed from the answer, so only the answer reaches the JSON / edit-block parsers.
 """
-import hashlib, json, os, re, time, urllib.error, urllib.request
+import contextlib
+import hashlib
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
 from . import config
-from .util import write, log
+from .util import log, write
 
 
 class LLMUnavailable(RuntimeError):
@@ -50,17 +58,15 @@ def _post(url, headers, body):
         except urllib.error.HTTPError as e:
             text = e.read().decode("utf-8", "replace")[:800]
             if e.code in (429, 500, 502, 503, 504) and attempt < MAX_RETRIES:
-                try:
+                with contextlib.suppress(TypeError, ValueError):
                     delay = max(delay, float(e.headers.get("retry-after", 0)))
-                except (TypeError, ValueError):
-                    pass
                 log(f"HTTP {e.code}, waiting {delay:.0f}s (retry {attempt + 1}/{MAX_RETRIES}): {text[:160]}")
                 time.sleep(delay)
                 delay = min(delay * 2, 90)
                 continue
             if e.code == 413 or "too large" in text.lower() or "tokens per minute" in text.lower() and e.code != 429:
-                raise RuntimeError(f"request too large for this model or plan (HTTP {e.code}): {text}")
-            raise RuntimeError(f"model API error HTTP {e.code}: {text}")
+                raise RuntimeError(f"request too large for this model or plan (HTTP {e.code}): {text}") from e
+            raise RuntimeError(f"model API error HTTP {e.code}: {text}") from e
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             if attempt < MAX_RETRIES:
                 log(f"network error {e}, waiting {delay:.0f}s")

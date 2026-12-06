@@ -1,6 +1,10 @@
 """python -m taskfactory run | validate | report"""
-import argparse, json, sys
-from . import config, repo, propose, generate, localcheck, package, mutate, checks, validate as val, report, llm, clarity, difficulty
+import argparse
+import json
+import sys
+
+from . import checks, clarity, config, difficulty, generate, llm, localcheck, mutate, package, propose, repo, report
+from . import validate as val
 from .util import log, read_json, write_json
 
 

@@ -1,0 +1,13 @@
+[project]
+name = "tesseract-taskfactory"
+version = "1.0.0"
+description = "Generates and validates Harbor feature tasks from a pinned Python repository (pallets/click 8.5.1)."
+requires-python = ">=3.12"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 140
+extend-exclude = ["work", "cache", "cache_rejected_gemini", "out", "out_*", "runs", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "SIM", "I"]

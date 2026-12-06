@@ -1,6 +1,10 @@
 """Runs inside the task container (stdlib only). Reward rule from the organisers' guide:
 any regression failure -> 0.0; all feature tests pass -> 1.0; otherwise the share of feature tests passing."""
-import json, os, re, subprocess, sys
+import json
+import os
+import re
+import subprocess
+import sys
 from pathlib import Path
 
 T = Path(os.environ.get("TF_TESTS_DIR", "/tests"))

@@ -17,14 +17,14 @@ mutation testing (kill rate of at least 0.70) and Harbor `nop` / `oracle` (3 run
 | Their feature specs | `assisted/specs.json` |
 | Code path that reads them instead of calling a model | `taskfactory/generate.py`: `generate_assisted()` and the `TF_ASSISTED_DIR` check at the top of `generate()` |
 | Marking in the reports | `taskfactory/report.py`: the `authorship` field of each task card and the `(ASSISTED)` tag in the summary table |
-| Run output | `out_a/` (packages in `out_a/tasks/`, cards in `out_a/reports/`, log `run_logs/stage_a.log`) |
+| Run output | `runs/out_a/` (packages in `runs/out_a/tasks/`, cards in `runs/out_a/reports/`, log `run_logs/stage_a.log`) |
 | Results | `REPORT.md`, section "Assisted tasks" |
 
-Each task card in `out_a/reports/<id>.json` has `"authorship": "ASSISTED: written by Claude Code, validated by the factory"`.
+Each task card in `runs/out_a/reports/<id>.json` has `"authorship": "ASSISTED: written by Claude Code, validated by the factory"`.
 
 ## How to reproduce
 
 ```
-TF_ASSISTED_DIR=assisted TF_SPEC_FILE=assisted/specs.json TF_OUT=out_a python3 -m taskfactory run
+TF_ASSISTED_DIR=assisted TF_SPEC_FILE=assisted/specs.json TF_OUT=runs/out_a python3 -m taskfactory run
 ```
 No model call and no API key are needed.

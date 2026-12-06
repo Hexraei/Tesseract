@@ -1,8 +1,9 @@
 """Step 1 and 2: pin click at a release tag and summarise what it already contains."""
 import ast
 from pathlib import Path
+
 from . import config
-from .util import run, log, write_json
+from .util import log, run, write_json
 
 
 def prepare():

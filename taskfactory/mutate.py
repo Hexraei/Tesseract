@@ -1,10 +1,11 @@
 """Mutation testing of the feature tests. Small deliberate bugs are put into the lines the reference patch
 added. A good test set fails on them ("killed"). Survivors can be equivalent mutants, so the kill rate
 is reported as it is and not forced up."""
-import ast, re
+import ast
+import re
 from pathlib import Path
+
 from . import localcheck
-from .util import run
 
 CMP = {ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.Lt: ast.GtE, ast.GtE: ast.Lt, ast.Gt: ast.LtE,
        ast.LtE: ast.Gt, ast.In: ast.NotIn, ast.NotIn: ast.In, ast.Is: ast.IsNot, ast.IsNot: ast.Is}
@@ -15,11 +16,13 @@ def added_lines(patch):
     out, cur, n = {}, None, 0
     for line in patch.splitlines():
         if line.startswith("+++ b/"):
-            cur = line[6:]; out[cur] = set()
+            cur = line[6:]
+            out[cur] = set()
         elif line.startswith("@@"):
             n = int(re.search(r"\+(\d+)", line).group(1)) - 1
         elif cur and line.startswith("+") and not line.startswith("+++"):
-            n += 1; out[cur].add(n)
+            n += 1
+            out[cur].add(n)
         elif cur and not line.startswith("-"):
             n += 1
     return out
@@ -41,7 +44,7 @@ def candidates(tree, lines):
         elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
             c.append((node, "not"))
         elif isinstance(node, ast.Constant) and id(node) not in docstrings:
-            if isinstance(node.value, bool) or (isinstance(node.value, int)) or (
+            if isinstance(node.value, (bool, int)) or (
                     isinstance(node.value, str) and node.value):
                 c.append((node, "const"))
         elif isinstance(node, ast.Return) and node.value is not None and not (

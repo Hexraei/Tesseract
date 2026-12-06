@@ -17,8 +17,8 @@ A task counts only if it passes **every** gate: host pre-check (feature tests fa
 | Task | Category | Feature tests | Mutation killed | nop | oracle (3 runs) | Generator model | Task folder |
 |---|---|---|---|---|---|---|---|
 | dynamic_shell_completion | shell_completion | 4 | 8/8 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `out/tasks/dynamic_shell_completion` |
-| enum_param_type | parameter_type | 5 | 8/10 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `out_v/tasks/enum_param_type` |
-| typed_context_object | context_feature | 8 | 9/11 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `out_b/tasks/typed_context_object` |
+| enum_param_type | parameter_type | 5 | 8/10 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `runs/out_v/tasks/enum_param_type` |
+| typed_context_object | context_feature | 8 | 9/11 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_b/tasks/typed_context_object` |
 
 Variation across the validated tasks (pipeline's own score, `checks.variation`: distance on files touched, category, new identifiers and test-name words; pass mark 0.5): minimum pair distance **0.868**, mean **0.948**, **3** distinct categories. Pairs: dynamic_shell_completion vs typed_context_object 0.868; dynamic_shell_completion vs enum_param_type 0.989; typed_context_object vs enum_param_type 0.986.
 
@@ -28,9 +28,9 @@ Clarity solver and difficulty checks: **not run** (model quota and time). They a
 
 | Task | Run | Model | Result | Reason |
 |---|---|---|---|---|
-| help_formatter_max_width | out_n1 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 0/0 | patch too small: 0 mutants, kill rate not measurable |
-| help_formatter_max_width | out_q | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 1/3 | mutation 1/3 = 0.33, under 0.70 |
-| help_formatter_max_width | out_v | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 2/4 | mutation 2/4 = 0.50, under 0.70 |
+| help_formatter_max_width | runs/out_n1 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 0/0 | patch too small: 0 mutants, kill rate not measurable |
+| help_formatter_max_width | runs/out_q | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 1/3 | mutation 1/3 = 0.33, under 0.70 |
+| help_formatter_max_width | runs/out_v | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 2/4 | mutation 2/4 = 0.50, under 0.70 |
 
 ## Dropped candidates (rejected by the gates)
 
@@ -52,8 +52,8 @@ These were written by hand by Claude Code, not by the factory's generator model,
 
 | Task | Category | Feature tests | Leak | Mutation killed | nop | oracle (3 runs) | All gates | Task folder |
 |---|---|---|---|---|---|---|---|---|
-| parse_size_helper | utility_function | 36 | pass | 12/12 | 0.0 | 1.0, 1.0, 1.0 | yes | `out_a/tasks/parse_size_helper` |
-| comma_list_param_type | parameter_type | 7 | pass | 4/5 | 0.0 | 1.0, 1.0, 1.0 | yes | `out_a/tasks/comma_list_param_type` |
+| parse_size_helper | utility_function | 36 | pass | 12/12 | 0.0 | 1.0, 1.0, 1.0 | yes | `runs/out_a/tasks/parse_size_helper` |
+| comma_list_param_type | parameter_type | 7 | pass | 4/5 | 0.0 | 1.0, 1.0, 1.0 | yes | `runs/out_a/tasks/comma_list_param_type` |
 
 ## Models and keys
 

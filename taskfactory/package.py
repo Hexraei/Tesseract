@@ -1,6 +1,7 @@
 """Step 5: write one Harbor task directory."""
-import json, shutil
+import shutil
 from pathlib import Path
+
 from . import config
 from .util import write, write_json
 
@@ -66,7 +67,7 @@ def package(item, sha, p2p):
     write(d / "solution" / "solution.patch", chk["patch"])
     write(d / "solution" / "solve.sh", SOLVE_SH)
     write(d / "tests" / "test.sh", TEST_SH)
-    write(d / f"tests" / f"test_feature_{tid}.py", gen["test_file"])
+    write(d / "tests" / f"test_feature_{tid}.py", gen["test_file"])
     shutil.copy(Path(__file__).parent / "run_tests.py", d / "tests" / "run_tests.py")
     write_json(d / "tests" / "fail_to_pass.json", chk["fail_to_pass"])
     write_json(d / "tests" / "pass_to_pass.json", p2p)
