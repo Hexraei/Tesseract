@@ -18,6 +18,8 @@ def _replace_function(src, name, code):
     scope, node = tree.body, None
     for i, part in enumerate(parts):
         hits = [n for n in scope if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name == part]
+        if len(hits) > 1:      # typing overloads are stubs; the one real implementation is the target
+            hits = [n for n in hits if not any("overload" in ast.unparse(d) for d in getattr(n, "decorator_list", []))]
         if len(hits) != 1:
             raise ValueError(f"FUNCTION {name} must match exactly once (matched {len(hits)}); give `func` or `Class.method`")
         node = hits[0]

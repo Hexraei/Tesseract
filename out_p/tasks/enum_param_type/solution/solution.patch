@@ -1,0 +1,71 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..0d47f07 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import EnumParamType as EnumParamType
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..0187b0d 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -515,6 +515,54 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         return [CompletionItem(c) for c in matched]
+ 
+ 
++class EnumParamType(Choice[_ValueT_co]):
++    """ParamType that accepts Python Enum members by member name or value.
++
++    Subclasses :class:`Choice` with choices initialized from the enum's members.
++    """
++
++    name: str = "enum"
++    enum_type: type[enum.Enum]
++
++    def __init__(
++        self, enum_type: type[enum.Enum], case_sensitive: bool = True
++    ) -> None:
++        self.enum_type = enum_type
++        super().__init__(list(enum_type), case_sensitive=case_sensitive)
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> _ValueT_co:
++        if isinstance(value, self.enum_type):
++            return t.cast(_ValueT_co, value)
++
++        # Check by member value first if directly equal
++        for item in self.choices:
++            item_enum = t.cast(enum.Enum, item)
++            if item_enum.value == value:
++                return t.cast(_ValueT_co, item_enum)
++
++        # Try matching by name or str(value) via Choice normalization
++        str_val = str(value)
++        if not self.case_sensitive:
++            str_val_cmp = str_val.casefold()
++        else:
++            str_val_cmp = str_val
++
++        for item in self.choices:
++            item_enum = t.cast(enum.Enum, item)
++            name = item_enum.name
++            val_str = str(item_enum.value)
++            if not self.case_sensitive:
++                name = name.casefold()
++                val_str = val_str.casefold()
++
++            if str_val_cmp in (name, val_str):
++                return t.cast(_ValueT_co, item_enum)
++
++        return super().convert(value, param, ctx)
++
++
+ class DateTimeInfoDict(ParamTypeInfoDict):
+     formats: cabc.Sequence[str]
+ 

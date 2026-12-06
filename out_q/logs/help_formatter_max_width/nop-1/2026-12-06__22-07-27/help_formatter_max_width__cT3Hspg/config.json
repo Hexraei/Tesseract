@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/out_q/tasks/help_formatter_max_width"
+    },
+    "trial_name": "help_formatter_max_width__cT3Hspg",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out_q/logs/help_formatter_max_width/nop-1/2026-12-06__22-07-27",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2fe4eee9-1784-47c3-9b54-1de7a992e56a"
+}

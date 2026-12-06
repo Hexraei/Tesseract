@@ -6,3 +6,51 @@
 [tesseract] HTTP 503, waiting 20s (retry 3/8): {"message":"router policy class \"default\" queue max_wait_ms limit reached (current=15000, limit=15000)","type":"Overloaded","code":503,"details":{"policy_clas
 [tesseract] HTTP 504, waiting 40s (retry 4/8): 
 [tesseract] HTTP 503, waiting 80s (retry 5/8): {"message":"Service temporarily overloaded","type":"Overloaded","code":503}
+[tesseract] HTTP 504, waiting 90s (retry 6/8): 
+[tesseract] HTTP 503, waiting 90s (retry 7/8): {"message":"router policy class \"default\" queue max_wait_ms limit reached (current=15000, limit=15000)","type":"Overloaded","code":503,"details":{"policy_clas
+[tesseract] HTTP 503, waiting 90s (retry 8/8): {"message":"router policy class \"default\" queue max_wait_ms limit reached (current=15001, limit=15000)","type":"Overloaded","code":503,"details":{"policy_clas
+Traceback (most recent call last):
+  File "/home/hexraei/Projects/Tesseract/taskfactory/llm.py", line 46, in _post
+    with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 503: Service Unavailable
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hexraei/Projects/Tesseract/taskfactory/__main__.py", line 2, in <module>
+    main()
+  File "/home/hexraei/Projects/Tesseract/taskfactory/cli.py", line 60, in main
+    cards, var, dropped = build()
+                          ^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/cli.py", line 15, in build
+    it = generate.generate(clone, spec, p2p)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/generate.py", line 67, in generate
+    
+  File "/home/hexraei/Projects/Tesseract/taskfactory/llm.py", line 111, in complete
+    out = _post(base + "/chat/completions",
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hexraei/Projects/Tesseract/taskfactory/llm.py", line 61, in _post
+    raise RuntimeError(f"model API error HTTP {e.code}: {text}")
+RuntimeError: model API error HTTP 503: {"message":"router policy class \"default\" queue max_wait_ms limit reached (current=15000, limit=15000)","type":"Overloaded","code":503,"details":{"policy_class":"default","limit_kind":"max_wait_ms","current":15000,"limit":15000}}
+exit=1

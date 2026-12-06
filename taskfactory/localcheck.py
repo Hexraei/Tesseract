@@ -85,7 +85,9 @@ def check(clone, task_id, gen, p2p):
         return False, {"error": "feature tests fail after the change: " + ", ".join(bad) + "\n" + p.stdout[-2500:]}
     early = [k for k in feats if before.get(k) == "PASSED"]
     if early:
-        return False, {"error": "these feature tests already PASS before the change (all must fail): " + ", ".join(early)}
+        return False, {"error": "these feature tests already PASS before the change (all must fail): " + ", ".join(early)
+                       + "\nSo they do not exercise the new behaviour. Rewrite them to call the NEW name or option you add, and to assert a "
+                         "result that cannot happen on the unmodified code (an AttributeError, TypeError or a different value there)."}
     p, full = pytest(wt, ["tests"])
     regress = [k for k in p2p if full.get(k) != "PASSED"]
     if regress:

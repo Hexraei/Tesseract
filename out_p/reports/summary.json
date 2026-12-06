@@ -1,0 +1,63 @@
+{
+  "dropped": [],
+  "tasks": [
+    {
+      "attempts_used": 1,
+      "category": "parameter_type",
+      "clarity": {
+        "ran": false,
+        "reason": "TF_CLARITY not set to 1"
+      },
+      "difficulty": {
+        "ran": false,
+        "reason": "TF_WEAK_MODEL / TF_STRONG_MODEL not set"
+      },
+      "docker": {
+        "nop_ok": true,
+        "nop_reward": 0.0,
+        "oracle_ok": true,
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "oracle_stable": true
+      },
+      "duplicate_check": {
+        "against": [
+          "8.5.1",
+          "upstream main"
+        ],
+        "checked": [
+          "EnumParamType"
+        ],
+        "ok": true
+      },
+      "leak_check": {
+        "ok": false,
+        "problems": [
+          "copies 1 added code line(s) verbatim"
+        ]
+      },
+      "local_precheck": {
+        "existing_tests_unbroken": true,
+        "fail_before_pass_after": true,
+        "feature_tests": 5
+      },
+      "mutation": {
+        "kill_rate": 0.6,
+        "killed": 6,
+        "mutants": 10
+      },
+      "mutation_ok": false,
+      "task": "enum_param_type",
+      "title": "Enum Parameter Type"
+    }
+  ],
+  "variation": {
+    "distinct_categories": 1,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-06__22-07-27",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/out_q/logs/help_formatter_max_width/nop-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/out_q/tasks/help_formatter_max_width"
+        }
+    ]
+}

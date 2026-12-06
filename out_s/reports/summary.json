@@ -1,0 +1,15 @@
+{
+  "dropped": [
+    {
+      "id": "enum_param_type",
+      "reason": "no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/__init__.py (matched 0)\nNo similar line exists in this file; check the file name and copy text from the source shown."
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

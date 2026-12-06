@@ -1,0 +1,15 @@
+{
+  "dropped": [
+    {
+      "id": "prompt_default_factory",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_prompt_default_factory.py::test_callable_default_basic, tests/test_feature_prompt_default_factory.py::test_callable_default_evaluated_on_retry, "
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

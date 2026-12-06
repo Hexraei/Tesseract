@@ -1,0 +1,7 @@
+[
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_max_width_attribute_custom",
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_max_width_attribute_default",
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_max_width_caps_explicit_width",
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_max_width_caps_forced_width",
+  "tests/test_feature_help_formatter_max_width.py::test_help_formatter_max_width_wrapping_output"
+]

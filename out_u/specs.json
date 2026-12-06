@@ -1,0 +1,63 @@
+{
+  "candidates": 7,
+  "chosen": [
+    {
+      "anchors": [
+        "HelpFormatter.write_dl",
+        "wrap_text"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/formatting.py"
+      ],
+      "id": "help_formatter_table_row_styles",
+      "new_symbols": [
+        "HelpFormatter.write_styled_dl"
+      ],
+      "summary": "Add a `write_styled_dl` method on `HelpFormatter` that accepts formatting style wrappers or color callbacks for description list keys and values. This allows custom CLI formatters to selectively style option names and help descriptions during help generation.",
+      "title": "Support optional ANSI styling for help option list headers or descriptions"
+    },
+    {
+      "anchors": [
+        "echo",
+        "format_filename"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/utils.py"
+      ],
+      "id": "echo_with_prefix_formatting",
+      "new_symbols": [
+        "echo_formatted"
+      ],
+      "summary": "Provide an `echo_formatted` function in `click.utils` that accepts a prefix tag (e.g. 'INFO', 'WARNING') with optional styling rules and automatically formats standardized output lines across CLI tools. It wraps standard `echo` calls with configurable prefix delimiters and stream parameters.",
+      "title": "Add echo_formatted utility for prefixed and styled output messages"
+    },
+    {
+      "anchors": [
+        "Result.output",
+        "CliRunner.invoke"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "runner_assert_exit_code_helper",
+      "new_symbols": [
+        "Result.assert_success"
+      ],
+      "summary": "Add an `assert_success` method to `click.testing.Result` that asserts the command exited with status code 0 and optionally checks that standard error is empty. If the assertion fails, it raises an AssertionError containing full stdout/stderr details for easier test debugging.",
+      "title": "Add helper assertion utilities on testing Result objects"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "bounded_float_range_param_type",
+      "reason": "existing symbols [('FloatRange', '8.5.1')]"
+    },
+    {
+      "id": "custom_exception_exit_code_attribute",
+      "reason": "existing symbols [('ClickException.exit_code', '8.5.1')]"
+    }
+  ]
+}
