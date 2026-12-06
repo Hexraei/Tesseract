@@ -1,5 +1,5 @@
 """Search/replace edit blocks. The model edits files; git produces the real patch."""
-import re
+import difflib, re
 from pathlib import Path
 
 BLOCK = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< SEARCH\n(.*?)\n=======\n(.*?)\n>>>>>>> REPLACE", re.S)
@@ -15,6 +15,23 @@ def parse_response(text):
             "test_file": (tf.group(1).strip("\n") + "\n") if tf else ""}
 
 
+def _closest(src, search, n=2, ctx=4):
+    """Repair hint for the model: the real lines in the file that look most like the first SEARCH line."""
+    lines = src.splitlines()
+    first = next((l.strip() for l in search.splitlines() if l.strip()), "")
+    near = difflib.get_close_matches(first, [l.strip() for l in lines], n=n, cutoff=0.5)
+    out = []
+    for hit in near:
+        i = next(k for k, l in enumerate(lines) if l.strip() == hit)
+        out.append(f"--- exact text of {path_hint(i)} ---\n" + "\n".join(lines[i:i + ctx]))
+    return ("\nThe first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:\n"
+            + "\n".join(out)) if out else "\nNo similar line exists in this file; check the file name and copy text from the source shown."
+
+
+def path_hint(i):
+    return f"line {i + 1}"
+
+
 def apply_edits(root, edits):
     for path, search, replace in edits:
         if not path.startswith("src/click/"):
@@ -22,5 +39,6 @@ def apply_edits(root, edits):
         f = Path(root) / path
         src = f.read_text()
         if src.count(search) != 1:
-            raise ValueError(f"SEARCH block must match exactly once in {path} (matched {src.count(search)})")
+            raise ValueError(f"SEARCH block must match exactly once in {path} (matched {src.count(search)})"
+                             + (_closest(src, search) if src.count(search) == 0 else ""))
         f.write_text(src.replace(search, replace))

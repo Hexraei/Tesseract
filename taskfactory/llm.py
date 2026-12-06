@@ -112,8 +112,11 @@ def complete(system, prompt, tag="", model=None):
                      "user-agent": "tesseract-taskfactory/1.0"}, body)
         msg = out["choices"][0]["message"]
         text = msg.get("content") or ""     # the separate "reasoning" field, if present, is ignored on purpose
+        why = (f"finish_reason={out['choices'][0].get('finish_reason')}, "
+               f"reasoning_chars={len(msg.get('reasoning') or msg.get('reasoning_content') or '')}")
     text = clean(text)
     if len(text.strip()) < 20:
-        raise RuntimeError(f"model returned an empty answer ({tag})")
+        raise RuntimeError(f"model returned an empty answer ({tag}); {why if provider != 'anthropic' else ''}"
+                           " (finish_reason=length means reasoning used the whole TF_MAX_TOKENS budget)")
     write(path, json.dumps({"provider": provider, "model": model, "tag": tag, "text": text}, indent=1))
     return text

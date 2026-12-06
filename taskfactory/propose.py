@@ -1,5 +1,6 @@
 """Step 3: ask the model for candidate features, then keep 5 that really differ."""
-import json
+import json, os
+from pathlib import Path
 from . import config, llm
 from .util import extract_json, log, run, write_json
 
@@ -39,6 +40,12 @@ def symbol_exists(clone, sym):
 
 
 def propose(clone, analysis, n=config.N_TASKS):
+    fixed = os.environ.get("TF_SPEC_FILE")   # run exactly these specs (JSON list) instead of asking the model to propose
+    if fixed:
+        specs = json.loads(Path(fixed).read_text())
+        write_json(config.OUT / "specs.json", {"chosen": specs, "rejected": [], "candidates": len(specs), "from": fixed})
+        log(f"using {len(specs)} given specs from {fixed}")
+        return specs
     text = llm.complete(SYSTEM, prompt(analysis, n + 4), tag="propose")
     cands = extract_json(text)
     kept, rejected = [], []
