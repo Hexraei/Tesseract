@@ -25,8 +25,9 @@ MAX_OUT = int(os.environ.get("TF_MAX_TOKENS", "8000"))
 _last_call = [0.0]
 
 
-def _key(system, prompt):
-    h = hashlib.sha256(json.dumps([system, prompt]).encode()).hexdigest()
+def _key(system, prompt, model=None):
+    # A model override (solver models) is part of the key; the default generator model is not.
+    h = hashlib.sha256(json.dumps([system, prompt] + ([model] if model else [])).encode()).hexdigest()
     return config.CACHE / f"{h[:24]}.json"
 
 
@@ -74,9 +75,11 @@ def clean(text):
     return text.strip() + "\n"
 
 
-def complete(system, prompt, tag=""):
-    provider, model = config.PROVIDER, config.MODEL
-    path = _key(system, prompt)
+def complete(system, prompt, tag="", model=None):
+    """model=None uses TF_MODEL. Solver calls pass TF_CLARITY_MODEL / TF_WEAK_MODEL / TF_STRONG_MODEL."""
+    provider = config.PROVIDER
+    path = _key(system, prompt, model)
+    model = model or config.MODEL
     if path.exists() and not os.environ.get("TF_REFRESH"):
         log(f"model cache hit {path.name} ({tag})")
         return json.loads(path.read_text())["text"]

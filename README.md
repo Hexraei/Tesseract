@@ -18,6 +18,7 @@ export TF_MODEL=openai/gpt-oss-120b
 export OPENAI_API_KEY="$GROQ_API_KEY"   # the Groq key goes in this variable. Keys are read from the environment only.
 # Optional: TF_MIN_INTERVAL=3 (seconds between calls, for rate limits), TF_REASONING_EFFORT=medium
 # Anthropic also works: TF_PROVIDER=anthropic, TF_MODEL=<model>, ANTHROPIC_API_KEY=...
+# Optional extras: export TF_CLARITY=1  TF_WEAK_MODEL=<weak model>  TF_STRONG_MODEL=<strong model>
 make all                       # 5 tasks in out/tasks/, logs in out/logs/, report in out/reports/REPORT.md
 ```
 
@@ -43,18 +44,35 @@ re-run `make all` without a key and get the same tasks. `TF_REFRESH=1` forces ne
    (distance between tasks on files touched, category, new identifiers and test-name words).
 8. `validate.py`: the organisers' commands in Docker, `harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y`
    (reward must be 0.0) and the same with `-a oracle` (1.0), the oracle run three times to catch flaky tasks.
-9. `report.py`: a report card per task (`out/reports/<task>.json`) and `out/reports/REPORT.md`. A check that did not run is
+9. Optional solver steps, off by default and shown as "not run" in the report unless enabled:
+   - `clarity.py` (`TF_CLARITY=1`): a second model gets only `instruction.md` and a source excerpt of the module to change
+     (never the tests or the reference patch) and writes the change. Its change is scored with the same reward rule as the
+     verifier. A score of 1.0 means the instruction was enough to write a passing change. `TF_CLARITY_MODEL` picks the solver
+     model (default: the generator model), `TF_CLARITY_RUNS` the number of attempts.
+   - `difficulty.py` (`TF_WEAK_MODEL` and `TF_STRONG_MODEL` set, `TF_DIFFICULTY_RUNS`, default 2): both models solve
+     the task from the instruction only. Tag: weak model passes at least half the runs = easy; else strong model does =
+     medium; else hard. These thresholds are our proposal, and the tag rests on only a few runs.
+   Limit, stated openly: the solver is handed an excerpt of the file(s) the reference patch touches instead of exploring the
+   repo with a shell, so this measures instruction clarity, not repo search skill.
+10. `report.py`: a report card per task (`out/reports/<task>.json`) and `out/reports/REPORT.md`. A check that did not run is
    printed as "not run", never as a pass.
 
 Reward rule in `tests/run_tests.py` (from the participant guide): any regression failure gives 0.0, all feature
 tests passing gives 1.0, otherwise the share of feature tests that pass.
+
+## Single task, and rebuilding the report
+
+```bash
+make validate-one TASK=out/tasks/<task_id>   # official nop + oracle (x3) for one task, saved to out/reports/docker_<task_id>.json
+make report                                  # rebuild REPORT.md from the cache plus saved Docker results
+```
 
 ## Tools and models used (declared as the guide requires)
 
 Generator model: Groq API, `openai/gpt-oss-120b` (OpenAI-compatible endpoint). It proposes the features and writes the
 instruction, reference change and tests; the provider and model are recorded in every `cache/*.json` response.
 Rate limits (HTTP 429) are retried with backoff. Reasoning text is stripped from answers before parsing.
-No other AI model is used inside the pipeline. The pipeline code itself was written with the help of an AI assistant
+Solver steps, if enabled, use the models named in `TF_CLARITY_MODEL`, `TF_WEAK_MODEL` and `TF_STRONG_MODEL`; their names are recorded in the report. No other AI model is used inside the pipeline. The pipeline code itself was written with the help of an AI assistant
 (Instinct) and a local Claude Code session, which is declared here too.
 Tools: Python standard library, git, pytest, Docker, Harbor 0.25.x.
 Tasks were also pre-checked on the host before Docker; Docker results are the official validation.
@@ -62,7 +80,7 @@ Tasks were also pre-checked on the host before Docker; Docker results are the of
 ## Layout
 
 ```
-taskfactory/   the pipeline
+taskfactory/   the pipeline (solver.py, clarity.py, difficulty.py are the optional solver steps)
 cache/         recorded model responses
 out/tasks/     generated Harbor task packages
 out/logs/      harbor nop and oracle logs

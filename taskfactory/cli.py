@@ -1,7 +1,7 @@
 """python -m taskfactory run | validate | report"""
 import argparse, json, sys
-from . import config, repo, propose, generate, localcheck, package, mutate, checks, validate as val, report, llm
-from .util import log, read_json
+from . import config, repo, propose, generate, localcheck, package, mutate, checks, validate as val, report, llm, clarity, difficulty
+from .util import log, read_json, write_json
 
 
 def build():
@@ -27,7 +27,11 @@ def build():
         tinfo.append({"id": it["spec"]["id"], "category": it["spec"]["category"],
                       "files": list(mutate.added_lines(chk["patch"]).keys()), "symbols": it["spec"]["new_symbols"],
                       "tests": chk["fail_to_pass"]})
-        cards.append((it, {"local": chk, "duplicate": dup, "leak": leak, "mutation": mut, "dir": d}))
+        task = {"id": it["spec"]["id"], "instruction": it["gen"]["instruction"], "files": it["spec"]["files"],
+                "anchors": it["spec"].get("anchors", []), "test_file": it["gen"]["test_file"],
+                "fail_to_pass": chk["fail_to_pass"]}
+        cards.append((it, {"local": chk, "duplicate": dup, "leak": leak, "mutation": mut, "dir": d,
+                           "clarity": clarity.run(clone, task, p2p), "difficulty": difficulty.run(clone, task, p2p)}))
     var = checks.variation(tinfo) if len(tinfo) > 1 else {"pairs": {}, "min": None, "mean": None, "distinct_categories": len(tinfo)}
     return cards, var, dropped
 
@@ -35,7 +39,12 @@ def build():
 def finish(cards, var, dropped, docker=True):
     out = []
     for it, ex in cards:
-        ex["docker"] = val.validate(ex["dir"]) if docker else None
+        saved = config.REPORTS / f"docker_{it['spec']['id']}.json"
+        if docker:
+            ex["docker"] = val.validate(ex["dir"])
+            write_json(saved, ex["docker"])
+        else:
+            ex["docker"] = read_json(saved) if saved.exists() else None   # results of an earlier `validate`
         out.append(report.card(it, ex))
     print(report.summary(out, var, dropped))
 
@@ -43,6 +52,7 @@ def finish(cards, var, dropped, docker=True):
 def main():
     ap = argparse.ArgumentParser(prog="taskfactory")
     ap.add_argument("cmd", choices=["run", "validate", "report"])
+    ap.add_argument("--task", help="validate: a single task directory or task id")
     ap.add_argument("--no-docker", action="store_true", help="skip the harbor nop/oracle runs")
     a = ap.parse_args()
     if a.cmd in ("run", "report"):
@@ -50,11 +60,20 @@ def main():
             cards, var, dropped = build()
         except llm.LLMUnavailable as e:
             sys.exit(f"stopped: {e}")
-        finish(cards, var, dropped, docker=not a.no_docker)
+        finish(cards, var, dropped, docker=(a.cmd == "run" and not a.no_docker))
     elif a.cmd == "validate":
         from pathlib import Path
-        for d in sorted(config.TASKS.iterdir()):
-            print(d.name, json.dumps(val.validate(d), indent=1))
+        if a.task:
+            t = Path(a.task)
+            dirs = [t if t.is_dir() else config.TASKS / a.task]
+        else:
+            dirs = sorted(config.TASKS.iterdir())
+        for d in dirs:
+            if not (d / "task.toml").exists():
+                sys.exit(f"not a task directory: {d}")
+            r = val.validate(d)
+            write_json(config.REPORTS / f"docker_{d.name}.json", r)   # picked up by `report` and `run --no-docker`
+            print(d.name, json.dumps(r, indent=1))
 
 
 if __name__ == "__main__":

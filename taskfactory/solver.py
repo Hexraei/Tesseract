@@ -1,0 +1,73 @@
+"""A model that plays the coding agent. It sees ONLY instruction.md plus a source excerpt of the module(s) to change.
+It never sees the tests or the reference patch. Its edits are applied to a fresh copy of click at the base commit and
+scored with the same reward rule as the Harbor verifier (any regression -> 0.0, else share of feature tests passing).
+
+Simplification, stated openly: a real agent explores the repo with a shell. Here the solver is handed an excerpt of the
+file(s) the reference patch touches (outline plus the anchor definitions), so this measures whether the INSTRUCTION is
+enough to write a passing change, not how well a model searches a repo."""
+from pathlib import Path
+from . import config, llm, localcheck
+from .edits import parse_response, apply_edits
+from .excerpt import excerpt
+from .util import write, log
+
+SYSTEM = """You are a coding agent. You receive a feature request for the Python library click and excerpts of its source.
+Implement the feature. Output ONLY edit blocks, in exactly this form, and nothing else:
+
+=== EDIT: src/click/<file>.py ===
+<<<<<<< SEARCH
+<exact existing lines, must match the file exactly once>
+=======
+<replacement lines>
+>>>>>>> REPLACE
+
+Only edit files under src/click/. Keep existing behaviour working. Hidden tests will check the behaviour described."""
+
+
+def solver_prompt(clone, task, run_idx, n_runs):
+    parts = [f"# Feature request\n\n{task['instruction']}\n", f"(Attempt {run_idx + 1} of {n_runs}.)\n"]
+    for f in task["files"][:2]:
+        src = (Path(clone) / f).read_text()
+        ex, used = excerpt(src, task.get("anchors", []), hint=task["instruction"][:600])
+        parts.append(f"\n===== {f} =====\nCopy SEARCH text exactly from the full-source parts.\n{ex}")
+    return "\n".join(parts)
+
+
+def reward_of(status, f2p, p2p):
+    regress = [t for t in p2p if status.get(t) != "PASSED"]
+    ok = [t for t in f2p if status.get(t) == "PASSED"]
+    if regress:
+        return 0.0, len(ok), regress[:5]
+    return (1.0 if len(ok) == len(f2p) else len(ok) / len(f2p)), len(ok), []
+
+
+def attempt(clone, task, p2p, model, run_idx=0, n_runs=1, label="solve"):
+    """task: id, instruction, files, anchors, test_file (text), fail_to_pass. Returns a result dict, never raises on model trouble."""
+    res = {"model": model or config.MODEL, "run": run_idx + 1, "reward": None, "note": ""}
+    try:
+        text = llm.complete(SYSTEM, solver_prompt(clone, task, run_idx, n_runs),
+                            tag=f"solve:{label}:{task['id']}:{run_idx}", model=model)
+    except llm.LLMUnavailable as e:
+        res["note"] = f"not run: {e}"
+        return res
+    except RuntimeError as e:
+        res["note"] = f"model error: {str(e)[:200]}"
+        return res
+    edits = parse_response(text)["edits"]
+    if not edits:
+        res.update(reward=0.0, note="no edit blocks in the answer")
+        return res
+    wt = localcheck.fresh_tree(clone, f"{task['id']}-{label}-{run_idx}")
+    test_rel = f"tests/test_feature_{task['id']}.py"
+    write(wt / test_rel, task["test_file"])
+    try:
+        apply_edits(wt, edits)
+    except ValueError as e:
+        res.update(reward=0.0, note=f"edits did not apply: {str(e)[:160]}")
+        return res
+    p, status = localcheck.pytest(wt, ["tests"])
+    reward, n_ok, regress = reward_of(status, task["fail_to_pass"], p2p)
+    res.update(reward=round(reward, 3), feature_passed=n_ok, feature_total=len(task["fail_to_pass"]),
+               note="regressions: " + ", ".join(regress) if regress else "")
+    log(f"{label} {task['id']} run {run_idx + 1}: reward {res['reward']}")
+    return res

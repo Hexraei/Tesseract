@@ -21,6 +21,15 @@ all-no-docker: .venv
 validate:
 	$(PY) -m taskfactory validate
 
+# Official nop/oracle validation for ONE task: make validate-one TASK=out/tasks/<task_id>   (or just the id)
+validate-one:
+	@test -n "$(TASK)" || (echo "usage: make validate-one TASK=out/tasks/<task_id>"; exit 2)
+	$(PY) -m taskfactory validate --task $(TASK)
+
+# Rebuild the report from the cache plus saved Docker results (out/reports/docker_<task>.json)
+report: .venv
+	$(PY) -m taskfactory run --no-docker
+
 # Machinery self-test with a scripted model (no API key, no Docker). Needs pytest installed: pip install pytest click
 selftest: .venv
 	$(PY) tests_smoke/smoke.py
