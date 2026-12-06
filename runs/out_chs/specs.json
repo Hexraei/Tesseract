@@ -1,0 +1,26 @@
+{
+  "candidates": 1,
+  "chosen": [
+    {
+      "anchors": [
+        "HelpFormatter",
+        "Command.format_help",
+        "Command.format_options"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/formatting.py",
+        "src/click/core.py"
+      ],
+      "id": "custom_help_sections",
+      "new_symbols": [
+        "HelpFormatter.write_section",
+        "Command.format_custom_sections"
+      ],
+      "summary": "Extend HelpFormatter with a write_section(title, content) method and add a format_custom_sections hook on Command that subclasses can override to inject arbitrary formatted sections (e.g., examples, environment variables) into the help output. The default implementation does nothing, preserving current output.",
+      "title": "Custom help sections via formatter API"
+    }
+  ],
+  "from": "/tmp/claude-1000/s/468038421883/scratchpad/run/specs_chs.json",
+  "rejected": []
+}

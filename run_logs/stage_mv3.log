@@ -1,0 +1,46 @@
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+[tesseract] 2428 existing tests pass at base
+[tesseract] using 3 given specs from /tmp/claude-1000/s/468038421883/scratchpad/run/specs_mr2.json
+[tesseract] model cache hit ce78573b19d4b08e38b67907.json (generate:custom_help_sections:0)
+[tesseract] custom_help_sections attempt 0: rejected
+[tesseract] custom_help_sections attempt 1: rejected
+[tesseract] custom_help_sections attempt 2: rejected
+[tesseract] custom_help_sections attempt 3: accepted
+[tesseract] model cache hit c10cd2957c26272575ae4743.json (generate:mutually_exclusive_option_groups:0)
+[tesseract] mutually_exclusive_option_groups attempt 0: rejected
+[tesseract] model cache hit 64928a8b5d32c455fc1f0c18.json (generate:mutually_exclusive_option_groups:1)
+[tesseract] mutually_exclusive_option_groups attempt 1: rejected
+[tesseract] model cache hit 869f4c44eacb5a172723a4cd.json (generate:mutually_exclusive_option_groups:2)
+[tesseract] mutually_exclusive_option_groups attempt 2: rejected
+[tesseract] model cache hit 869f4c44eacb5a172723a4cd.json (generate:mutually_exclusive_option_groups:3)
+[tesseract] mutually_exclusive_option_groups attempt 3: rejected
+[tesseract] model cache hit 869f4c44eacb5a172723a4cd.json (generate:mutually_exclusive_option_groups:4)
+[tesseract] mutually_exclusive_option_groups attempt 4: rejected
+[tesseract] model cache hit 8cbf223be2ee776f521ae910.json (generate:option_value_transformer:0)
+[tesseract] option_value_transformer attempt 0: rejected
+[tesseract] model cache hit 8874e396d85ca7219a9bf0c6.json (generate:option_value_transformer:1)
+[tesseract] option_value_transformer attempt 1: rejected
+[tesseract] model cache hit 8874e396d85ca7219a9bf0c6.json (generate:option_value_transformer:2)
+[tesseract] option_value_transformer attempt 2: rejected
+[tesseract] model cache hit 8874e396d85ca7219a9bf0c6.json (generate:option_value_transformer:3)
+[tesseract] option_value_transformer attempt 3: rejected
+[tesseract] model cache hit 8874e396d85ca7219a9bf0c6.json (generate:option_value_transformer:4)
+[tesseract] option_value_transformer attempt 4: rejected
+# Tesseract run report
+
+Base: click 8.5.1. Pass marks (proposed): mutation kill rate >= 0.7, pair distance >= 0.5, oracle stable over 3 runs.
+
+| Task | Category | Local pre-check | Dup check | Leak check | Mutation kill | nop = 0 | oracle = 1 x3 | Clarity solver | Difficulty |
+|---|---|---|---|---|---|---|---|---|---|
+| custom_help_sections | help_formatting | pass | pass | pass | 0/0 | pass | pass | not run | not run |
+
+Variation: min pair distance None, mean None, 1 distinct categories.
+
+Clarity solver: a second model gets only instruction.md and a source excerpt; the score is its reward under the Harbor rule (1.0 = its change passed all feature tests and no old test broke). Difficulty: weak and strong solver pass rates (proposed thresholds in difficulty.py). Both read 'not run' unless TF_CLARITY=1 or the two model variables were set.
+
+Dropped candidates (rejected by the pipeline, not hand-fixed):
+
+- mutually_exclusive_option_groups: no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 2)
+- option_value_transformer: no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 2)
+
+exit=0

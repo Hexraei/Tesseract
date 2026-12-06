@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_mv3/logs/custom_help_sections/nop-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/runs/out_mv3/tasks/custom_help_sections"
+        }
+    ]
+}

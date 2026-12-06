@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-07__00-41-27",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_chs/logs/custom_help_sections/oracle-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/runs/out_chs/tasks/custom_help_sections"
+        }
+    ]
+}

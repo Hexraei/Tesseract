@@ -1,0 +1,8 @@
+[
+  "tests/test_feature_custom_help_sections.py::test_format_custom_sections_hook_is_called",
+  "tests/test_feature_custom_help_sections.py::test_format_custom_sections_hook_receives_context_and_formatter",
+  "tests/test_feature_custom_help_sections.py::test_write_section_indents_content_relative_to_current_indent",
+  "tests/test_feature_custom_help_sections.py::test_write_section_separates_from_previous_output",
+  "tests/test_feature_custom_help_sections.py::test_write_section_wraps_long_content",
+  "tests/test_feature_custom_help_sections.py::test_write_section_writes_heading_and_indented_content"
+]

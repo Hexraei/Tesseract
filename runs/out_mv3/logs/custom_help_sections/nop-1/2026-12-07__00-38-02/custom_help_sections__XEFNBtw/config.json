@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_mv3/tasks/custom_help_sections"
+    },
+    "trial_name": "custom_help_sections__XEFNBtw",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_mv3/logs/custom_help_sections/nop-1/2026-12-07__00-38-02",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e577647c-d9cb-44a5-9767-89d3afab4a68"
+}

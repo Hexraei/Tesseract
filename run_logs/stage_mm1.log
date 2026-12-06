@@ -1,0 +1,67 @@
+[tesseract] click 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+[tesseract] 2428 existing tests pass at base
+[tesseract] model cache hit d895d297ff1b960b5a5bdcec.json (propose)
+[tesseract] proposed 10, kept 8, chosen 6
+[tesseract] model cache hit 84ca5651b9e7e692c31c2133.json (generate:option_prompt_suffix:0)
+[tesseract] option_prompt_suffix attempt 0: rejected
+[tesseract] model cache hit 2a5ec25ac24c0c6081a10405.json (generate:option_prompt_suffix:1)
+[tesseract] option_prompt_suffix attempt 1: rejected
+[tesseract] option_prompt_suffix attempt 2: rejected
+[tesseract] model cache hit 3f00655b5783844b6441bc29.json (generate:option_prompt_suffix:3)
+[tesseract] option_prompt_suffix attempt 3: rejected
+[tesseract] model cache hit 3f00655b5783844b6441bc29.json (generate:option_prompt_suffix:4)
+[tesseract] option_prompt_suffix attempt 4: rejected
+[tesseract] model cache hit aaaaa95b1081fb69a1a2e80c.json (generate:decorator_aliases:0)
+[tesseract] decorator_aliases attempt 0: rejected
+[tesseract] decorator_aliases attempt 1: rejected
+[tesseract] decorator_aliases attempt 2: rejected
+[tesseract] decorator_aliases attempt 3: rejected
+[tesseract] decorator_aliases attempt 4: rejected
+[tesseract] termui_prompt_choices attempt 0: rejected
+[tesseract] termui_prompt_choices attempt 1: rejected
+[tesseract] termui_prompt_choices attempt 2: accepted
+[tesseract] termui_prompt_choices attempt 2: passed host checks, sent back for the leak or mutation mark
+[tesseract] termui_prompt_choices attempt 3: accepted
+[tesseract] termui_prompt_choices attempt 3: passed host checks, sent back for the leak or mutation mark
+[tesseract] termui_prompt_choices attempt 4: rejected
+[tesseract] testing_result_json attempt 0: rejected
+[tesseract] testing_result_json attempt 1: rejected
+[tesseract] testing_result_json attempt 2: rejected
+[tesseract] model cache hit ccbe8ede2fb326fc114bcfed.json (generate:testing_result_json:3)
+[tesseract] testing_result_json attempt 3: rejected
+[tesseract] model cache hit ccbe8ede2fb326fc114bcfed.json (generate:testing_result_json:4)
+[tesseract] testing_result_json attempt 4: rejected
+[tesseract] types_path_resolve_symlinks attempt 0: rejected
+[tesseract] HTTP 503, waiting 5s (retry 1/6): {"error": {"message": "content safety screening is temporarily unavailable"}}
+[tesseract] types_path_resolve_symlinks attempt 1: rejected
+[tesseract] types_path_resolve_symlinks attempt 2: rejected
+[tesseract] model cache hit bb9a285da2411f0081332b98.json (generate:types_path_resolve_symlinks:3)
+[tesseract] types_path_resolve_symlinks attempt 3: rejected
+[tesseract] model cache hit bb9a285da2411f0081332b98.json (generate:types_path_resolve_symlinks:4)
+[tesseract] types_path_resolve_symlinks attempt 4: rejected
+[tesseract] help_show_default_source attempt 0: rejected
+[tesseract] help_show_default_source attempt 1: rejected
+[tesseract] help_show_default_source attempt 2: rejected
+[tesseract] help_show_default_source attempt 3: rejected
+[tesseract] help_show_default_source attempt 4: rejected
+# Tesseract run report
+
+Base: click 8.5.1. Pass marks (proposed): mutation kill rate >= 0.7, pair distance >= 0.5, oracle stable over 3 runs.
+
+| Task | Category | Local pre-check | Dup check | Leak check | Mutation kill | nop = 0 | oracle = 1 x3 | Clarity solver | Difficulty |
+|---|---|---|---|---|---|---|---|---|---|
+
+Variation: min pair distance None, mean None, 0 distinct categories.
+
+Clarity solver: a second model gets only instruction.md and a source excerpt; the score is its reward under the Harbor rule (1.0 = its change passed all feature tests and no old test broke). Difficulty: weak and strong solver pass rates (proposed thresholds in difficulty.py). Both read 'not run' unless TF_CLARITY=1 or the two model variables were set.
+
+Dropped candidates (rejected by the pipeline, not hand-fixed):
+
+- option_prompt_suffix: no candidate passed the checks: feature tests fail after the change: tests/test_feature_option_prompt_suffix.py::test_bool_flag_prompt_ignores_suffix, tests/test_feature_option_prompt_suffix.py::test_prompt_default_suffix_unchanged,
+- decorator_aliases: no candidate passed the checks: feature tests fail after the change: tests/test_feature_decorator_aliases.py::test_alias_decorator_returns_same_object, tests/test_feature_decorator_aliases.py::test_aliases_listed_in_help, tests/test
+- termui_prompt_choices: no candidate passed the checks: feature tests fail after the change: tests/test_feature_termui_prompt_choices.py::test_prompt_choice_list_invalid_input_message_exact_text, tests/test_feature_termui_prompt_choices.py::test_prompt_wit
+- testing_result_json: no candidate passed the checks: response missing edits or test file
+- types_path_resolve_symlinks: no candidate passed the checks: feature tests fail after the change: tests/test_feature_types_path_resolve_symlinks.py::test_path_resolve_symlinks_attribute_and_info_dict, tests/test_feature_types_path_resolve_symlinks.py::test_path
+- help_show_default_source: no candidate passed the checks: feature tests fail after the change: tests/test_feature_help_show_default_source.py::test_get_default_source_label_commandline, tests/test_feature_help_show_default_source.py::test_get_default_source_
+
+exit=0
