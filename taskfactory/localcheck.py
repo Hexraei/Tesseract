@@ -87,7 +87,10 @@ def check(clone, task_id, gen, p2p):
         return False, {"error": f"need at least 3 feature tests, collected {len(feats)} after the change.\n{p.stdout[-1500:]}"}
     bad = [k for k in feats if after[k] != "PASSED"]
     if bad:
-        return False, {"error": "feature tests fail after the change: " + ", ".join(bad) + "\n" + p.stdout[-2500:]}
+        detail = p.stdout[-2500:]
+        if os.environ.get("TF_REPAIR_V2"):   # short tracebacks of only the failing tests, instead of the -rA summary tail
+            detail = pytest(wt, ["--tb=short", "-p", "no:warnings", *bad[:6]])[0].stdout[-3500:]
+        return False, {"error": "feature tests fail after the change: " + ", ".join(bad) + "\n" + detail}
     early = [k for k in feats if before.get(k) == "PASSED"]
     if early:
         return False, {"error": "these feature tests already PASS before the change (all must fail): " + ", ".join(early)

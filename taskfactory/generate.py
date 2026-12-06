@@ -58,7 +58,7 @@ Use `func` for a top-level function and `Class.method` for a method. The name mu
 """
 
 
-def build_prompt(clone, spec, feedback=None):
+def build_prompt(clone, spec, feedback=None, previous=None):
     files = ""
     for f in spec["files"][:2]:
         src = (Path(clone) / f).read_text()
@@ -69,7 +69,10 @@ def build_prompt(clone, spec, feedback=None):
     p += (f"Feature spec:\nid: {spec['id']}\ntitle: {spec['title']}\ncategory: {spec['category']}\n"
          f"summary: {spec['summary']}\nnew identifiers to introduce: {spec['new_symbols']}\n\n"
          f"Source excerpts (click {config.BASE_TAG}):\n{files}")
-    if feedback:
+    if feedback and previous:   # TF_REPAIR_V2: show the rejected answer so the model fixes it instead of starting over
+        p += (f"\n\nYour previous answer was:\n{previous[:14000]}\n\nIt was rejected by the automatic validator:\n{feedback}\n"
+              "Write the full answer again in the same format. Keep the parts that worked and change only what the error points at.")
+    elif feedback:
         p += f"\n\nYour previous attempt was rejected by the automatic validator:\n{feedback}\nWrite the full answer again, fixed."
     return p
 
@@ -106,15 +109,17 @@ def generate(clone, spec, p2p):
     hand = os.environ.get("TF_ASSISTED_DIR")     # folder of hand-written answers named <spec id>.txt
     if hand and (Path(hand) / f"{spec['id']}.txt").exists():
         return generate_assisted(clone, spec, p2p, Path(hand) / f"{spec['id']}.txt")
-    feedback = None
+    feedback = previous = None
     attempts = []
     for attempt in range(config.MAX_REPAIRS + 1):
         try:
-            text = llm.complete(SYSTEM, build_prompt(clone, spec, feedback), tag=f"generate:{spec['id']}:{attempt}")
+            text = llm.complete(SYSTEM, build_prompt(clone, spec, feedback, previous), tag=f"generate:{spec['id']}:{attempt}")
         except llm.LLMUnavailable as e:
             attempts.append({"attempt": attempt, "result": f"no model response: {e}"})
             break
         gen = parse_response(text)
+        if os.environ.get("TF_REPAIR_V2"):
+            previous = text
         ok, info = localcheck.check(clone, spec["id"], gen, p2p) if gen["edits"] and gen["test_file"] else (
             False, {"error": "response missing edits or test file"})
         attempts.append({"attempt": attempt, "result": "accepted" if ok else info["error"][:400]})
