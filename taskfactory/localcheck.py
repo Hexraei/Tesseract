@@ -1,0 +1,92 @@
+"""Docker-free pre-check on the host: new tests fail before, pass after, old tests keep passing.
+This is a fast filter. The official validation is still harbor nop/oracle in Docker (validate.py)."""
+import os, re, shutil, sys
+from pathlib import Path
+from . import config
+from .util import run, write
+
+PY = os.environ.get("TF_PYTHON", sys.executable)
+GIT = ["git", "-c", "user.name=tf", "-c", "user.email=tf@example.invalid"]
+LINE = re.compile(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS) (\S.*?)(?: - .*)?$")
+
+
+def parse_ra(out):
+    res = {}
+    for line in out.splitlines():
+        m = LINE.match(line)
+        if m:
+            res[m.group(2).strip()] = m.group(1)
+    return res
+
+
+def fresh_tree(clone, name):
+    wt = config.WORK / "wt" / name
+    shutil.rmtree(wt, ignore_errors=True)
+    wt.mkdir(parents=True)
+    import subprocess
+    subprocess.run(["tar", "-x", "-C", str(wt)], input=run_bytes(clone), check=True)
+    run(GIT + ["init", "-q"], cwd=wt, check=True)
+    run(GIT + ["add", "-A"], cwd=wt, check=True)
+    run(GIT + ["commit", "-qm", "base"], cwd=wt, check=True)
+    return wt
+
+
+def run_bytes(clone):
+    import subprocess
+    return subprocess.run(["git", "archive", config.BASE_TAG], cwd=clone, capture_output=True, check=True).stdout
+
+
+def pytest(wt, args, timeout=600):
+    env = dict(os.environ, PYTHONPATH=str(Path(wt) / "src"), PYTHONDONTWRITEBYTECODE="1")
+    p = run([PY, "-m", "pytest", "-p", "no:cacheprovider", "-rA", "-q", "--continue-on-collection-errors", *args], cwd=wt, env=env, timeout=timeout)
+    return p, parse_ra(p.stdout)
+
+
+def baseline(clone):
+    """Existing tests that pass at the base commit (pass_to_pass)."""
+    f = config.OUT / "baseline_pass.json"
+    if f.exists():
+        import json
+        return json.loads(f.read_text())
+    wt = fresh_tree(clone, "baseline")
+    p, res = pytest(wt, ["tests"])
+    passed = sorted(k for k, v in res.items() if v == "PASSED")
+    if p.returncode not in (0,) or not passed:
+        raise RuntimeError("click's own tests do not pass at the base commit here:\n" + p.stdout[-2000:])
+    # run twice, keep only stable tests
+    p2, res2 = pytest(wt, ["tests"])
+    passed = sorted(set(passed) & {k for k, v in res2.items() if v == "PASSED"})
+    import json
+    write(f, json.dumps(passed))
+    return passed
+
+
+def check(clone, task_id, gen, p2p):
+    """Returns (ok, info). info has the patch and fail_to_pass on success, or an error text for the repair loop."""
+    from .edits import apply_edits
+    wt = fresh_tree(clone, task_id)
+    test_rel = f"tests/test_feature_{task_id}.py"
+    write(wt / test_rel, gen["test_file"])
+    p, before = pytest(wt, [test_rel])
+    try:
+        apply_edits(wt, gen["edits"])
+    except ValueError as e:
+        return False, {"error": f"edit problem: {e}"}
+    patch = run(GIT + ["diff", "--", "src"], cwd=wt).stdout
+    if not patch.strip():
+        return False, {"error": "empty patch"}
+    p, after = pytest(wt, [test_rel])
+    feats = sorted(k for k in after if k.startswith(test_rel))
+    if len(feats) < 3:
+        return False, {"error": f"need at least 3 feature tests, collected {len(feats)} after the change.\n{p.stdout[-1500:]}"}
+    bad = [k for k in feats if after[k] != "PASSED"]
+    if bad:
+        return False, {"error": "feature tests fail after the change: " + ", ".join(bad) + "\n" + p.stdout[-2500:]}
+    early = [k for k in feats if before.get(k) == "PASSED"]
+    if early:
+        return False, {"error": "these feature tests already PASS before the change (all must fail): " + ", ".join(early)}
+    p, full = pytest(wt, ["tests"])
+    regress = [k for k in p2p if full.get(k) != "PASSED"]
+    if regress:
+        return False, {"error": "existing tests broke: " + ", ".join(regress[:10])}
+    return True, {"patch": patch, "fail_to_pass": feats, "workdir": str(wt)}
