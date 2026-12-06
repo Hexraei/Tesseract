@@ -4,6 +4,17 @@ from pathlib import Path
 
 BLOCK = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< SEARCH\n(.*?)\n=======\n(.*?)\n>>>>>>> REPLACE", re.S)
 
+# Anchor edit: ONE exact existing line plus new code inserted before or after it. A single line is easy to copy exactly.
+ANCHOR = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< ANCHOR (AFTER|BEFORE)\n([^\n]+)\n=======\n(.*?)\n>>>>>>> INSERT", re.S)
+
+
+def anchor_edits(text):
+    """Turn ANCHOR blocks into ordinary (path, search, replace) edits; apply_edits then checks the line matches exactly once."""
+    out = []
+    for path, where, line, code in ANCHOR.findall(text):
+        out.append((path, line, line + "\n" + code if where == "AFTER" else code + "\n" + line))
+    return out
+
 
 def parse_response(text):
     def section(name):
@@ -11,7 +22,7 @@ def parse_response(text):
         return m.group(1).strip("\n") if m else ""
     tf = re.search(r"=== TEST FILE ===\n(.*?)\n=== END ===", text, re.S)
     return {"instruction": section("INSTRUCTION").strip() + "\n",
-            "edits": BLOCK.findall(text),
+            "edits": BLOCK.findall(text) + anchor_edits(text),
             "test_file": (tf.group(1).strip("\n") + "\n") if tf else ""}
 
 

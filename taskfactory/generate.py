@@ -1,5 +1,6 @@
 """Step 4: write instruction, reference change and tests for one spec. Failed candidates go back to the
 model with the error text (up to MAX_REPAIRS times). Nothing is edited by hand."""
+import os
 from pathlib import Path
 from . import config, llm, localcheck
 from .edits import parse_response
@@ -28,6 +29,20 @@ Tests must be deterministic.>
 Rules: a feature or behaviour change, not a bug fix. Backwards compatible. Keep it to about 20-80 changed lines."""
 
 
+ANCHOR_HELP = """
+ANCHOR edits (preferred, because copying one line exactly is easy): instead of a SEARCH/REPLACE block you may use
+=== EDIT: src/click/<file>.py ===
+<<<<<<< ANCHOR AFTER
+<ONE exact existing line of the file, including its indentation, that occurs only once>
+=======
+<new lines to insert directly after that line>
+>>>>>>> INSERT
+Use ANCHOR BEFORE to insert the new lines directly before the anchor line. To add a new top-level function or class,
+anchor BEFORE an existing unique top-level `def` or `class` line. To add a method, anchor BEFORE a unique `def` line
+of a neighbouring method (same indentation). Use SEARCH/REPLACE only when you must change existing lines.
+"""
+
+
 def build_prompt(clone, spec, feedback=None):
     files = ""
     for f in spec["files"][:2]:
@@ -35,7 +50,8 @@ def build_prompt(clone, spec, feedback=None):
         ex, used = excerpt(src, spec.get("anchors", []), hint=spec["title"] + " " + spec["summary"])
         files += (f"\n===== {f}: excerpt (imports, outline of all definitions, full text of the parts to change: {used}) "
                   f"=====\nEdit blocks must copy SEARCH text exactly from the full-source parts below.\n{ex}\n")
-    p = (f"Feature spec:\nid: {spec['id']}\ntitle: {spec['title']}\ncategory: {spec['category']}\n"
+    p = (ANCHOR_HELP if os.environ.get("TF_ANCHOR") else "")
+    p += (f"Feature spec:\nid: {spec['id']}\ntitle: {spec['title']}\ncategory: {spec['category']}\n"
          f"summary: {spec['summary']}\nnew identifiers to introduce: {spec['new_symbols']}\n\n"
          f"Source excerpts (click {config.BASE_TAG}):\n{files}")
     if feedback:
