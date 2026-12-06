@@ -9,8 +9,9 @@ A task counts only if it passes **every** gate: host pre-check (feature tests fa
 - Validated, all gates pass: **5**
 - Passed Harbor but rejected by our own gates, not counted: **1** distinct task(s), 3 result(s)
 - Dropped, no candidate passed: **13**
-- Assisted tasks (written by Claude Code, validated by the same gates, listed separately below, NOT counted as factory output): **2**, both pass every gate
 - Distinct candidates tried by the factory: **19**
+
+Hand-written (assisted) tasks are not counted here; they are in the appendix at the end and in `assisted/`.
 
 Mutation scores below are the ones each run recorded. Statement deletion was added to the mutation operators late; every finished task was re-scored with it and all stay at or above 0.80 (see "Mutation re-score").
 
@@ -47,8 +48,6 @@ Re-run on the final packages (`taskfactory/mutate.py`, operator `drop_call`: a c
 | enum_param_type | 9/11 | 0.82 |
 | completion_item_hidden | 7/7 | 1.00 |
 | custom_help_sections | 4/5 | 0.80 |
-| parse_size_helper (assisted) | 12/12 | 1.00 |
-| comma_list_param_type (assisted) | 4/5 | 0.80 |
 
 ## Dropped candidates (rejected by the gates)
 
@@ -67,15 +66,6 @@ Re-run on the final packages (`taskfactory/mutate.py`, operator `drop_call`: a c
 | termui_prompt_choices | 5 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_termui_prompt_choices.py::test_prompt_choice_list_invalid_input_message_exact_text,  |
 | testing_result_json | 3 | minimax-m3.1-flash | response missing edits or test file |
 | types_path_resolve_symlinks | 3 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_types_path_resolve_symlinks.py::test_path_resolve_symlinks_attribute_and_info_dict,  |
-
-## Assisted tasks (written by Claude Code, validated by the factory; NOT counted as factory output)
-
-These were written by hand by Claude Code, not by the factory's generator model, and then put through exactly the same gates. See `ASSISTED.md`.
-
-| Task | Category | Feature tests | Leak | Mutation killed | nop | oracle (3 runs) | All gates | Task folder |
-|---|---|---|---|---|---|---|---|---|
-| parse_size_helper | utility_function | 36 | pass | 12/12 | 0.0 | 1.0, 1.0, 1.0 | yes | `runs/out_a/tasks/parse_size_helper` |
-| comma_list_param_type | parameter_type | 7 | pass | 4/5 | 0.0 | 1.0, 1.0, 1.0 | yes | `runs/out_a/tasks/comma_list_param_type` |
 
 ## Models and keys
 
@@ -104,3 +94,14 @@ Every model answer is stored in `cache/` (fields `model`, `tag`, `text`), so eac
 - Yield is low: the generator models often copy source inexactly, write tests that fail against their own change, or write tests that already pass before it. The gates catch all of these, so nothing broken is shipped, but most candidates are dropped.
 - Mutation testing only covers lines the patch adds; a one-line patch has no mutants and is rejected.
 - Clarity and difficulty were not measured.
+
+## Appendix: assisted tasks (written by Claude Code, validated by the factory; NOT counted as factory output)
+
+These were written by hand by Claude Code, not by the factory's generator model, and then put through exactly the same gates. See `ASSISTED.md`.
+
+| Task | Category | Feature tests | Leak | Mutation killed | nop | oracle (3 runs) | All gates | Task folder |
+|---|---|---|---|---|---|---|---|---|
+| parse_size_helper | utility_function | 36 | pass | 12/12 | 0.0 | 1.0, 1.0, 1.0 | yes | `assisted/out_a/tasks/parse_size_helper` |
+| comma_list_param_type | parameter_type | 7 | pass | 4/5 | 0.0 | 1.0, 1.0, 1.0 | yes | `assisted/out_a/tasks/comma_list_param_type` |
+
+Re-scored with statement deletion added: parse_size_helper 12/12, comma_list_param_type 4/5.
