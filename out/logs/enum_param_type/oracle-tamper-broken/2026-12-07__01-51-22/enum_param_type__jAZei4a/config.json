@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpqm9xttdy/enum_param_type"
+    },
+    "trial_name": "enum_param_type__jAZei4a",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out/logs/enum_param_type/oracle-tamper-broken/2026-12-07__01-51-22",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "7e845414-0acc-45d3-beab-ade8baf534ce"
+}

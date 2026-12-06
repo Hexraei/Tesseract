@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/out/logs/completion_item_hidden/oracle-tamper-edit-tests",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmp9h97iwqp/completion_item_hidden"
+        }
+    ]
+}

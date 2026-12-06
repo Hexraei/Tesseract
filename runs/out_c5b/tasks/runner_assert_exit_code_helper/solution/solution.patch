@@ -1,0 +1,33 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..89b545e 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -291,6 +291,28 @@ class Result:
+             "\r\n", "\n"
+         )
+ 
++    def assert_success(self, check_stderr: bool = False) -> None:
++        """Assert that the command exited successfully.
++
++        :param check_stderr: If ``True``, also assert that standard error is
++            empty.
++
++        .. versionadded:: 8.5.1
++        """
++        if self.exit_code != 0:
++            raise AssertionError(
++                f"Expected exit code 0, got {self.exit_code}.\n"
++                f"--- stdout ---\n{self.stdout}\n"
++                f"--- stderr ---\n{self.stderr}"
++            )
++
++        if check_stderr and self.stderr:
++            raise AssertionError(
++                "Expected empty stderr, but stderr was not empty.\n"
++                f"--- stdout ---\n{self.stdout}\n"
++                f"--- stderr ---\n{self.stderr}"
++            )
++
+     @property
+     def stdout(self) -> str:
+         """The standard output as unicode string."""

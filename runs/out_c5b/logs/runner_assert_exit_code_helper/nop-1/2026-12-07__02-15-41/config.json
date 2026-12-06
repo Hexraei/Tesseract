@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_c5b/logs/runner_assert_exit_code_helper/nop-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/runs/out_c5b/tasks/runner_assert_exit_code_helper"
+        }
+    ]
+}

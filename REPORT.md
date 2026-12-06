@@ -6,10 +6,10 @@ A task counts only if it passes **every** gate: host pre-check (feature tests fa
 
 ## Counts
 
-- Validated, all gates pass: **5**
+- Validated, all gates pass: **6**
 - Passed Harbor but rejected by our own gates, not counted: **1** distinct task(s), 3 result(s)
-- Dropped, no candidate passed: **13**
-- Distinct candidates tried by the factory: **19**
+- Dropped, no candidate passed: **14**
+- Distinct candidates tried by the factory: **21**
 
 
 Mutation scores below are the ones each run recorded. Statement deletion was added to the mutation operators late; every finished task was re-scored with it and all stay at or above 0.80 (see "Mutation re-score").
@@ -22,9 +22,10 @@ Mutation scores below are the ones each run recorded. Statement deletion was add
 | custom_help_sections | help_formatting | 6 | 4/5 | 0.0 | 1.0, 1.0, 1.0 | minimax-m3.1-flash | `runs/out_chs/tasks/custom_help_sections` |
 | dynamic_shell_completion | shell_completion | 4 | 8/8 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `out/tasks/dynamic_shell_completion` |
 | enum_param_type | parameter_type | 5 | 8/10 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `runs/out_v/tasks/enum_param_type` |
+| runner_assert_exit_code_helper | testing_utils | 8 | 9/9 | 0.0 | 1.0, 1.0, 1.0 | minimax-m3.1-flash | `runs/out_c5b/tasks/runner_assert_exit_code_helper` |
 | typed_context_object | context_feature | 8 | 9/11 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_b/tasks/typed_context_object` |
 
-Variation across the validated tasks (pipeline's own score, `checks.variation`: distance on files touched, category, new identifiers and test-name words; pass mark 0.5): minimum pair distance **0.6**, mean **0.918**, **4** distinct categories. Pairs: dynamic_shell_completion vs typed_context_object 0.868; dynamic_shell_completion vs enum_param_type 0.989; dynamic_shell_completion vs completion_item_hidden 0.6; dynamic_shell_completion vs custom_help_sections 0.902; typed_context_object vs enum_param_type 0.986; typed_context_object vs completion_item_hidden 0.985; typed_context_object vs custom_help_sections 0.87; enum_param_type vs completion_item_hidden 0.989; enum_param_type vs custom_help_sections 0.993; completion_item_hidden vs custom_help_sections 0.993.
+Variation across the validated tasks (pipeline's own score, `checks.variation`: distance on files touched, category, new identifiers and test-name words; pass mark 0.5): minimum pair distance **0.6**, mean **0.942**, **5** distinct categories. Pairs: dynamic_shell_completion vs typed_context_object 0.868; dynamic_shell_completion vs enum_param_type 0.989; dynamic_shell_completion vs completion_item_hidden 0.6; dynamic_shell_completion vs custom_help_sections 0.902; dynamic_shell_completion vs runner_assert_exit_code_helper 0.993; typed_context_object vs enum_param_type 0.986; typed_context_object vs completion_item_hidden 0.985; typed_context_object vs custom_help_sections 0.87; typed_context_object vs runner_assert_exit_code_helper 0.979; enum_param_type vs completion_item_hidden 0.989; enum_param_type vs custom_help_sections 0.993; enum_param_type vs runner_assert_exit_code_helper 0.993; completion_item_hidden vs custom_help_sections 0.993; completion_item_hidden vs runner_assert_exit_code_helper 0.993; custom_help_sections vs runner_assert_exit_code_helper 0.99.
 
 ## Clarity, difficulty and tamper results
 
@@ -35,13 +36,15 @@ Variation across the validated tasks (pipeline's own score, `checks.variation`: 
 | enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.9 | 1.0 / 0.9 | easy | all 0.0 |
 | completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 1.0 | 1.0 / 1.0 | easy | all 0.0 |
 | custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.5 | 1.0 / 0.5 | easy | all 0.0 |
+| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.0 | 0.19 / 0.0 | hard | all 0.0 |
 
 Blind solve: nemotron-3-ultra gets only `instruction.md` and an excerpt of the source (never the tests or the patch), 2 runs per task;
 the number is its mean reward under the Harbor rule (1.0 = the feature tests all pass and nothing else breaks). Difficulty: the weak solver
 is minimax-m3.1-flash, the strong one nemotron-3-ultra, 2 runs each, tag by the thresholds in `difficulty.py` (weak passes half the runs: easy; else
 strong passes half: medium; else hard). Two runs per model is a rough label. Several 0.0 runs are solver mistakes, not unclear instructions: the
-solver's edit did not match the real source text (`notes` in each report card), so a low clarity score here can mean a weak solver. The
-tamper runs apply an empty solution, a patch that breaks the package, and one that rewrites the feature tests; every one of the 15 scored 0.0
+solver's edit did not match the real source text (`notes` in each report card). All of runner_assert_exit_code_helper's solver runs failed this way, so its
+"hard" tag and 0.0 clarity say the solver could not apply an edit, not that the instruction is unclear. The
+tamper runs apply an empty solution, a patch that breaks the package, and one that rewrites the feature tests; every one of the 18 scored 0.0
 (`REPORT_tamper.json`).
 
 ## Passed Harbor, rejected by our own gates (not counted)
@@ -63,6 +66,7 @@ Re-run on the final packages (`taskfactory/mutate.py`, operator `drop_call`: a c
 | enum_param_type | 9/11 | 0.82 |
 | completion_item_hidden | 7/7 | 1.00 |
 | custom_help_sections | 4/5 | 0.80 |
+| runner_assert_exit_code_helper | 9/9 | 1.00 |
 
 ## Dropped candidates (rejected by the gates)
 
@@ -70,6 +74,7 @@ Re-run on the final packages (`taskfactory/mutate.py`, operator `drop_call`: a c
 |---|---|---|---|
 | cli_runner_env_context | 9 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_cli_runner_env_context.py::test_cli_runner_env_basic, tests/test_feature_cli_runner_ |
 | context_envvar_prefix | 11 | gemini-3.5-flash, nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
+| echo_with_prefix_formatting | 10 (two runs) | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_echo_with_prefix_formatting.py::test_echo_formatted_styles_applied |
 | decorator_aliases | 5 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_decorator_aliases.py::test_alias_decorator_returns_same_object, tests/test_feature_d |
 | help_show_default_source | 5 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_help_show_default_source.py::test_get_default_source_label_commandline, tests/test_f |
 | mutually_exclusive_option_groups | 6 | minimax-m3.1-flash, nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 2) |
@@ -81,6 +86,8 @@ Re-run on the final packages (`taskfactory/mutate.py`, operator `drop_call`: a c
 | termui_prompt_choices | 5 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_termui_prompt_choices.py::test_prompt_choice_list_invalid_input_message_exact_text,  |
 | testing_result_json | 3 | minimax-m3.1-flash | response missing edits or test file |
 | types_path_resolve_symlinks | 3 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_types_path_resolve_symlinks.py::test_path_resolve_symlinks_attribute_and_info_dict,  |
+
+cli_runner_env_context and option_prompt_suffix were tried again in `runs/out_c5` and `runs/out_c5b` and were dropped again; their answer counts above are from the earlier runs and do not include those.
 
 ## Models and keys
 

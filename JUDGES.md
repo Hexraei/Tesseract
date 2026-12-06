@@ -1,9 +1,9 @@
 # Judge guide
 
 **What this is:** a pipeline that turns one pinned repository (pallets/click 8.5.1) into Harbor task packages, each checked by five gates.
-**Result:** 5 tasks pass every gate (`REPORT.md`; per-task table in `README.md`). Task folders: `out/tasks/dynamic_shell_completion`,
+**Result:** 6 tasks pass every gate, in 5 categories (`REPORT.md`; per-task table in `README.md`). Task folders: `out/tasks/dynamic_shell_completion`,
 `runs/out_b/tasks/typed_context_object`, `runs/out_v/tasks/enum_param_type`, `runs/out_mv2/tasks/completion_item_hidden`,
-`runs/out_chs/tasks/custom_help_sections`. (`runs/out_*` also hold every other run; they are kept as evidence.)
+`runs/out_chs/tasks/custom_help_sections`, `runs/out_c5b/tasks/runner_assert_exit_code_helper`. (`runs/README.md` maps all run folders; `runs/out_*` also hold every other run; they are kept as evidence.)
 
 ## Check one task (needs Docker and `pip install "harbor==0.25.*"`)
 

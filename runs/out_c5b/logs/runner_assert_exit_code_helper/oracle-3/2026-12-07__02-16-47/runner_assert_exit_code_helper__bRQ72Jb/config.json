@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_c5b/tasks/runner_assert_exit_code_helper"
+    },
+    "trial_name": "runner_assert_exit_code_helper__bRQ72Jb",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_c5b/logs/runner_assert_exit_code_helper/oracle-3/2026-12-07__02-16-47",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e9237fac-1ced-42a7-8c62-db082928f278"
+}

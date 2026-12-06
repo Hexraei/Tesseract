@@ -1,0 +1,73 @@
+{
+  "candidates": 4,
+  "chosen": [
+    {
+      "anchors": [
+        "Result.output",
+        "CliRunner.invoke"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "runner_assert_exit_code_helper",
+      "new_symbols": [
+        "Result.assert_success"
+      ],
+      "summary": "Add an `assert_success` method to `click.testing.Result` that asserts the command exited with status code 0 and optionally checks that standard error is empty. If the assertion fails, it raises an AssertionError containing full stdout/stderr details for easier test debugging.",
+      "title": "Add helper assertion utilities on testing Result objects"
+    },
+    {
+      "anchors": [
+        "echo",
+        "format_filename"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/utils.py"
+      ],
+      "id": "echo_with_prefix_formatting",
+      "new_symbols": [
+        "echo_formatted"
+      ],
+      "summary": "Provide an `echo_formatted` function in `click.utils` that accepts a prefix tag (e.g. 'INFO', 'WARNING') with optional styling rules and automatically formats standardized output lines across CLI tools. It wraps standard `echo` calls with configurable prefix delimiters and stream parameters.",
+      "title": "Add echo_formatted utility for prefixed and styled output messages"
+    },
+    {
+      "anchors": [
+        "CliRunner",
+        "isolation",
+        "Result"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "cli_runner_env_context",
+      "new_symbols": [
+        "CliRunner.env"
+      ],
+      "summary": "Add an env() context manager to CliRunner that temporarily sets environment variables for the duration of the block. It restores the original environment on exit, simplifying tests that need to manipulate os.environ.",
+      "title": "CliRunner Environment Isolation Context Manager"
+    },
+    {
+      "anchors": [
+        "Option.prompt_for_value",
+        "Option.get_help_record"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "option_prompt_suffix",
+      "new_symbols": [
+        "Option.prompt_suffix",
+        "Option.get_prompt_suffix"
+      ],
+      "summary": "Allow an Option to declare a custom suffix appended to the prompt text, for example ':' or ' -> '. The suffix is only used when the option is prompted for and defaults to the current ': ' behaviour, so existing prompts are unchanged.",
+      "title": "Add a configurable prompt suffix to options"
+    }
+  ],
+  "from": "/tmp/claude-1000/s/468038421883/scratchpad/run/specs_c5.json",
+  "rejected": []
+}

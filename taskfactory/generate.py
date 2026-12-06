@@ -94,6 +94,15 @@ def _repair_context(clone, spec, gen, err):
     return out
 
 
+def missing_parts(text, gen):
+    """Why an answer had nothing to check. With TF_REPAIR_V2 an ANCHOR block that did not parse says so, with the rule it broke."""
+    if os.environ.get("TF_REPAIR_V2") and not gen["edits"] and "<<<<<<< ANCHOR" in text:
+        return ("an ANCHOR block was not understood: the line right after `<<<<<<< ANCHOR AFTER` (or BEFORE) must be exactly ONE "
+                "existing line of the file, with nothing else (no decorator line above it), then a line `=======`, the new code, "
+                "and a closing line `>>>>>>> INSERT`. Use a single `def` line as the anchor.")
+    return "response missing edits or test file"
+
+
 def generate(clone, spec, p2p):
     feedback = previous = None
     attempts = []
@@ -113,7 +122,7 @@ def generate(clone, spec, p2p):
         if os.environ.get("TF_REPAIR_V2"):
             previous = text
         ok, info = localcheck.check(clone, spec["id"], gen, p2p) if gen["edits"] and gen["test_file"] else (
-            False, {"error": "response missing edits or test file"})
+            False, {"error": missing_parts(text, gen)})
         attempts.append({"attempt": attempt, "result": "accepted" if ok else info["error"][:400]})
         log(f"{spec['id']} attempt {attempt}: {'accepted' if ok else 'rejected'}")
         if ok and os.environ.get("TF_GATE_FEEDBACK") and attempt < config.MAX_REPAIRS:

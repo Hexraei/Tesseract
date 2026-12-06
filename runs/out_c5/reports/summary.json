@@ -1,0 +1,27 @@
+{
+  "dropped": [
+    {
+      "id": "runner_assert_exit_code_helper",
+      "reason": "no candidate passed the checks: response missing edits or test file"
+    },
+    {
+      "id": "echo_with_prefix_formatting",
+      "reason": "no candidate passed the checks: response missing edits or test file"
+    },
+    {
+      "id": "cli_runner_env_context",
+      "reason": "no candidate passed the checks: response missing edits or test file"
+    },
+    {
+      "id": "option_prompt_suffix",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_option_prompt_suffix.py::test_custom_prompt_suffix_used_in_prompt, tests/test_feature_option_prompt_suffix.py::test_default_prompt_suffix_is_col"
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

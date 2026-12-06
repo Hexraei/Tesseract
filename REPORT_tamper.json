@@ -37,6 +37,24 @@
  },
  {
   "all_held": true,
+  "task": "runner_assert_exit_code_helper",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
+ {
+  "all_held": true,
   "task": "custom_help_sections",
   "variants": {
    "broken": {

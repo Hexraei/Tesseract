@@ -8,7 +8,7 @@ Tesseract is a reusable factory that turns a pinned Python repository into verif
 evaluating AI coding agents. A model proposes features and writes each task (instruction, reference patch, tests);
 the factory keeps a task only if it passes five gates: duplicate check, fail-before/pass-after with no existing test
 broken, leak check, mutation testing (at least 70% of injected bugs caught) and Harbor `nop` 0.0 / `oracle` 1.0 three
-times in Docker. Every model answer is recorded, so any run can be replayed without a key. Team Olympus, Innodata AI
+times in Docker. Every model answer is recorded in `cache/`. Team Olympus, Innodata AI
 Hackathon, Track 1.
 
 An automated task factory for the Innodata AI Hackathon, Track 1 (Coding Task Factory).
@@ -42,8 +42,9 @@ export OPENAI_API_KEY="$NVIDIA_API_KEY"                          # the NIM key g
 make all                       # tasks in out/tasks/ (or $TF_OUT/tasks/), logs in out/logs/, report in out/reports/REPORT.md
 ```
 
-Every model response is saved in `cache/`. With the same prompts the pipeline replays the cache, so a judge can
-re-run `make all` without a key and get the same tasks. `TF_REFRESH=1` forces new model calls.
+Every model response is saved in `cache/` and reused when the same prompt is sent again (`TF_REFRESH=1` forces new model calls).
+Replay has a limit: a prompt change in commit `8d6e6cf` means a keyless `make all` today only reproduces `custom_help_sections`;
+the three earliest tasks were recorded under the earlier prompts. The task folders in `out/` and `runs/` are the evidence for those.
 
 ## What the pipeline does
 
@@ -95,14 +96,14 @@ AI models used inside the pipeline, as recorded in the `model` field of every `c
   Free-tier quota ran out several times, so we rotated 6 keys from separate projects.
 - `minimaxai/minimax-m3.1-flash` on NVIDIA NIM, with reasoning turned off (`TF_REASONING_EFFORT=none`; with reasoning on it used the whole token budget thinking): proposes features, writes tasks and repairs.
 - Tried and not used for any result: `moonshotai/kimi-k3.1-pro` (NIM timeouts, aborted) and Groq `openai/gpt-oss-120b` (8000 tokens per minute is too small for our prompts).
-- Clarity solver and difficulty tag (`clarity.py`, `difficulty.py`): run on all 5 tasks with `python -m taskfactory measure` (results below).
+- Clarity solver and difficulty tag (`clarity.py`, `difficulty.py`): run on all 6 tasks with `python -m taskfactory measure` (results below).
 
 Rate limits (HTTP 429) are retried with backoff. Reasoning text is stripped from answers before parsing.
 
-Result: 5 generated tasks pass every gate (leak check, mutation kill rate of at least 0.70, Harbor nop 0.0, oracle 1.0 three times):
-`dynamic_shell_completion`, `enum_param_type`, `typed_context_object`, `completion_item_hidden`, `custom_help_sections`. Many other candidates were dropped by the gates; each one is listed with its reason in `REPORT.md`.
+Result: 6 generated tasks pass every gate (leak check, mutation kill rate of at least 0.70, Harbor nop 0.0, oracle 1.0 three times):
+`dynamic_shell_completion`, `enum_param_type`, `typed_context_object`, `completion_item_hidden`, `custom_help_sections`, `runner_assert_exit_code_helper`. They cover 5 categories (variation: minimum pair distance 0.6, mean 0.942). Many other candidates were dropped by the gates; each one is listed with its reason in `REPORT.md`.
 The validated packages are `out/tasks/dynamic_shell_completion`, `runs/out_b/tasks/typed_context_object`,
-`runs/out_v/tasks/enum_param_type`, `runs/out_mv2/tasks/completion_item_hidden` and `runs/out_chs/tasks/custom_help_sections`.
+`runs/out_v/tasks/enum_param_type`, `runs/out_mv2/tasks/completion_item_hidden`, `runs/out_chs/tasks/custom_help_sections` and `runs/out_c5b/tasks/runner_assert_exit_code_helper` (`runs/README.md` maps every run folder).
 
 ### Results per task
 
@@ -113,13 +114,15 @@ The validated packages are `out/tasks/dynamic_shell_completion`, `runs/out_b/tas
 | enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.9 | 1.0 / 0.9 | easy | all 0.0 |
 | completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 1.0 | 1.0 / 1.0 | easy | all 0.0 |
 | custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.5 | 1.0 / 0.5 | easy | all 0.0 |
+| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.0 | 0.19 / 0.0 | hard | all 0.0 |
 
 Blind solve: nemotron-3-ultra gets only `instruction.md` and an excerpt of the source (never the tests or the patch), 2 runs per task;
 the number is its mean reward under the Harbor rule (1.0 = the feature tests all pass and nothing else breaks). Difficulty: the weak solver
 is minimax-m3.1-flash, the strong one nemotron-3-ultra, 2 runs each, tag by the thresholds in `difficulty.py` (weak passes half the runs: easy; else
 strong passes half: medium; else hard). Two runs per model is a rough label. Several 0.0 runs are solver mistakes, not unclear instructions: the
-solver's edit did not match the real source text (`notes` in each report card), so a low clarity score here can mean a weak solver. The
-tamper runs apply an empty solution, a patch that breaks the package, and one that rewrites the feature tests; every one of the 15 scored 0.0
+solver's edit did not match the real source text (`notes` in each report card). All of runner_assert_exit_code_helper's solver runs failed this way, so its
+"hard" tag and 0.0 clarity say the solver could not apply an edit, not that the instruction is unclear. The
+tamper runs apply an empty solution, a patch that breaks the package, and one that rewrites the feature tests; every one of the 18 scored 0.0
 (`REPORT_tamper.json`).
 
 Late in the run we reviewed the recorded generator answers (130 at that point; 181 in `cache/` now) to find why candidates failed (mostly SEARCH text copied inexactly, tests that already pass, edits to files the model was not shown). That review changed the prompts: function-replace and anchor edits are always offered, one edit pair per block, tests import new names inside the test function, and the repair prompt shows the real source of files the answer edited without seeing.
@@ -135,7 +138,11 @@ Tasks were also pre-checked on the host before Docker; Docker results are the of
 taskfactory/   the pipeline (solver.py, clarity.py, difficulty.py are the optional solver steps)
 cache/         recorded model responses
 out/           default output of `make all`: tasks/, logs/ (harbor nop and oracle), reports/ (cards, REPORT.md)
-runs/out_*/    every other run, same layout (each run writes to its own TF_OUT folder)
+runs/out_*/    every other run, same layout (each run writes to its own TF_OUT folder); runs/README.md maps tasks to folders
+replay/specs/  the spec (feature idea) behind each shipped task
+JUDGES.md      how to check a task and what was and was not run
+REPORT_tamper.json  tamper-run results (wrong solutions must score 0.0)
+.github/       CI: lint, self-test and a Harbor check of one task
 REPORT.md      final report across all runs: every candidate, every gate result, every rejection reason
 run_logs/      logs of every run
 tests_smoke/   machinery self-test with a scripted model

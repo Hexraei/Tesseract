@@ -1,0 +1,28 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:17 0:00:00
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 17s
+Results written to 
+/home/hexraei/Projects/Tesseract/runs/out_c5b/logs/runner_assert_exit_code_helpe
+r/nop-1/2026-12-07__02-15-41/result.json
+Inspect results by running `harbor view 
+/home/hexraei/Projects/Tesseract/runs/out_c5b/logs/runner_assert_exit_code_helpe
+r/nop-1`
+Share results by running `harbor upload 
+/home/hexraei/Projects/Tesseract/runs/out_c5b/logs/runner_assert_exit_code_helpe
+r/nop-1/2026-12-07__02-15-41`
+
+
+--- stderr ---
