@@ -1,6 +1,7 @@
 """python -m taskfactory run | validate | report | measure | tamper"""
 import argparse
 import json
+import signal
 import sys
 from pathlib import Path
 
@@ -90,7 +91,13 @@ if __name__ == "__main__":
 
 def measure(task_dirs):
     """Clarity and difficulty for finished task packages; results go into each task's report card (reports/<id>.json)."""
+    # A process started in the background inherits SIGINT as ignored, and click's interrupt tests then fail for any solver
+    # attempt. Restore the default so a regression reported here is a real one.
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
     clone, _ = repo.prepare()
+    # An unchanged base tree, run under this process's own conditions: a test that does not pass there cannot be a solver's regression.
+    _, res = localcheck.pytest(localcheck.fresh_tree(clone, "measure-base"), ["tests"])
+    base_ok = {t for t, v in res.items() if v == "PASSED"}
     for d in map(Path, task_dirs):
         t = d / "tests"
         patch = (d / "solution" / "solution.patch").read_text()
@@ -100,10 +107,12 @@ def measure(task_dirs):
                 "files": list(mutate.added_lines(patch).keys()),
                 "test_file": next(t.glob("test_feature_*.py")).read_text(),
                 "fail_to_pass": json.loads((t / "fail_to_pass.json").read_text())}
-        p2p = json.loads((t / "pass_to_pass.json").read_text())
+        p2p_all = json.loads((t / "pass_to_pass.json").read_text())
+        p2p = [x for x in p2p_all if x in base_ok]
         cl, df = clarity.run(clone, task, p2p), difficulty.run(clone, task, p2p)
         card_path = d.parent.parent / "reports" / f"{d.name}.json"
         c = read_json(card_path)
         c["clarity"], c["difficulty"] = report.clarity_entry(cl), report.difficulty_entry(df)
+        c["measure_excluded_tests"] = [x for x in p2p_all if x not in base_ok]   # did not pass on the unchanged base in this run
         write_json(card_path, c)
         log(f"measured {d.name}: clarity {c['clarity'].get('score', 'not run')}, difficulty {c['difficulty'].get('tag', 'not run')}")

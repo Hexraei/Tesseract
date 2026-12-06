@@ -3,34 +3,43 @@
   "category": "context_feature",
   "clarity": {
     "clear": false,
-    "notes": [],
+    "notes": [
+      "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body",
+      "edits did not apply: SEARCH block must match exactly once in src/click/core.py (matched 5)"
+    ],
     "rewards": [
-      0.75,
+      0.0,
+      0.0,
       0.75
     ],
-    "score": 0.75,
+    "score": 0.25,
     "solver_model": "nvidia/nemotron-3-ultra-550b-a55b"
   },
   "difficulty": {
-    "runs_per_model": 2,
+    "runs_per_model": 3,
     "strong": {
-      "mean_reward": 0.75,
+      "mean_reward": 0.25,
       "model": "nvidia/nemotron-3-ultra-550b-a55b",
-      "notes": [],
+      "notes": [
+        "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body",
+        "edits did not apply: SEARCH block must match exactly once in src/click/core.py (matched 5)"
+      ],
       "pass_rate": 0.0,
       "rewards": [
-        0.75,
+        0.0,
+        0.0,
         0.75
       ]
     },
     "tag": "hard",
     "weak": {
-      "mean_reward": 0.812,
+      "mean_reward": 0.75,
       "model": "minimaxai/minimax-m3.1-flash",
       "notes": [],
       "pass_rate": 0.0,
       "rewards": [
-        0.875,
+        0.75,
+        0.75,
         0.75
       ]
     }
@@ -59,6 +68,7 @@
     "fail_before_pass_after": true,
     "feature_tests": 8
   },
+  "measure_excluded_tests": [],
   "mutation": {
     "kill_rate": 0.818,
     "killed": 9,

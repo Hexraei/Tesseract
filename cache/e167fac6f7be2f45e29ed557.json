@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "tag": "solve:clarity:runner_assert_exit_code_helper:0:0",
+ "text": "=== EDIT: src/click/testing.py ===\n<<<<<<< ANCHOR BEFORE\n    def __repr__(self) -> str:\n=======\n    def assert_success(self, check_stderr: bool = False) -> None:\n        \"\"\"Assert that the command exited successfully.\n\n        :param check_stderr: If True, also assert that stderr is empty.\n        :raises AssertionError: If the exit code is not 0, or if check_stderr is\n            True and stderr is not empty.\n        \"\"\"\n        if self.exit_code != 0:\n            raise AssertionError(\n                f\"Command failed with exit code {self.exit_code}.\\n\"\n                f\"stdout:\\n{self.stdout}\\n\"\n                f\"stderr:\\n{self.stderr}\"\n            )\n        if check_stderr and self.stderr:\n            raise AssertionError(\n                f\"Command succeeded but stderr is not empty.\\n\"\n                f\"stdout:\\n{self.stdout}\\n\"\n                f\"stderr:\\n{self.stderr}\"\n            )\n\n    def __repr__(self) -> str:\n>>>>>>> INSERT\n"
+}

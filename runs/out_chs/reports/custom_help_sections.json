@@ -5,38 +5,45 @@
   "clarity": {
     "clear": false,
     "notes": [
-      "edits did not apply: SEARCH block must match exactly once in src/click/core.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in"
+      "regressions: tests/test_arguments.py::test_argument_help, tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all, tests/test_arguments.py",
+      "regressions: tests/test_arguments.py::test_argument_help, tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all, tests/test_arguments.py",
+      "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body"
     ],
     "rewards": [
-      1.0,
+      0.0,
+      0.0,
       0.0
     ],
-    "score": 0.5,
+    "score": 0.0,
     "solver_model": "nvidia/nemotron-3-ultra-550b-a55b"
   },
   "difficulty": {
-    "runs_per_model": 2,
+    "runs_per_model": 3,
     "strong": {
-      "mean_reward": 0.5,
+      "mean_reward": 0.0,
       "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "notes": [
-        "edits did not apply: SEARCH block must match exactly once in src/click/core.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in"
+        "regressions: tests/test_arguments.py::test_argument_help, tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all, tests/test_arguments.py",
+        "regressions: tests/test_arguments.py::test_argument_help, tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all, tests/test_arguments.py",
+        "regressions: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success, tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body"
       ],
-      "pass_rate": 0.5,
+      "pass_rate": 0.0,
       "rewards": [
-        1.0,
+        0.0,
+        0.0,
         0.0
       ]
     },
-    "tag": "easy",
+    "tag": "hard",
     "weak": {
-      "mean_reward": 1.0,
+      "mean_reward": 0.556,
       "model": "minimaxai/minimax-m3.1-flash",
       "notes": [],
-      "pass_rate": 1.0,
+      "pass_rate": 0.333,
       "rewards": [
+        0.0,
         1.0,
-        1.0
+        0.667
       ]
     }
   },
@@ -74,6 +81,7 @@
       "tests/test_feature_custom_help_sections.py::test_format_custom_sections_default_is_noop"
     ]
   },
+  "measure_excluded_tests": [],
   "mutation": {
     "kill_rate": 0.8,
     "killed": 4,

@@ -110,23 +110,30 @@ The validated packages are `out/tasks/dynamic_shell_completion`, `runs/out_b/tas
 
 ### Results per task
 
-| Task | Category | Mutation killed | nop | oracle (3 runs) | Blind solve (clarity) | Weak / strong solver | Difficulty | Tamper (5 wrong solutions) |
+| Task | Category | Mutation killed | nop | oracle (3 runs) | Weak solver | Strong solver | Difficulty | Tamper blocked |
 |---|---|---|---|---|---|---|---|---|
-| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.125 | 0.375 / 0.125 | hard | 5/5 held |
-| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 | 0.81 / 0.75 | hard | 5/5 held |
-| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.9 | 1.0 / 0.9 | easy | 5/5 held |
-| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 1.0 | 1.0 / 1.0 | easy | 5/5 held |
-| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.5 | 1.0 / 0.5 | easy | 5/5 held |
-| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.0 | 0.19 / 0.0 | hard | 5/5 held |
+| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 (n=3) | 0.00 (n=3) | hard | 5/5 |
+| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 (n=3) | 0.25 (n=3) | hard | 5/5 |
+| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.00 (n=3) | easy | 5/5 |
+| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 1.00 (n=3) | medium | 5/5 |
+| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 0.00 (n=3) | hard | 5/5 |
+| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 5/5 |
 
-Blind solve: nemotron-3-ultra gets only `instruction.md` and an excerpt of the source (never the tests or the patch), 2 runs per task;
-the number is its mean reward under the Harbor rule (1.0 = the feature tests all pass and nothing else breaks). Difficulty: the weak solver
-is minimax-m3.1-flash, the strong one nemotron-3-ultra, 2 runs each, tag by the thresholds in `difficulty.py` (weak passes half the runs: easy; else
-strong passes half: medium; else hard). Two runs per model is a rough label. Several 0.0 runs are solver mistakes, not unclear instructions: the
-solver's edit did not match the real source text (`notes` in each report card). All of runner_assert_exit_code_helper's solver runs failed this way, so its
-"hard" tag and 0.0 clarity say the solver could not apply an edit, not that the instruction is unclear. The
-tamper runs apply five wrong solutions to each task (empty, package-breaking, test-rewriting, a conftest hook that forces every test to pass, and a conftest that prints forged PASSED lines); every one of the 30 scored 0.0 (design: `docs/DESIGN.md`). The conftest hook scored 1.0 against the first version of the verifier; the verifier now restores the tests and pytest settings from the base commit before it runs, and all six tasks were re-validated with it
-(`REPORT_tamper.json`).
+![Solve rates and tamper results](docs/results.svg)
+
+The table and chart are generated from the report cards (`python3 docs/make_table.py`, `python3 docs/make_chart.py`).
+Weak solver = minimax-m3.1-flash, strong solver = nemotron-3-ultra. Each gets only `instruction.md` and a source excerpt (never the tests or the patch)
+and edits a copy of click; the number is its mean reward over 3 runs under the Harbor rule (1.0 = all feature tests pass and nothing else breaks).
+Difficulty tag by the thresholds in `difficulty.py`: weak passes half the runs = easy; else strong passes half = medium; else hard.
+
+Caveats, in short:
+- Three runs per model is a small sample; the tags are rough. The spread is real: one medium, one easy, four hard.
+- A 0.0 is not always "the instruction was unclear". Some solver runs wrote edits that did not apply, or left click unable to import
+  (the `notes` in each report card say which). The solver now gets one repair round for edit-format slips. `runner_assert_exit_code_helper`
+  is 0.0 for both solvers and mostly fails on edit format, so its "hard" tag is the least trustworthy one.
+- Only two free models were usable; the others returned empty answers, errors or rate limits.
+- Tamper: 5 wrong solutions per task (empty, package-breaking, test-rewriting, a conftest hook forcing every test to pass, a conftest printing forged PASSED lines);
+  all 30 scored 0.0 (design: `docs/DESIGN.md`). The conftest hole existed in v1.0.0 and v1.1.0 and is fixed in the verifier of every shipped task (`REPORT_tamper.json`).
 
 Late in the run we reviewed the recorded generator answers (130 at that point; 181 in `cache/` now) to find why candidates failed (mostly SEARCH text copied inexactly, tests that already pass, edits to files the model was not shown). That review changed the prompts: function-replace and anchor edits are always offered, one edit pair per block, tests import new names inside the test function, and the repair prompt shows the real source of files the answer edited without seeing.
 A second review found factory bugs and gaps, fixed in code (each listed in `REPORT.md`): anchor edits after a `def` line landed inside the function header; a file broken by an edit showed up to the model only as "collected 0 tests"; the repair prompt did not show the rejected answer; tests that already passed before the change sank otherwise good candidates (now removed automatically, at least 3 tests must remain); and mutation testing had no statement-deletion operator.

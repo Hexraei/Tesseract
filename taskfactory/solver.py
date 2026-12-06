@@ -60,6 +60,12 @@ def attempt(clone, task, p2p, model, run_idx=0, n_runs=1, label="solve"):
         edits = parse_response(text)["edits"]
         if not edits:
             res.update(reward=0.0, note="no edit blocks in the answer")
+            if round_ == 0 and "<<<<<<<" in text:      # edit blocks were written but not understood: a format slip, repair once
+                prompt += ("\n\nYour previous answer had no readable edit block. An ANCHOR block needs exactly ONE existing "
+                           "source line right after `<<<<<<< ANCHOR AFTER` (or BEFORE), then `=======`, the new code and `>>>>>>> INSERT`; "
+                           "use one `def` or `class` line as the anchor. A FUNCTION block needs a name, then the whole new definition, "
+                           "then `>>>>>>> END`. Answer again.")
+                continue
             return res
         wt = localcheck.fresh_tree(clone, f"{task['id']}-{label}-{run_idx}")
         test_rel = f"tests/test_feature_{task['id']}.py"
@@ -76,6 +82,12 @@ def attempt(clone, task, p2p, model, run_idx=0, n_runs=1, label="solve"):
     res["note"] = ""
     p, status = localcheck.pytest(wt, ["tests"])
     reward, n_ok, regress = reward_of(status, task["fail_to_pass"], p2p)
+    if not status:  # nothing ran: the solver's edits left click unable to import
+        return {**res, "reward": 0.0, "note": "tests did not run: click fails to import after the edits\n" + p.stdout[-300:]}
+    if regress:     # a test that failed inside the full run but passes when run alone is intermittent, not a regression
+        _, again = localcheck.pytest(wt, [t for t in p2p if status.get(t) != "PASSED"])
+        status.update({t: v for t, v in again.items() if v == "PASSED"})
+        reward, n_ok, regress = reward_of(status, task["fail_to_pass"], p2p)
     res.update(reward=round(reward, 3), feature_passed=n_ok, feature_total=len(task["fail_to_pass"]),
                note="regressions: " + ", ".join(regress) if regress else "")
     log(f"{label} {task['id']} run {run_idx + 1}: reward {res['reward']}")

@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "minimaxai/minimax-m3.1-flash",
+ "tag": "solve:weak:runner_assert_exit_code_helper:2:1",
+ "text": "=== EDIT: src/click/testing.py ===\n<<<<<<< ANCHOR AFTER\n    def __repr__(self) -> str:\n=======\n    def assert_success(self, check_stderr: bool = False) -> None:\n        \"\"\"Assert that the command exited with status code 0.\n\n        If the exit code is not 0, an :exc:`AssertionError` is raised with\n        the exit code and the captured output.\n\n        :param check_stderr: If true, also assert that the captured standard\n            error output is empty.\n\n        .. versionadded:: 8.3\n        \"\"\"\n        if self.exit_code != 0:\n            raise AssertionError(\n                f\"Expected exit code 0, got {self.exit_code}.\\n\"\n                f\"stdout:\\n{self.stdout}\\n\"\n                f\"stderr:\\n{self.stderr}\"\n            )\n\n        if check_stderr and self.stderr:\n            raise AssertionError(\n                f\"Expected empty stderr, got:\\n{self.stderr}\\n\"\n                f\"stdout:\\n{self.stdout}\\n\"\n                f\"stderr:\\n{self.stderr}\"\n            )\n>>>>>>> INSERT\n"
+}

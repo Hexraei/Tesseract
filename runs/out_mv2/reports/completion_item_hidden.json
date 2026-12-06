@@ -7,13 +7,14 @@
     "notes": [],
     "rewards": [
       1.0,
+      1.0,
       1.0
     ],
     "score": 1.0,
     "solver_model": "nvidia/nemotron-3-ultra-550b-a55b"
   },
   "difficulty": {
-    "runs_per_model": 2,
+    "runs_per_model": 3,
     "strong": {
       "mean_reward": 1.0,
       "model": "nvidia/nemotron-3-ultra-550b-a55b",
@@ -21,18 +22,20 @@
       "pass_rate": 1.0,
       "rewards": [
         1.0,
+        1.0,
         1.0
       ]
     },
-    "tag": "easy",
+    "tag": "medium",
     "weak": {
-      "mean_reward": 1.0,
+      "mean_reward": 0.556,
       "model": "minimaxai/minimax-m3.1-flash",
       "notes": [],
-      "pass_rate": 1.0,
+      "pass_rate": 0.0,
       "rewards": [
-        1.0,
-        1.0
+        0.667,
+        0.333,
+        0.667
       ]
     }
   },
@@ -71,6 +74,7 @@
       "tests/test_feature_completion_item_hidden.py::test_get_completions_still_returns_hidden_items"
     ]
   },
+  "measure_excluded_tests": [],
   "mutation": {
     "kill_rate": 1.0,
     "killed": 7,
