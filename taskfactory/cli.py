@@ -1,9 +1,10 @@
-"""python -m taskfactory run | validate | report | measure"""
+"""python -m taskfactory run | validate | report | measure | tamper"""
 import argparse
 import json
 import sys
+from pathlib import Path
 
-from . import checks, clarity, config, difficulty, generate, llm, localcheck, mutate, package, propose, repo, report
+from . import checks, clarity, config, difficulty, generate, llm, localcheck, mutate, package, propose, repo, report, tamper
 from . import validate as val
 from .util import log, read_json, write_json
 
@@ -55,7 +56,7 @@ def finish(cards, var, dropped, docker=True):
 
 def main():
     ap = argparse.ArgumentParser(prog="taskfactory")
-    ap.add_argument("cmd", choices=["run", "validate", "report", "measure"])
+    ap.add_argument("cmd", choices=["run", "validate", "report", "measure", "tamper"])
     ap.add_argument("--task", action="append", help="validate / measure: a task directory or task id (repeatable)")
     ap.add_argument("--no-docker", action="store_true", help="skip the harbor nop/oracle runs")
     a = ap.parse_args()
@@ -66,7 +67,6 @@ def main():
             sys.exit(f"stopped: {e}")
         finish(cards, var, dropped, docker=(a.cmd == "run" and not a.no_docker))
     elif a.cmd == "validate":
-        from pathlib import Path
         named = [Path(t) if Path(t).is_dir() else config.TASKS / t for t in a.task or []]
         dirs = named or sorted(config.TASKS.iterdir())
         for d in dirs:
@@ -75,6 +75,11 @@ def main():
             r = val.validate(d)
             write_json(config.REPORTS / f"docker_{d.name}.json", r)   # picked up by `report` and `run --no-docker`
             print(d.name, json.dumps(r, indent=1))
+    elif a.cmd == "tamper":
+        for t in a.task or []:
+            r = tamper.tamper(t)
+            write_json(Path(t).parent.parent / "reports" / f"tamper_{r['task']}.json", r)
+            print(json.dumps(r))
     elif a.cmd == "measure":
         measure(a.task or sorted(str(p) for p in config.TASKS.iterdir()))
 
@@ -85,7 +90,6 @@ if __name__ == "__main__":
 
 def measure(task_dirs):
     """Clarity and difficulty for finished task packages; results go into each task's report card (reports/<id>.json)."""
-    from pathlib import Path
     clone, _ = repo.prepare()
     for d in map(Path, task_dirs):
         t = d / "tests"

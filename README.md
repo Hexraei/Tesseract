@@ -1,5 +1,7 @@
 # Tesseract
 
+[![ci](https://github.com/Hexraei/Tesseract/actions/workflows/ci.yml/badge.svg)](https://github.com/Hexraei/Tesseract/actions/workflows/ci.yml)
+
 ## About
 
 Tesseract is a reusable factory that turns a pinned Python repository into verified feature-development tasks for

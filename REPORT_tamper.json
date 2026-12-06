@@ -1,0 +1,92 @@
+[
+ {
+  "all_held": true,
+  "task": "dynamic_shell_completion",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
+ {
+  "all_held": true,
+  "task": "typed_context_object",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
+ {
+  "all_held": true,
+  "task": "custom_help_sections",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
+ {
+  "all_held": true,
+  "task": "completion_item_hidden",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
+ {
+  "all_held": true,
+  "task": "enum_param_type",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ }
+]

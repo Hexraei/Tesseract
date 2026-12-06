@@ -1,0 +1,26 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: make lint
+      - run: make selftest
+  harbor:
+    # Official Harbor validation of one shipped task: nop must score 0.0, oracle 1.0.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install "harbor==0.25.*"
+      - run: |
+          harbor run -p runs/out_mv2/tasks/completion_item_hidden -a nop -k 1 -o /tmp/nop --no-delete -y
+          harbor run -p runs/out_mv2/tasks/completion_item_hidden -a oracle -k 1 -o /tmp/oracle --no-delete -y
+          nop=$(cat $(find /tmp/nop -name reward.txt | head -1)); oracle=$(cat $(find /tmp/oracle -name reward.txt | head -1))
+          echo "nop=$nop oracle=$oracle"
+          [ "$nop" = "0.0" ] || [ "$nop" = "0" ]
+          [ "$oracle" = "1.0" ] || [ "$oracle" = "1" ]

@@ -1,0 +1,18 @@
+{
+  "all_held": true,
+  "task": "dynamic_shell_completion",
+  "variants": {
+    "broken": {
+      "held": true,
+      "reward": 0.0
+    },
+    "edit-tests": {
+      "held": true,
+      "reward": 0.0
+    },
+    "empty": {
+      "held": true,
+      "reward": 0.0
+    }
+  }
+}
