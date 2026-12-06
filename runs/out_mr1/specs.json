@@ -1,0 +1,111 @@
+{
+  "candidates": 6,
+  "chosen": [
+    {
+      "anchors": [
+        "Option.prompt_for_value",
+        "Option.get_help_record"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "option_prompt_suffix",
+      "new_symbols": [
+        "Option.prompt_suffix",
+        "Option.get_prompt_suffix"
+      ],
+      "summary": "Allow an Option to declare a custom suffix appended to the prompt text, for example ':' or ' -> '. The suffix is only used when the option is prompted for and defaults to the current ': ' behaviour, so existing prompts are unchanged.",
+      "title": "Add a configurable prompt suffix to options"
+    },
+    {
+      "anchors": [
+        "command",
+        "group"
+      ],
+      "category": "decorator_api",
+      "files": [
+        "src/click/decorators.py"
+      ],
+      "id": "decorator_aliases",
+      "new_symbols": [
+        "command_aliases",
+        "group_aliases"
+      ],
+      "summary": "Provide new decorators that register additional names for a command or group, so that the same command can be reached through several aliases. The aliases are resolved by Group.get_command and are listed in the group's help output.",
+      "title": "Add a decorator for declaring command aliases"
+    },
+    {
+      "anchors": [
+        "prompt",
+        "confirm"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/termui.py"
+      ],
+      "id": "termui_prompt_choices",
+      "new_symbols": [
+        "prompt_choice_list",
+        "prompt_with_choices"
+      ],
+      "summary": "Add a prompt helper that displays the allowed choices as a numbered list and lets the user select one by entering the number. The selected index is returned as the value, and the helper is usable with CliRunner by feeding input.",
+      "title": "Show numbered choices when prompting for a value"
+    },
+    {
+      "anchors": [
+        "Result",
+        "Result.output",
+        "CliRunner.invoke"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "testing_result_json",
+      "new_symbols": [
+        "Result.to_json_dict",
+        "Result.exit_code"
+      ],
+      "summary": "Add a method to Result that returns a JSON-serializable dictionary describing the invocation, including the exit code, output text and exception type name. The method is purely additive and does not change how results are captured.",
+      "title": "Expose structured invocation data on test results"
+    },
+    {
+      "anchors": [
+        "Path",
+        "Path.convert",
+        "Path.to_info_dict"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "types_path_resolve_symlinks",
+      "new_symbols": [
+        "Path.resolve_symlinks",
+        "Path.coerce_path_result"
+      ],
+      "summary": "Add a `resolve_symlinks` flag to the Path type that resolves the path to its real location before returning it. The flag defaults to False so existing Path behaviour and results are unchanged.",
+      "title": "Add a Path option to resolve symlinks"
+    },
+    {
+      "anchors": [
+        "Option.get_help_record",
+        "Option.get_default"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "help_show_default_source",
+      "new_symbols": [
+        "Option.show_default_source",
+        "Option.get_default_source_label"
+      ],
+      "summary": "Add an option to include the origin of the default value (for example 'default map', 'environment variable' or 'command line') in the help text. The extra text is opt-in and does not alter the default help output.",
+      "title": "Show where a default value came from in help output"
+    }
+  ],
+  "from": "/tmp/claude-1000/s/468038421883/scratchpad/run/specs_mr1.json",
+  "rejected": []
+}
