@@ -14,7 +14,10 @@ FUNC = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< FUNCTION (\S+)\n(.*?)\n>>>>>>> 
 
 def _replace_function(src, name, code):
     """name is `func` (top level) or `Class.method`. Replaces decorators + body of that one definition; error unless it exists once."""
-    tree, parts = ast.parse(src), name.split(".")
+    try:
+        tree, parts = ast.parse(src), name.split(".")
+    except SyntaxError as e:     # an earlier edit in the same answer broke the file: report it to the repair loop, never crash
+        raise ValueError(f"the file no longer parses before FUNCTION {name} (an earlier edit broke it: {e.msg}, line {e.lineno})")
     scope, node = tree.body, None
     for i, part in enumerate(parts):
         hits = [n for n in scope if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name == part]
