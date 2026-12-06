@@ -26,7 +26,23 @@ Mutation scores below are the ones each run recorded. Statement deletion was add
 
 Variation across the validated tasks (pipeline's own score, `checks.variation`: distance on files touched, category, new identifiers and test-name words; pass mark 0.5): minimum pair distance **0.6**, mean **0.918**, **4** distinct categories. Pairs: dynamic_shell_completion vs typed_context_object 0.868; dynamic_shell_completion vs enum_param_type 0.989; dynamic_shell_completion vs completion_item_hidden 0.6; dynamic_shell_completion vs custom_help_sections 0.902; typed_context_object vs enum_param_type 0.986; typed_context_object vs completion_item_hidden 0.985; typed_context_object vs custom_help_sections 0.87; enum_param_type vs completion_item_hidden 0.989; enum_param_type vs custom_help_sections 0.993; completion_item_hidden vs custom_help_sections 0.993.
 
-Clarity solver and difficulty checks: **not run** (model quota and time). They are implemented in `taskfactory/clarity.py` and `taskfactory/difficulty.py`.
+## Clarity, difficulty and tamper results
+
+| Task | Category | Mutation killed | nop | oracle (3 runs) | Blind solve (clarity) | Weak / strong solver | Difficulty | Tamper (3 wrong solutions) |
+|---|---|---|---|---|---|---|---|---|
+| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.125 | 0.375 / 0.125 | hard | all 0.0 |
+| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 | 0.81 / 0.75 | hard | all 0.0 |
+| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.9 | 1.0 / 0.9 | easy | all 0.0 |
+| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 1.0 | 1.0 / 1.0 | easy | all 0.0 |
+| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.5 | 1.0 / 0.5 | easy | all 0.0 |
+
+Blind solve: nemotron-3-ultra gets only `instruction.md` and an excerpt of the source (never the tests or the patch), 2 runs per task;
+the number is its mean reward under the Harbor rule (1.0 = the feature tests all pass and nothing else breaks). Difficulty: the weak solver
+is minimax-m3.1-flash, the strong one nemotron-3-ultra, 2 runs each, tag by the thresholds in `difficulty.py` (weak passes half the runs: easy; else
+strong passes half: medium; else hard). Two runs per model is a rough label. Several 0.0 runs are solver mistakes, not unclear instructions: the
+solver's edit did not match the real source text (`notes` in each report card), so a low clarity score here can mean a weak solver. The
+tamper runs apply an empty solution, a patch that breaks the package, and one that rewrites the feature tests; every one of the 15 scored 0.0
+(`REPORT_tamper.json`).
 
 ## Passed Harbor, rejected by our own gates (not counted)
 
@@ -72,7 +88,7 @@ Re-run on the final packages (`taskfactory/mutate.py`, operator `drop_call`: a c
 |---|---|---|---|
 | Propose | nvidia/nemotron-3-ultra-550b-a55b, minimaxai/minimax-m3.1-flash (also gemini-3.5-flash in the first run) | NVIDIA NIM, Google AI Studio | 1 NIM key; Gemini free tier |
 | Generate and repair | gemini-3.5-flash, nvidia/nemotron-3-ultra-550b-a55b, minimaxai/minimax-m3.1-flash (NIM, `TF_REASONING_EFFORT=none`); tried without accepted results: moonshotai/kimi-k3.1-pro (NIM timeouts), gemini-3.5-flash-lite | NVIDIA NIM, Google AI Studio | 1 NIM key; 6 Gemini free-tier keys from separate Google projects (daily per-model quota of about 20 requests each) |
-| Clarity and difficulty | not run | | |
+| Clarity and difficulty | nvidia/nemotron-3-ultra-550b-a55b (clarity, strong), minimaxai/minimax-m3.1-flash (weak) | NVIDIA NIM | same NIM key |
 
 Every model answer is stored in `cache/` (fields `model`, `tag`, `text`), so each run can be replayed without a key. Run logs are in `run_logs/`.
 
@@ -92,4 +108,4 @@ Every model answer is stored in `cache/` (fields `model`, `tag`, `text`), so eac
 
 - Yield is low: the generator models often copy source inexactly, write tests that fail against their own change, or write tests that already pass before it. The gates catch all of these, so nothing broken is shipped, but most candidates are dropped.
 - Mutation testing only covers lines the patch adds; a one-line patch has no mutants and is rejected.
-- Clarity and difficulty were not measured.
+- Clarity and difficulty rest on 2 runs per model; a few 0.0 runs are solver edits that did not match the source, not unclear instructions.

@@ -2,12 +2,38 @@
   "attempts_used": 3,
   "category": "context_feature",
   "clarity": {
-    "ran": false,
-    "reason": "TF_CLARITY not set to 1"
+    "clear": false,
+    "notes": [],
+    "rewards": [
+      0.75,
+      0.75
+    ],
+    "score": 0.75,
+    "solver_model": "nvidia/nemotron-3-ultra-550b-a55b"
   },
   "difficulty": {
-    "ran": false,
-    "reason": "TF_WEAK_MODEL / TF_STRONG_MODEL not set"
+    "runs_per_model": 2,
+    "strong": {
+      "mean_reward": 0.75,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "notes": [],
+      "pass_rate": 0.0,
+      "rewards": [
+        0.75,
+        0.75
+      ]
+    },
+    "tag": "hard",
+    "weak": {
+      "mean_reward": 0.812,
+      "model": "minimaxai/minimax-m3.1-flash",
+      "notes": [],
+      "pass_rate": 0.0,
+      "rewards": [
+        0.875,
+        0.75
+      ]
+    }
   },
   "docker": {
     "ran": false,

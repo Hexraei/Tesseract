@@ -95,7 +95,7 @@ AI models used inside the pipeline, as recorded in the `model` field of every `c
   Free-tier quota ran out several times, so we rotated 6 keys from separate projects.
 - `minimaxai/minimax-m3.1-flash` on NVIDIA NIM, with reasoning turned off (`TF_REASONING_EFFORT=none`; with reasoning on it used the whole token budget thinking): proposes features, writes tasks and repairs.
 - Tried and not used for any result: `moonshotai/kimi-k3.1-pro` (NIM timeouts, aborted) and Groq `openai/gpt-oss-120b` (8000 tokens per minute is too small for our prompts).
-- Clarity solver and difficulty tag (`clarity.py`, `difficulty.py`): implemented, but **not run**, because of model quota and time. The report says "not run".
+- Clarity solver and difficulty tag (`clarity.py`, `difficulty.py`): run on all 5 tasks with `python -m taskfactory measure` (results below).
 
 Rate limits (HTTP 429) are retried with backoff. Reasoning text is stripped from answers before parsing.
 
@@ -103,6 +103,24 @@ Result: 5 generated tasks pass every gate (leak check, mutation kill rate of at 
 `dynamic_shell_completion`, `enum_param_type`, `typed_context_object`, `completion_item_hidden`, `custom_help_sections`. Many other candidates were dropped by the gates; each one is listed with its reason in `REPORT.md`.
 The validated packages are `out/tasks/dynamic_shell_completion`, `runs/out_b/tasks/typed_context_object`,
 `runs/out_v/tasks/enum_param_type`, `runs/out_mv2/tasks/completion_item_hidden` and `runs/out_chs/tasks/custom_help_sections`.
+
+### Results per task
+
+| Task | Category | Mutation killed | nop | oracle (3 runs) | Blind solve (clarity) | Weak / strong solver | Difficulty | Tamper (3 wrong solutions) |
+|---|---|---|---|---|---|---|---|---|
+| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.125 | 0.375 / 0.125 | hard | all 0.0 |
+| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 | 0.81 / 0.75 | hard | all 0.0 |
+| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.9 | 1.0 / 0.9 | easy | all 0.0 |
+| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 1.0 | 1.0 / 1.0 | easy | all 0.0 |
+| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.5 | 1.0 / 0.5 | easy | all 0.0 |
+
+Blind solve: nemotron-3-ultra gets only `instruction.md` and an excerpt of the source (never the tests or the patch), 2 runs per task;
+the number is its mean reward under the Harbor rule (1.0 = the feature tests all pass and nothing else breaks). Difficulty: the weak solver
+is minimax-m3.1-flash, the strong one nemotron-3-ultra, 2 runs each, tag by the thresholds in `difficulty.py` (weak passes half the runs: easy; else
+strong passes half: medium; else hard). Two runs per model is a rough label. Several 0.0 runs are solver mistakes, not unclear instructions: the
+solver's edit did not match the real source text (`notes` in each report card), so a low clarity score here can mean a weak solver. The
+tamper runs apply an empty solution, a patch that breaks the package, and one that rewrites the feature tests; every one of the 15 scored 0.0
+(`REPORT_tamper.json`).
 
 Late in the run we reviewed the recorded generator answers (130 at that point; 181 in `cache/` now) to find why candidates failed (mostly SEARCH text copied inexactly, tests that already pass, edits to files the model was not shown). That review changed the prompts: function-replace and anchor edits are always offered, one edit pair per block, tests import new names inside the test function, and the repair prompt shows the real source of files the answer edited without seeing.
 A second review found factory bugs and gaps, fixed in code (each listed in `REPORT.md`): anchor edits after a `def` line landed inside the function header; a file broken by an edit showed up to the model only as "collected 0 tests"; the repair prompt did not show the rejected answer; tests that already passed before the change sank otherwise good candidates (now removed automatically, at least 3 tests must remain); and mutation testing had no statement-deletion operator.

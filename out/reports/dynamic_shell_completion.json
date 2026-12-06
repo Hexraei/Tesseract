@@ -2,12 +2,44 @@
   "attempts_used": 1,
   "category": "shell_completion",
   "clarity": {
-    "ran": false,
-    "reason": "TF_CLARITY not set to 1"
+    "clear": false,
+    "notes": [
+      "edits did not apply: SEARCH block must match exactly once in src/click/shell_completion.py (matched 0)\nThe first SEARCH line was not found as written. Closest r"
+    ],
+    "rewards": [
+      0.25,
+      0.0
+    ],
+    "score": 0.125,
+    "solver_model": "nvidia/nemotron-3-ultra-550b-a55b"
   },
   "difficulty": {
-    "ran": false,
-    "reason": "TF_WEAK_MODEL / TF_STRONG_MODEL not set"
+    "runs_per_model": 2,
+    "strong": {
+      "mean_reward": 0.125,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "notes": [
+        "edits did not apply: SEARCH block must match exactly once in src/click/shell_completion.py (matched 0)\nThe first SEARCH line was not found as written. Closest r"
+      ],
+      "pass_rate": 0.0,
+      "rewards": [
+        0.25,
+        0.0
+      ]
+    },
+    "tag": "hard",
+    "weak": {
+      "mean_reward": 0.375,
+      "model": "minimaxai/minimax-m3.1-flash",
+      "notes": [
+        "edits did not apply: SEARCH block must match exactly once in src/click/core.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in"
+      ],
+      "pass_rate": 0.0,
+      "rewards": [
+        0.75,
+        0.0
+      ]
+    }
   },
   "docker": {
     "nop_ok": true,

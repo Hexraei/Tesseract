@@ -1,0 +1,38 @@
+# Judge guide
+
+**What this is:** a pipeline that turns one pinned repository (pallets/click 8.5.1) into Harbor task packages, each checked by five gates.
+**Result:** 5 tasks pass every gate (`REPORT.md`; per-task table in `README.md`). Task folders: `out/tasks/dynamic_shell_completion`,
+`runs/out_b/tasks/typed_context_object`, `runs/out_v/tasks/enum_param_type`, `runs/out_mv2/tasks/completion_item_hidden`,
+`runs/out_chs/tasks/custom_help_sections`. (`runs/out_*` also hold every other run; they are kept as evidence.)
+
+## Check one task (needs Docker and `pip install "harbor==0.25.*"`)
+
+```bash
+harbor run -p runs/out_mv2/tasks/completion_item_hidden -a nop    -k 1 -o /tmp/nop    --no-delete -y   # reward 0.0
+harbor run -p runs/out_mv2/tasks/completion_item_hidden -a oracle -k 1 -o /tmp/oracle --no-delete -y   # reward 1.0
+```
+
+The same check runs in CI (`.github/workflows/ci.yml`, badge in the README).
+
+## Check the machinery without a key or Docker
+
+```bash
+make selftest      # scripted fake model; expects "repo switch ok: itsdangerous 2.2.0 src/itsdangerous"
+make lint          # ruff
+```
+
+## What a fresh `make all` does
+
+It needs a model key (README, "Run it"). Without a key it stops at the first model call. Replaying the recorded answers without a key
+only reproduces `custom_help_sections` under today's prompts: the three earliest tasks were generated before the review-fix prompt change
+(commit `8d6e6cf`), so their cache entries no longer match. The task folders themselves are the evidence for those.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `taskfactory/` | the pipeline (about 1,400 lines of Python) |
+| `repos/click.toml` | the target repository, one settings file (`TF_REPO` switches it; only click was run end to end) |
+| `REPORT.md`, `REPORT_tamper.json` | every candidate, every gate result, tamper results |
+| `cache/` | every recorded model answer |
+| `run_logs/`, `runs/` | logs and output of every run, including failures |
