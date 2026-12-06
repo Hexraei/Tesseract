@@ -1,0 +1,12 @@
+# Example of a second target: TF_REPO=repos/itsdangerous.toml switches the whole factory to pallets/itsdangerous.
+# Not run end to end in this submission (no model quota left); its prompts and settings are checked by tests_smoke/repo_switch.py.
+name = "itsdangerous"
+slug = "pallets/itsdangerous"
+url = "https://github.com/pallets/itsdangerous.git"
+tag = "2.2.0"
+license = "BSD-3-Clause"
+src = "src/itsdangerous"
+test_tools = "itsdangerous"
+test_helper = "pytest fixtures"
+host_deps = "pytest freezegun"
+categories = ["serializer_option", "signer_feature", "timestamp_feature", "encoding_helper", "key_handling", "error_details"]

@@ -8,22 +8,22 @@ from .edits import parse_response
 from .excerpt import excerpt
 from .util import log
 
-SYSTEM = """You write one feature-development task for evaluating AI coding agents on the Python library click.
+SYSTEM = config.fill("""You write one feature-development task for evaluating AI coding agents on the Python library @NAME@.
 You output exactly this structure and nothing else.
 
 === INSTRUCTION ===
 <instruction.md text: the complete requirement for the agent. State the behaviour, the exact public names and
 signatures the tests use, edge cases and error messages the tests check. Plain prose and small usage examples.
 Do NOT paste the implementation, do NOT mention tests files or the patch.>
-=== EDIT: src/click/<file>.py ===
+=== EDIT: @SRC@/<file>.py ===
 <<<<<<< SEARCH
 <exact existing lines, must match the file exactly once>
 =======
 <replacement lines>
 >>>>>>> REPLACE
-(more EDIT blocks as needed, only under src/click/)
+(more EDIT blocks as needed, only under @SRC@/)
 === TEST FILE ===
-<complete pytest module. 4 to 8 tests. Uses only pytest, click and click.testing.CliRunner. No network.
+<complete pytest module. 4 to 8 tests. Uses only pytest, @TEST_TOOLS@. No network.
 Every test must FAIL on the unmodified code and PASS with your edits. Use only behaviour the instruction states.
 Tests must be deterministic.>
 === END ===
@@ -31,16 +31,16 @@ Edit format rules: ONE search/replace pair per EDIT block (never repeat the <<<<
 Prefer FUNCTION edits (see below) over SEARCH/REPLACE: the model must never retype a signature or body from memory. A SEARCH block
 may only contain lines copied character for character from the source shown below, at most 6 lines; never put "..." in it.
 Edit only files whose source is shown below. If the feature needs another file, keep the feature inside the shown files.
-Test rules: import click names inside each test function, never at module level, so the module always collects. Every test must
+Test rules: import @NAME@ names inside each test function, never at module level, so the module always collects. Every test must
 call the NEW behaviour and assert something that is false before your edits; do not assert behaviour that already exists.
 A new method or attribute must not reuse a name that already exists on the same class or module: """ \
     """check the source shown, and pick a distinctive name.
-Rules: a feature or behaviour change, not a bug fix. Backwards compatible. Keep it to about 20-80 changed lines."""
+Rules: a feature or behaviour change, not a bug fix. Backwards compatible. Keep it to about 20-80 changed lines.""")
 
 
-ANCHOR_HELP = """
+ANCHOR_HELP = config.fill("""
 ANCHOR edits (preferred, because copying one line exactly is easy): instead of a SEARCH/REPLACE block you may use
-=== EDIT: src/click/<file>.py ===
+=== EDIT: @SRC@/<file>.py ===
 <<<<<<< ANCHOR AFTER
 <ONE exact existing line of the file, including its indentation, that occurs only once>
 =======
@@ -50,12 +50,12 @@ Use ANCHOR BEFORE to insert the new lines directly before the anchor line. To ad
 anchor BEFORE an existing unique top-level `def` or `class` line. To add a method, anchor BEFORE a unique `def` line
 of a neighbouring method (same indentation). Use SEARCH/REPLACE only when you must change existing lines.
 FUNCTION edits (best when you change an existing function or method): give its full new text, replaced by name.
-=== EDIT: src/click/<file>.py ===
+=== EDIT: @SRC@/<file>.py ===
 <<<<<<< FUNCTION name_or_Class.method
 <the COMPLETE new definition, decorators included, indentation as in the file>
 >>>>>>> END
 Use `func` for a top-level function and `Class.method` for a method. The name must exist exactly once. Write the whole function, not a diff.
-"""
+""")
 
 
 def build_prompt(clone, spec, feedback=None, previous=None):
@@ -68,7 +68,7 @@ def build_prompt(clone, spec, feedback=None, previous=None):
     p = ANCHOR_HELP
     p += (f"Feature spec:\nid: {spec['id']}\ntitle: {spec['title']}\ncategory: {spec['category']}\n"
          f"summary: {spec['summary']}\nnew identifiers to introduce: {spec['new_symbols']}\n\n"
-         f"Source excerpts (click {config.BASE_TAG}):\n{files}")
+         f"Source excerpts ({config.NAME} {config.BASE_TAG}):\n{files}")
     if feedback and previous:   # TF_REPAIR_V2: show the rejected answer so the model fixes it instead of starting over
         p += (f"\n\nYour previous answer was:\n{previous[:14000]}\n\nIt was rejected by the automatic validator:\n{feedback}\n"
               "Write the full answer again in the same format. Keep the parts that worked and change only what the error points at.")
@@ -86,7 +86,7 @@ def _repair_context(clone, spec, gen, err):
     shown = set(spec["files"][:2])
     for e in gen["edits"]:
         f = e[0]
-        if f in shown or not f.startswith("src/click/") or not (Path(clone) / f).exists():
+        if f in shown or not f.startswith(config.SRC + "/") or not (Path(clone) / f).exists():
             continue
         shown.add(f)
         ex, _ = excerpt((Path(clone) / f).read_text(), spec.get("anchors", []), hint=spec["title"] + " " + spec["summary"])

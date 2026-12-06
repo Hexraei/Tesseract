@@ -52,7 +52,7 @@ def summary(cards, variation, dropped):
         tag = " (ASSISTED)" if c.get("authorship", "").startswith("ASSISTED") else ""
         rows.append(f"| {c['task']}{tag} | {c['category']} | pass | {mark(c['duplicate_check']['ok'])} | "
                     f"{mark(c['leak_check']['ok'])} | {mu['killed']}/{mu['mutants']} | {nop} | {orc} | {clt} | {dft} |")
-    md = ["# Tesseract run report", "", f"Base: click {config.BASE_TAG}. Pass marks (proposed): mutation kill rate >= "
+    md = ["# Tesseract run report", "", f"Base: {config.NAME} {config.BASE_TAG}. Pass marks (proposed): mutation kill rate >= "
           f"{config.MIN_MUTATION_KILL}, pair distance >= {config.MIN_PAIR_DISTANCE}, oracle stable over "
           f"{config.FLAKY_RUNS} runs.", "", *rows, "",
           f"Variation: min pair distance {variation['min']}, mean {variation['mean']}, "

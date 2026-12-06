@@ -2,11 +2,25 @@
 
 # Tesseract
 
+## About
+
+Tesseract is a reusable factory that turns a pinned Python repository into verified feature-development tasks for
+evaluating AI coding agents. A model proposes features and writes each task (instruction, reference patch, tests);
+the factory keeps a task only if it passes five gates: duplicate check, fail-before/pass-after with no existing test
+broken, leak check, mutation testing (at least 70% of injected bugs caught) and Harbor `nop` 0.0 / `oracle` 1.0 three
+times in Docker. Every model answer is recorded, so any run can be replayed without a key. Team Olympus, Innodata AI
+Hackathon, Track 1.
+
 An automated task factory for the Innodata AI Hackathon, Track 1 (Coding Task Factory).
 It reads a pinned commit of `pallets/click`, proposes new features, writes a task for each one, throws out
 candidates that fail checks, and measures how good the surviving tasks are. Output is Harbor 0.25.x task packages.
 
 Base commit: click release tag `8.5.1` (the full 40-character hash is written into every `task.toml` as `base_commit`).
+
+The target repository is one settings file, `repos/click.toml` (URL, tag, licence, source folder, test tools, feature
+categories, host test dependencies). To use another repository, write a file like `repos/itsdangerous.toml` and run
+with `TF_REPO=repos/<name>.toml`; no code names the repository. `make selftest` checks that switching changes every
+prompt and setting. Only click was run end to end in this submission.
 
 ## Run it
 
@@ -109,5 +123,6 @@ assisted/      the 2 hand-written ASSISTED tasks, kept apart: answers, specs, ru
 REPORT.md      final report across all runs: every candidate, every gate result, every rejection reason
 run_logs/      logs of every run
 tests_smoke/   machinery self-test with a scripted model
+repos/         target repository settings (`TF_REPO`)
 pyproject.toml project metadata and lint settings (`make lint`)
 ```

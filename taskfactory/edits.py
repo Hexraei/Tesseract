@@ -5,6 +5,8 @@ import re
 import textwrap
 from pathlib import Path
 
+from . import config
+
 BLOCK = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< SEARCH\n(.*?)\n=======\n(.*?)\n>>>>>>> REPLACE", re.S)
 
 # Anchor edit: ONE exact existing line plus new code inserted before or after it. A single line is easy to copy exactly.
@@ -105,8 +107,8 @@ def path_hint(i):
 def apply_edits(root, edits):
     for edit in edits:
         path, search = edit[0], edit[1]
-        if not path.startswith("src/click/"):
-            raise ValueError(f"edit outside src/click/: {path}")
+        if not path.startswith(config.SRC + "/"):
+            raise ValueError(f"edit outside {config.SRC}/: {path}")
         f = Path(root) / path
         src = f.read_text()
         if len(edit) == 4 and edit[3] == "FUNCTION":

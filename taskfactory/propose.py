@@ -6,31 +6,30 @@ from pathlib import Path
 from . import config, llm
 from .util import extract_json, log, run, write_json
 
-CATEGORIES = ["option_behavior", "parameter_type", "help_formatting", "shell_completion",
-              "context_feature", "decorator_api", "termui_feature", "testing_utils"]
+CATEGORIES = config.CATEGORIES
 
-SYSTEM = ("You design realistic feature-development tasks for the Python library click, used to evaluate "
-          "AI coding agents. You never propose bug fixes. You output only JSON.")
+SYSTEM = config.fill("You design realistic feature-development tasks for the Python library @NAME@, used to evaluate "
+                     "AI coding agents. You never propose bug fixes. You output only JSON.")
 
 
 def prompt(analysis, n):
-    return f"""Propose {n} candidate NEW FEATURES for pallets/click {config.BASE_TAG}.
+    return config.fill(f"""Propose {n} candidate NEW FEATURES for @SLUG@ {config.BASE_TAG}.
 Rules:
 - Each is a feature or a change to existing behaviour that a maintainer might plausibly accept. No bug fixes.
-- It must NOT already exist in click (the pinned tree or upstream main). Pick distinctive new identifiers.
-- Each must be testable offline with pytest and click.testing.CliRunner. No network, no credentials.
+- It must NOT already exist in @NAME@ (the pinned tree or upstream main). Pick distinctive new identifiers.
+- Each must be testable offline with pytest and @TEST_HELPER@. No network, no credentials.
 - Backwards compatible: existing tests must keep passing.
 - The candidates must differ in behaviour, rules and interactions. Use different categories and different source files.
-- Modest size: a reference implementation of about 20 to 80 changed lines in 1 to 2 files under src/click/.
+- Modest size: a reference implementation of about 20 to 80 changed lines in 1 to 2 files under @SRC@/.
 Categories (use each at most once if possible): {CATEGORIES}
 Public API and file sizes of the current source:
 {json.dumps(analysis["modules"], indent=0)[:14000]}
 Existing test files: {analysis["test_files"]}
-{('NOTE: ' + os.environ['TF_PROPOSE_HINT'] + chr(10)) if os.environ.get('TF_PROPOSE_HINT') else ''}Return a JSON list. """ \
+{('NOTE: ' + os.environ['TF_PROPOSE_HINT'] + chr(10)) if os.environ.get('TF_PROPOSE_HINT') else ''}Return a JSON list. """) + config.fill(
         'Each item: {"id": "snake_case_slug", "title": "...", "category": "<one of the categories>",\n' \
-        '"files": ["src/click/<file>.py"], "new_symbols": ["distinctive_new_identifier", ...], ' \
+        '"files": ["@SRC@/<file>.py"], "new_symbols": ["distinctive_new_identifier", ...], ' \
         '"anchors": ["existing function or Class.method names in those files that the change will edit or sit next to, ' \
-        '1 to 3 items, copied from the public API list"], "summary": "2-3 sentences of behaviour"}'
+        '1 to 3 items, copied from the public API list"], "summary": "2-3 sentences of behaviour"}')
 
 
 def symbol_exists(clone, sym):

@@ -57,7 +57,7 @@ def baseline(clone):
     p, res = pytest(wt, ["tests"])
     passed = sorted(k for k, v in res.items() if v == "PASSED")
     if p.returncode not in (0,) or not passed:
-        raise RuntimeError("click's own tests do not pass at the base commit here:\n" + p.stdout[-2000:])
+        raise RuntimeError(f"{config.NAME}'s own tests do not pass at the base commit here:\n" + p.stdout[-2000:])
     # run twice, keep only stable tests
     p2, res2 = pytest(wt, ["tests"])
     passed = sorted(set(passed) & {k for k, v in res2.items() if v == "PASSED"})

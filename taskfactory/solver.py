@@ -1,5 +1,5 @@
 """A model that plays the coding agent. It sees ONLY instruction.md plus a source excerpt of the module(s) to change.
-It never sees the tests or the reference patch. Its edits are applied to a fresh copy of click at the base commit and
+It never sees the tests or the reference patch. Its edits are applied to a fresh copy of the repository at the base commit and
 scored with the same reward rule as the Harbor verifier (any regression -> 0.0, else share of feature tests passing).
 
 Simplification, stated openly: a real agent explores the repo with a shell. Here the solver is handed an excerpt of the
@@ -12,17 +12,17 @@ from .edits import apply_edits, parse_response
 from .excerpt import excerpt
 from .util import log, write
 
-SYSTEM = """You are a coding agent. You receive a feature request for the Python library click and excerpts of its source.
+SYSTEM = config.fill("""You are a coding agent. You receive a feature request for the Python library @NAME@ and excerpts of its source.
 Implement the feature. Output ONLY edit blocks, in exactly this form, and nothing else:
 
-=== EDIT: src/click/<file>.py ===
+=== EDIT: @SRC@/<file>.py ===
 <<<<<<< SEARCH
 <exact existing lines, must match the file exactly once>
 =======
 <replacement lines>
 >>>>>>> REPLACE
 
-Only edit files under src/click/. Keep existing behaviour working. Hidden tests will check the behaviour described."""
+Only edit files under @SRC@/. Keep existing behaviour working. Hidden tests will check the behaviour described.""")
 
 
 def solver_prompt(clone, task, run_idx, n_runs):

@@ -1,0 +1,12 @@
+# Target repository for the task factory. Point TF_REPO at another file like this one to use a different repository.
+name = "click"                      # library name, used in the prompts
+slug = "pallets/click"              # owner/repo, used in the proposer prompt
+url = "https://github.com/pallets/click.git"
+tag = "8.5.1"                       # release tag used as the base commit
+license = "BSD-3-Clause"            # from the repository's pyproject.toml
+src = "src/click"                   # package directory; every edit must stay inside it
+test_tools = "click and click.testing.CliRunner"   # what generated tests may use besides pytest
+test_helper = "click.testing.CliRunner"            # the library's own test helper
+host_deps = "pytest click==8.5.1"   # installed into .venv for the host pre-check (same versions as the Docker image)
+categories = ["option_behavior", "parameter_type", "help_formatting", "shell_completion",
+              "context_feature", "decorator_api", "termui_feature", "testing_utils"]

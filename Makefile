@@ -2,8 +2,9 @@
 PY ?= python3
 # Host pre-checks must see the same pytest and click as the Docker image (latest pytest, click 8.5.1), or test ids differ.
 export TF_PYTHON ?= $(CURDIR)/.venv/bin/python
+# TF_REPO picks the target repository (default repos/click.toml); its host_deps go into .venv.
 .venv:
-	$(PY) -m venv .venv && .venv/bin/pip install -q pytest "click==8.5.1"
+	$(PY) -m venv .venv && .venv/bin/pip install -q $$($(PY) -c "from taskfactory import config; print(config.REPO['host_deps'])")
 
 setup:
 	$(PY) -m pip install "harbor==0.25.*"
@@ -36,4 +37,4 @@ lint: .venv
 
 # Machinery self-test with a scripted model (no API key, no Docker). Needs pytest installed: pip install pytest click
 selftest: .venv
-	$(PY) tests_smoke/smoke.py
+	$(PY) tests_smoke/smoke.py && $(PY) tests_smoke/repo_switch.py

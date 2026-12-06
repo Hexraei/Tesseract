@@ -8,7 +8,7 @@ from .util import write, write_json
 DOCKERFILE = """FROM python:3.12-slim
 RUN apt-get update && apt-get install -y --no-install-recommends git less && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-# click at the recorded base commit. History is dropped so the agent cannot read upstream's future.
+# {name} at the recorded base commit. History is dropped so the agent cannot read upstream's future.
 RUN git clone -q {url} /app && git checkout -q {sha} && rm -rf .git \\
  && pip install --no-cache-dir -e . pytest \\
  && git init -q && git add -A && git -c user.name=base -c user.email=base@example.invalid commit -qm base
@@ -23,7 +23,7 @@ python /tests/run_tests.py
 """
 
 SOLVE_SH = """#!/bin/bash
-# Reference solution: applies the patch to click at the base commit.
+# Reference solution: applies the patch to the repository at the base commit.
 cd /app
 git apply /solution/solution.patch
 """
@@ -42,7 +42,7 @@ language = "python"
 test_runner = "pytest"
 author_name = "Tesseract task factory"
 difficulty_explanation = "Feature task generated and validated automatically. Difficulty is measured, see the report card."
-tags = ["click", "python", "feature-development", "{category}"]
+tags = ["{name}", "python", "feature-development", "{category}"]
 
 [verifier]
 timeout_sec = 900.0
@@ -61,9 +61,9 @@ def package(item, sha, p2p):
     d = config.TASKS / tid
     shutil.rmtree(d, ignore_errors=True)
     write(d / "instruction.md", gen["instruction"])
-    write(d / "task.toml", TOML.format(url=config.REPO_URL, sha=sha, tag=config.BASE_TAG, license=config.LICENSE,
+    write(d / "task.toml", TOML.format(url=config.REPO_URL, sha=sha, tag=config.BASE_TAG, license=config.LICENSE, name=config.NAME,
                                        tid=tid, title=spec["title"].replace('"', "'"), category=spec["category"]))
-    write(d / "environment" / "Dockerfile", DOCKERFILE.format(url=config.REPO_URL, sha=sha))
+    write(d / "environment" / "Dockerfile", DOCKERFILE.format(url=config.REPO_URL, sha=sha, name=config.NAME))
     write(d / "solution" / "solution.patch", chk["patch"])
     write(d / "solution" / "solve.sh", SOLVE_SH)
     write(d / "tests" / "test.sh", TEST_SH)
