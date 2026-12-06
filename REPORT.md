@@ -113,3 +113,20 @@ Every model answer is stored in `cache/` (fields `model`, `tag`, `text`), so eac
 - Yield is low: the generator models often copy source inexactly, write tests that fail against their own change, or write tests that already pass before it. The gates catch all of these, so nothing broken is shipped, but most candidates are dropped.
 - Mutation testing only covers lines the patch adds; a one-line patch has no mutants and is rejected.
 - Clarity and difficulty rest on 2 runs per model; a few 0.0 runs are solver edits that did not match the source, not unclear instructions.
+
+## Cost per task
+
+All model calls used free tiers (NVIDIA NIM and Google AI Studio keys), so the money spent was $0. In free-tier calls, counted from the recorded
+answers in `cache/` by the task name in each call's tag (earlier calls from before tags carried the task name are not attributed, so these are lower bounds):
+
+| Task | Generation calls (all attempts) | Blind-solver calls |
+|---|---|---|
+| dynamic_shell_completion | 1 | 20 |
+| typed_context_object | 3 | 19 |
+| enum_param_type | 14 | 14 |
+| completion_item_hidden | 26 | 14 |
+| custom_help_sections | 12 | 15 |
+| runner_assert_exit_code_helper | 7 | 16 |
+
+Generation counts include attempts on that task that were repaired or retried with a different salt. Overall the cache holds 304 recorded calls: 202 generation, 98 solver, 4 proposal.
+Harbor validation, mutation testing and tamper runs call no model. Token counts were not recorded, so no dollar price is computed.

@@ -5,6 +5,7 @@ scored with the same reward rule as the Harbor verifier (any regression -> 0.0, 
 Simplification, stated openly: a real agent explores the repo with a shell. Here the solver is handed an excerpt of the
 file(s) the reference patch touches (outline plus the anchor definitions), so this measures whether the INSTRUCTION is
 enough to write a passing change, not how well a model searches a repo."""
+import re
 from pathlib import Path
 
 from . import config, llm, localcheck
@@ -58,9 +59,10 @@ def attempt(clone, task, p2p, model, run_idx=0, n_runs=1, label="solve"):
             res["note"] = f"model error: {str(e)[:200]}"
             return res
         edits = parse_response(text)["edits"]
-        if not edits:
-            res.update(reward=0.0, note="no edit blocks in the answer")
-            if round_ == 0 and "<<<<<<<" in text:      # edit blocks were written but not understood: a format slip, repair once
+        dropped = len(set(re.findall(r"=== EDIT: (\S+) ===", text)) - {e[0] for e in edits})  # file blocks not parsed
+        if not edits or dropped > 0:
+            res.update(reward=0.0, note="no edit blocks in the answer" if not edits else "an edit block was not understood")
+            if round_ == 0 and "<<<<<<<" in text:  # edit blocks were written but not understood: a format slip, repair once
                 prompt += ("\n\nYour previous answer had no readable edit block. An ANCHOR block needs exactly ONE existing "
                            "source line right after `<<<<<<< ANCHOR AFTER` (or BEFORE), then `=======`, the new code and `>>>>>>> INSERT`; "
                            "use one `def` or `class` line as the anchor. A FUNCTION block needs a name, then the whole new definition, "
