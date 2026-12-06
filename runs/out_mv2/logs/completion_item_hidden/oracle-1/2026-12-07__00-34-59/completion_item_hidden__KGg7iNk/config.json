@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_mv2/tasks/completion_item_hidden"
+    },
+    "trial_name": "completion_item_hidden__KGg7iNk",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_mv2/logs/completion_item_hidden/oracle-1/2026-12-07__00-34-59",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2f5054c2-101e-4601-9ac9-c770144dace6"
+}

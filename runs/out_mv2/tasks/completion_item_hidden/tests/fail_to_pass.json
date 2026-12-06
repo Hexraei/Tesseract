@@ -1,0 +1,5 @@
+[
+  "tests/test_feature_completion_item_hidden.py::test_complete_skips_hidden_items",
+  "tests/test_feature_completion_item_hidden.py::test_completion_item_hidden_defaults_to_false",
+  "tests/test_feature_completion_item_hidden.py::test_completion_item_hidden_not_in_info"
+]

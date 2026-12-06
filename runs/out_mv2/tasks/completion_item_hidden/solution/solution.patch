@@ -1,0 +1,48 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..cd86388 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -78,23 +78,28 @@ class CompletionItem(t.Generic[_ValueT_co]):
+     :param type: Tells the shell script to provide special completion
+         support for the type. Click uses ``"dir"`` and ``"file"``.
+     :param help: String shown next to the value if supported.
++    :param hidden: If ``True``, the item is not shown to the user. It is
++        still returned by completion generators, but is suppressed from
++        the completion output.
+     :param kwargs: Arbitrary metadata. The built-in implementations
+         don't use this, but custom type completions paired with custom
+         shell support could use it.
+     """
+ 
+-    __slots__ = ("value", "type", "help", "_info")
++    __slots__ = ("value", "type", "help", "hidden", "_info")
+ 
+     def __init__(
+         self,
+         value: _ValueT_co,
+         type: str = "plain",
+         help: str | None = None,
++        hidden: bool = False,
+         **kwargs: t.Any,
+     ) -> None:
+         self.value: _ValueT_co = value
+         self.type: str = type
+         self.help: str | None = help
++        self.hidden: bool = hidden
+         self._info = kwargs
+ 
+     def __getattr__(self, name: str) -> t.Any:
+@@ -377,11 +382,11 @@ class ShellComplete:
+ 
+         By default this calls :meth:`get_completion_args`, gets the
+         completions, then calls :meth:`format_completion` for each
+-        completion.
++        completion. Items marked as hidden are skipped.
+         """
+         args, incomplete = self.get_completion_args()
+         completions = self.get_completions(args, incomplete)
+-        out = [self.format_completion(item) for item in completions]
++        out = [self.format_completion(item) for item in completions if not item.hidden]
+         return "\n".join(out)
+ 
+ 

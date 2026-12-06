@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-07__00-35-41",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_mv2/logs/completion_item_hidden/oracle-3",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/runs/out_mv2/tasks/completion_item_hidden"
+        }
+    ]
+}
