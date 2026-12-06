@@ -20,6 +20,7 @@ class LLMUnavailable(RuntimeError):
 
 
 MAX_RETRIES = int(os.environ.get("TF_MAX_RETRIES", "8"))
+HTTP_TIMEOUT = int(os.environ.get("TF_TIMEOUT", "420"))   # seconds; slow reasoning models can take minutes
 MIN_INTERVAL = float(os.environ.get("TF_MIN_INTERVAL", "0"))   # seconds between calls, to stay under a rate limit
 MAX_OUT = int(os.environ.get("TF_MAX_TOKENS", "8000"))
 _last_call = [0.0]
@@ -41,7 +42,7 @@ def _post(url, headers, body):
         _last_call[0] = time.time()
         req = urllib.request.Request(url, json.dumps(body).encode(), headers, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
             text = e.read().decode("utf-8", "replace")[:800]
