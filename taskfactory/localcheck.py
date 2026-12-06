@@ -96,13 +96,23 @@ def check(clone, task_id, gen, p2p):
         apply_edits(wt, gen["edits"])
     except ValueError as e:
         return False, {"error": f"edit problem: {e}"}
+    if os.environ.get("TF_REPAIR_V2"):     # a broken source file otherwise shows up only as "collected 0 tests"
+        for f in {e[0] for e in gen["edits"]}:
+            src = (wt / f).read_text() if f.endswith(".py") and (wt / f).exists() else None
+            try:
+                src is None or compile(src, f, "exec")
+            except SyntaxError as e:
+                around = "\n".join(f"{n:>5}: {t}" for n, t in enumerate(src.split("\n"), 1) if abs(n - (e.lineno or 0)) <= 6)
+                return False, {"error": f"edit problem: after your edits {f} is not valid Python ({e.msg}, line {e.lineno}). "
+                                        f"The file around that line now reads:\n{around}"}
     patch = run(GIT + ["diff", "--", "src"], cwd=wt).stdout
     if not patch.strip():
         return False, {"error": "empty patch"}
     p, after = pytest(wt, [test_rel])
     feats = sorted(k for k in after if k.startswith(test_rel))
     if len(feats) < 3:
-        return False, {"error": f"need at least 3 feature tests, collected {len(feats)} after the change.\n{p.stdout[-1500:]}"}
+        out = p.stdout[-1500:] + ("\n" + p.stderr[-1500:] if os.environ.get("TF_REPAIR_V2") else "")
+        return False, {"error": f"need at least 3 feature tests, collected {len(feats)} after the change.\n{out}"}
     bad = [k for k in feats if after[k] != "PASSED"]
     if bad:
         detail = p.stdout[-2500:]

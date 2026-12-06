@@ -54,8 +54,25 @@ def _anchor(src, line, code, where):
             i -= 1
         lines[i:i] = code.split("\n")
     else:
-        lines[i + 1:i + 1] = code.split("\n")
+        # AFTER a def/class header means after the whole definition, never inside its signature or body
+        end = _definition_end(src, i + 1) if re.match(r"\s*(async\s+def|def|class)\s", line) else None
+        if end is None:
+            lines[i + 1:i + 1] = code.split("\n")
+        else:
+            lines[end:end] = ["", *code.split("\n")]
     return "\n".join(lines)
+
+
+def _definition_end(src, lineno):
+    """Last line number of the function or class that starts on lineno, or None if the source does not parse."""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return None
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.lineno == lineno:
+            return node.end_lineno
+    return None
 
 
 def parse_response(text):
