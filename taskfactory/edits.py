@@ -5,15 +5,26 @@ from pathlib import Path
 BLOCK = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< SEARCH\n(.*?)\n=======\n(.*?)\n>>>>>>> REPLACE", re.S)
 
 # Anchor edit: ONE exact existing line plus new code inserted before or after it. A single line is easy to copy exactly.
-ANCHOR = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< ANCHOR (AFTER|BEFORE)\n([^\n]+)\n=======\n(.*?)\n>>>>>>> INSERT", re.S)
+ANCHOR = re.compile(r"=== EDIT: (\S+) ===\n<<<<<<< ANCHOR (AFTER|BEFORE)\n([^\n]+)\n=======\n(.*?)\n>>>>>>> (?:INSERT|REPLACE)", re.S)
 
 
 def anchor_edits(text):
-    """Turn ANCHOR blocks into ordinary (path, search, replace) edits; apply_edits then checks the line matches exactly once."""
-    out = []
-    for path, where, line, code in ANCHOR.findall(text):
-        out.append((path, line, line + "\n" + code if where == "AFTER" else code + "\n" + line))
-    return out
+    """ANCHOR blocks become (path, anchor_line, code, where) edits; apply_edits checks the line matches exactly once."""
+    return [(path, line, code, where) for path, where, line, code in ANCHOR.findall(text)]
+
+
+def _anchor(src, line, code, where):
+    """Insert code before or after the anchor line. BEFORE goes above any decorators sitting directly on the anchor."""
+    lines = src.split("\n")
+    i = lines.index(line)
+    if where == "BEFORE":
+        indent = line[:len(line) - len(line.lstrip())]
+        while i > 0 and lines[i - 1].startswith(indent + "@"):
+            i -= 1
+        lines[i:i] = code.split("\n")
+    else:
+        lines[i + 1:i + 1] = code.split("\n")
+    return "\n".join(lines)
 
 
 def parse_response(text):
@@ -44,11 +55,20 @@ def path_hint(i):
 
 
 def apply_edits(root, edits):
-    for path, search, replace in edits:
+    for edit in edits:
+        path, search = edit[0], edit[1]
         if not path.startswith("src/click/"):
             raise ValueError(f"edit outside src/click/: {path}")
         f = Path(root) / path
         src = f.read_text()
+        if len(edit) == 4:      # anchor edit: the anchor is one whole line that must occur exactly once
+            n = src.split("\n").count(search)
+            if n != 1:
+                raise ValueError(f"SEARCH block must match exactly once in {path} (matched {n})"
+                                 + (_closest(src, search) if n == 0 else ""))
+            f.write_text(_anchor(src, search, edit[2], edit[3]))
+            continue
+        replace = edit[2]
         if src.count(search) != 1:
             raise ValueError(f"SEARCH block must match exactly once in {path} (matched {src.count(search)})"
                              + (_closest(src, search) if src.count(search) == 0 else ""))

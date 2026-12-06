@@ -28,7 +28,8 @@ _last_call = [0.0]
 
 def _key(system, prompt, model=None):
     # A model override (solver models) is part of the key; the default generator model is not.
-    h = hashlib.sha256(json.dumps([system, prompt] + ([model] if model else [])).encode()).hexdigest()
+    salt = os.environ.get("TF_CACHE_SALT")   # optional: forces fresh model calls, e.g. a different model on a replayed prompt
+    h = hashlib.sha256(json.dumps([system, prompt] + ([model] if model else []) + ([salt] if salt else [])).encode()).hexdigest()
     return config.CACHE / f"{h[:24]}.json"
 
 
