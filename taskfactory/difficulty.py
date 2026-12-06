@@ -24,7 +24,7 @@ def run(clone, task, p2p):
             return {"ran": False, "reason": f"{name} solver gave no result: {runs[0]['note']}", "runs": runs}
         out[name] = {"model": model, "pass_rate": round(sum(r["reward"] >= 1.0 for r in done) / len(done), 3),
                      "mean_reward": round(sum(r["reward"] for r in done) / len(done), 3),
-                     "rewards": [r["reward"] for r in done]}
+                     "rewards": [r["reward"] for r in done], "notes": [r["note"][:160] for r in done if r["note"]]}
     w, s = out["weak"]["pass_rate"], out["strong"]["pass_rate"]
     out["tag"] = "easy" if w >= 0.5 else ("medium" if s >= 0.5 else "hard")
     return out

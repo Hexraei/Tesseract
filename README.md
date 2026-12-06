@@ -116,7 +116,6 @@ taskfactory/   the pipeline (solver.py, clarity.py, difficulty.py are the option
 cache/         recorded model responses
 out/           default output of `make all`: tasks/, logs/ (harbor nop and oracle), reports/ (cards, REPORT.md)
 runs/out_*/    every other run, same layout (each run writes to its own TF_OUT folder)
-assisted/      the 2 hand-written ASSISTED tasks, kept apart: answers, specs, run output (out_a/) and log (see ASSISTED.md)
 REPORT.md      final report across all runs: every candidate, every gate result, every rejection reason
 run_logs/      logs of every run
 tests_smoke/   machinery self-test with a scripted model

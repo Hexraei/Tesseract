@@ -11,7 +11,6 @@ A task counts only if it passes **every** gate: host pre-check (feature tests fa
 - Dropped, no candidate passed: **13**
 - Distinct candidates tried by the factory: **19**
 
-Hand-written (assisted) tasks are not counted here; they are in the appendix at the end and in `assisted/`.
 
 Mutation scores below are the ones each run recorded. Statement deletion was added to the mutation operators late; every finished task was re-scored with it and all stay at or above 0.80 (see "Mutation re-score").
 
@@ -94,14 +93,3 @@ Every model answer is stored in `cache/` (fields `model`, `tag`, `text`), so eac
 - Yield is low: the generator models often copy source inexactly, write tests that fail against their own change, or write tests that already pass before it. The gates catch all of these, so nothing broken is shipped, but most candidates are dropped.
 - Mutation testing only covers lines the patch adds; a one-line patch has no mutants and is rejected.
 - Clarity and difficulty were not measured.
-
-## Appendix: assisted tasks (written by Claude Code, validated by the factory; NOT counted as factory output)
-
-These were written by hand by Claude Code, not by the factory's generator model, and then put through exactly the same gates. See `ASSISTED.md`.
-
-| Task | Category | Feature tests | Leak | Mutation killed | nop | oracle (3 runs) | All gates | Task folder |
-|---|---|---|---|---|---|---|---|---|
-| parse_size_helper | utility_function | 36 | pass | 12/12 | 0.0 | 1.0, 1.0, 1.0 | yes | `assisted/out_a/tasks/parse_size_helper` |
-| comma_list_param_type | parameter_type | 7 | pass | 4/5 | 0.0 | 1.0, 1.0, 1.0 | yes | `assisted/out_a/tasks/comma_list_param_type` |
-
-Re-scored with statement deletion added: parse_size_helper 12/12, comma_list_param_type 4/5.

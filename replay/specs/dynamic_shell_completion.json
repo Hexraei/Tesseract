@@ -1,0 +1,21 @@
+[
+ {
+  "anchors": [
+   "ShellComplete.get_completions",
+   "Parameter.shell_complete",
+   "CompletionItem"
+  ],
+  "category": "shell_completion",
+  "files": [
+   "src/click/shell_completion.py",
+   "src/click/core.py"
+  ],
+  "id": "dynamic_shell_completion",
+  "new_symbols": [
+   "CompletionContext",
+   "DynamicCompleter"
+  ],
+  "summary": "Provide a CompletionContext object passed to completion callbacks containing the partially parsed command line (including already-resolved options and arguments). Completers can inspect this context to filter suggestions dynamically (e.g., complete file paths only after --dir is set). Backwards compatible with existing static completers.",
+  "title": "Dynamic shell completion based on parsed arguments"
+ }
+]

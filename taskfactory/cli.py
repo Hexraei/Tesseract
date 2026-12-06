@@ -90,7 +90,9 @@ def measure(task_dirs):
     for d in map(Path, task_dirs):
         t = d / "tests"
         patch = (d / "solution" / "solution.patch").read_text()
-        task = {"id": d.name, "instruction": (d / "instruction.md").read_text(), "anchors": [],
+        # the anchors (definitions the solver is shown) come from the run's spec, as in `run`
+        spec = next(s for s in read_json(d.parent.parent / "specs.json")["chosen"] if s["id"] == d.name)
+        task = {"id": d.name, "instruction": (d / "instruction.md").read_text(), "anchors": spec.get("anchors", []),
                 "files": list(mutate.added_lines(patch).keys()),
                 "test_file": next(t.glob("test_feature_*.py")).read_text(),
                 "fail_to_pass": json.loads((t / "fail_to_pass.json").read_text())}

@@ -1,0 +1,19 @@
+[
+ {
+  "anchors": [
+   "ParamType",
+   "Choice",
+   "convert_type"
+  ],
+  "category": "parameter_type",
+  "files": [
+   "src/click/types.py"
+  ],
+  "id": "enum_param_type",
+  "new_symbols": [
+   "EnumParamType"
+  ],
+  "summary": "Add EnumParamType that accepts Python enum members by name or value. It subclasses Choice and automatically populates choices from the enum class, supporting case-insensitive matching and custom normalization.",
+  "title": "Enum Parameter Type"
+ }
+]

@@ -1,9 +1,0 @@
-[
-  "tests/test_feature_comma_list_param_type.py::test_attributes_and_empty_separator",
-  "tests/test_feature_comma_list_param_type.py::test_custom_separator",
-  "tests/test_feature_comma_list_param_type.py::test_empty_and_blank_strings_give_empty_list",
-  "tests/test_feature_comma_list_param_type.py::test_in_a_command_option",
-  "tests/test_feature_comma_list_param_type.py::test_item_type_conversion",
-  "tests/test_feature_comma_list_param_type.py::test_non_string_values_are_converted_not_split",
-  "tests/test_feature_comma_list_param_type.py::test_splits_strips_and_drops_empty_pieces"
-]
