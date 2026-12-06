@@ -77,17 +77,20 @@ AI models used inside the pipeline, as recorded in the `model` field of every `c
 - `nvidia/nemotron-3-ultra-550b-a55b` on NVIDIA NIM: proposes features, writes tasks and repairs.
 - `gemini-3.5-flash` on Google AI Studio: proposes features, writes tasks and repairs. `gemini-3.5-flash-lite` was tried too and produced no accepted task.
   Free-tier quota ran out several times, so we rotated 6 keys from separate projects.
+- `minimaxai/minimax-m3.1-flash` on NVIDIA NIM, with reasoning turned off (`TF_REASONING_EFFORT=none`; with reasoning on it used the whole token budget thinking): proposes features, writes tasks and repairs.
 - Tried and not used for any result: `moonshotai/kimi-k3.1-pro` (NIM timeouts, aborted) and Groq `openai/gpt-oss-120b` (8000 tokens per minute is too small for our prompts).
 - Clarity solver and difficulty tag (`clarity.py`, `difficulty.py`): implemented, but **not run**, because of model quota and time. The report says "not run".
 
 Rate limits (HTTP 429) are retried with backoff. Reasoning text is stripped from answers before parsing.
 
-Result: 3 tasks pass every gate (leak check, mutation kill rate of at least 0.70, Harbor nop 0.0, oracle 1.0 three times):
-`dynamic_shell_completion`, `enum_param_type`, `typed_context_object`. Many other candidates were dropped by the gates; each one is listed with its reason in `REPORT.md`.
-The validated packages are `out/tasks/dynamic_shell_completion`, `runs/out_b/tasks/typed_context_object` and
-`runs/out_v/tasks/enum_param_type`.
+Result: 5 generated tasks pass every gate (leak check, mutation kill rate of at least 0.70, Harbor nop 0.0, oracle 1.0 three times):
+`dynamic_shell_completion`, `enum_param_type`, `typed_context_object`, `completion_item_hidden`, `custom_help_sections`. Many other candidates were dropped by the gates; each one is listed with its reason in `REPORT.md`.
+The validated packages are `out/tasks/dynamic_shell_completion`, `runs/out_b/tasks/typed_context_object`,
+`runs/out_v/tasks/enum_param_type`, `runs/out_mv2/tasks/completion_item_hidden` and `runs/out_chs/tasks/custom_help_sections`.
+Two more tasks were written by hand by Claude Code and passed the same gates; they are not counted as factory output (see `ASSISTED.md`).
 
-Late in the run we reviewed the recorded generator answers (130 in `cache/`) to find why candidates failed (mostly SEARCH text copied inexactly, tests that already pass, edits to files the model was not shown). That review changed the prompts: function-replace and anchor edits are always offered, one edit pair per block, tests import new names inside the test function, and the repair prompt shows the real source of files the answer edited without seeing.
+Late in the run we reviewed the recorded generator answers (130 at that point; 181 in `cache/` now) to find why candidates failed (mostly SEARCH text copied inexactly, tests that already pass, edits to files the model was not shown). That review changed the prompts: function-replace and anchor edits are always offered, one edit pair per block, tests import new names inside the test function, and the repair prompt shows the real source of files the answer edited without seeing.
+A second review after the deadline found factory bugs and gaps, fixed in code (each listed in `REPORT.md`): anchor edits after a `def` line landed inside the function header; a file broken by an edit showed up to the model only as "collected 0 tests"; the repair prompt did not show the rejected answer; tests that already passed before the change sank otherwise good candidates (now removed automatically, at least 3 tests must remain); and mutation testing had no statement-deletion operator.
 
 The pipeline code was written with the help of an AI assistant (Instinct) and a local Claude Code session, which is declared here too. No generated task was edited by hand.
 Tools: Python standard library, git, pytest, Docker, Harbor 0.25.x.

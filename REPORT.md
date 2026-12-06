@@ -6,21 +6,25 @@ A task counts only if it passes **every** gate: host pre-check (feature tests fa
 
 ## Counts
 
-- Validated, all gates pass: **3**
+- Validated, all gates pass: **5**
 - Passed Harbor but rejected by our own gates, not counted: **1** distinct task(s), 3 result(s)
-- Dropped, no candidate passed: **9**
+- Dropped, no candidate passed: **13**
 - Assisted tasks (written by Claude Code, validated by the same gates, listed separately below, NOT counted as factory output): **2**, both pass every gate
-- Distinct candidates tried by the factory: **13**
+- Distinct candidates tried by the factory: **19**
+
+Mutation scores below are the ones each run recorded. Statement deletion was added to the mutation operators late; every finished task was re-scored with it and all stay at or above 0.80 (see "Mutation re-score").
 
 ## Validated tasks
 
 | Task | Category | Feature tests | Mutation killed | nop | oracle (3 runs) | Generator model | Task folder |
 |---|---|---|---|---|---|---|---|
+| completion_item_hidden | shell_completion | 3 | 7/7 | 0.0 | 1.0, 1.0, 1.0 | minimax-m3.1-flash | `runs/out_mv2/tasks/completion_item_hidden` |
+| custom_help_sections | help_formatting | 6 | 4/5 | 0.0 | 1.0, 1.0, 1.0 | minimax-m3.1-flash | `runs/out_chs/tasks/custom_help_sections` |
 | dynamic_shell_completion | shell_completion | 4 | 8/8 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `out/tasks/dynamic_shell_completion` |
 | enum_param_type | parameter_type | 5 | 8/10 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `runs/out_v/tasks/enum_param_type` |
 | typed_context_object | context_feature | 8 | 9/11 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_b/tasks/typed_context_object` |
 
-Variation across the validated tasks (pipeline's own score, `checks.variation`: distance on files touched, category, new identifiers and test-name words; pass mark 0.5): minimum pair distance **0.868**, mean **0.948**, **3** distinct categories. Pairs: dynamic_shell_completion vs typed_context_object 0.868; dynamic_shell_completion vs enum_param_type 0.989; typed_context_object vs enum_param_type 0.986.
+Variation across the validated tasks (pipeline's own score, `checks.variation`: distance on files touched, category, new identifiers and test-name words; pass mark 0.5): minimum pair distance **0.6**, mean **0.918**, **4** distinct categories. Pairs: dynamic_shell_completion vs typed_context_object 0.868; dynamic_shell_completion vs enum_param_type 0.989; dynamic_shell_completion vs completion_item_hidden 0.6; dynamic_shell_completion vs custom_help_sections 0.902; typed_context_object vs enum_param_type 0.986; typed_context_object vs completion_item_hidden 0.985; typed_context_object vs custom_help_sections 0.87; enum_param_type vs completion_item_hidden 0.989; enum_param_type vs custom_help_sections 0.993; completion_item_hidden vs custom_help_sections 0.993.
 
 Clarity solver and difficulty checks: **not run** (model quota and time). They are implemented in `taskfactory/clarity.py` and `taskfactory/difficulty.py`.
 
@@ -32,19 +36,37 @@ Clarity solver and difficulty checks: **not run** (model quota and time). They a
 | help_formatter_max_width | runs/out_q | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 1/3 | mutation 1/3 = 0.33, under 0.70 |
 | help_formatter_max_width | runs/out_v | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 2/4 | mutation 2/4 = 0.50, under 0.70 |
 
+## Mutation re-score with statement deletion added
+
+Re-run on the final packages (`taskfactory/mutate.py`, operator `drop_call`: a call statement on an added line becomes a no-op).
+
+| Task | Killed / mutants | Kill rate |
+|---|---|---|
+| dynamic_shell_completion | 8/8 | 1.00 |
+| typed_context_object | 9/11 | 0.82 |
+| enum_param_type | 9/11 | 0.82 |
+| completion_item_hidden | 7/7 | 1.00 |
+| custom_help_sections | 4/5 | 0.80 |
+| parse_size_helper (assisted) | 12/12 | 1.00 |
+| comma_list_param_type (assisted) | 4/5 | 0.80 |
+
 ## Dropped candidates (rejected by the gates)
 
 | Task | Model answers recorded | Models tried | Last reason |
 |---|---|---|---|
 | cli_runner_env_context | 9 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_cli_runner_env_context.py::test_cli_runner_env_basic, tests/test_feature_cli_runner_ |
-| completion_item_hidden | 23 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_completion_item_hidden.py::test_hidden_false_items_included_in_complete_output, test |
 | context_envvar_prefix | 11 | gemini-3.5-flash, nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
-| custom_help_sections | 3 | nemotron-3-ultra-550b-a55b | these feature tests already PASS before the change (all must fail): tests/test_feature_custom_help_sections.py::test_command_format_custom_s |
-| mutually_exclusive_option_groups | 3 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
-| option_value_transformer | 2 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
+| decorator_aliases | 5 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_decorator_aliases.py::test_alias_decorator_returns_same_object, tests/test_feature_d |
+| help_show_default_source | 5 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_help_show_default_source.py::test_get_default_source_label_commandline, tests/test_f |
+| mutually_exclusive_option_groups | 6 | minimax-m3.1-flash, nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 2) |
+| option_prompt_suffix | 6 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_option_prompt_suffix.py::test_bool_flag_prompt_ignores_suffix, tests/test_feature_op |
+| option_value_transformer | 4 | minimax-m3.1-flash, nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 2) |
 | prompt_default_factory | 17 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_prompt_default_factory.py::test_callable_default_basic, tests/test_feature_prompt_de |
 | prompt_response_mocking | 3 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/testing.py (matched 0) |
 | regex_param_type | 4 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/types.py (matched 0) |
+| termui_prompt_choices | 5 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_termui_prompt_choices.py::test_prompt_choice_list_invalid_input_message_exact_text,  |
+| testing_result_json | 3 | minimax-m3.1-flash | response missing edits or test file |
+| types_path_resolve_symlinks | 3 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_types_path_resolve_symlinks.py::test_path_resolve_symlinks_attribute_and_info_dict,  |
 
 ## Assisted tasks (written by Claude Code, validated by the factory; NOT counted as factory output)
 
@@ -59,8 +81,8 @@ These were written by hand by Claude Code, not by the factory's generator model,
 
 | Stage | Model | Provider | API keys |
 |---|---|---|---|
-| Propose | nvidia/nemotron-3-ultra-550b-a55b (also gemini-3.5-flash in the first run) | NVIDIA NIM, Google AI Studio | 1 NIM key; Gemini free tier |
-| Generate and repair | gemini-3.5-flash, nvidia/nemotron-3-ultra-550b-a55b; tried without accepted results: moonshotai/kimi-k3.1-pro (NIM timeouts), gemini-3.5-flash-lite | NVIDIA NIM, Google AI Studio | 1 NIM key; 6 Gemini free-tier keys from separate Google projects (daily per-model quota of about 20 requests each) |
+| Propose | nvidia/nemotron-3-ultra-550b-a55b, minimaxai/minimax-m3.1-flash (also gemini-3.5-flash in the first run) | NVIDIA NIM, Google AI Studio | 1 NIM key; Gemini free tier |
+| Generate and repair | gemini-3.5-flash, nvidia/nemotron-3-ultra-550b-a55b, minimaxai/minimax-m3.1-flash (NIM, `TF_REASONING_EFFORT=none`); tried without accepted results: moonshotai/kimi-k3.1-pro (NIM timeouts), gemini-3.5-flash-lite | NVIDIA NIM, Google AI Studio | 1 NIM key; 6 Gemini free-tier keys from separate Google projects (daily per-model quota of about 20 requests each) |
 | Clarity and difficulty | not run | | |
 
 Every model answer is stored in `cache/` (fields `model`, `tag`, `text`), so each run can be replayed without a key. Run logs are in `run_logs/`.
@@ -70,6 +92,11 @@ Every model answer is stored in `cache/` (fields `model`, `tag`, `text`), so eac
 - Repair prompt shows the closest real source lines after a SEARCH miss, and the real source of files the answer edited without seeing.
 - Anchor edits (one exact line plus code to insert, inserted above decorators) and function-replace edits (whole function replaced by name through the AST, `@overload` stubs skipped, a broken file reported instead of crashing).
 - Early gate feedback (`TF_GATE_FEEDBACK`): a candidate that passes the host checks but would fail the leak or mutation bar is sent back to the model with the uncaught mutants listed.
+- `TF_REPAIR_V2`: the repair prompt shows the rejected answer, short tracebacks of only the failing tests, pytest stderr, and the exact syntax error (with context) when an edit breaks a file.
+- `TF_PRUNE_EARLY`: model tests that already pass before the change do not test the feature; the factory removes them and checks again (at least 3 tests must remain, all gates still apply). Removed tests are listed on the task card (`pruned_tests_passing_before`).
+- An anchor AFTER a `def`/`class` header inserts after the whole definition (it used to insert inside the function header).
+- An empty or cut-off model answer counts as one failed attempt instead of ending the run.
+- Mutation testing gained statement deletion (`drop_call`).
 - Settings: `TF_MAX_REPAIRS` (up to 4 attempts per task were used), `TF_N_TASKS`, `TF_PROPOSE_HINT`, `TF_SPEC_FILE`, `TF_OUT`, `TF_CACHE_SALT`.
 
 ## Known limits
