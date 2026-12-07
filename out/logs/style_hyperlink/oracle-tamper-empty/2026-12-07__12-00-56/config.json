@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/out/logs/style_hyperlink/oracle-tamper-empty",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpa6bcdmj7/style_hyperlink"
+        }
+    ]
+}

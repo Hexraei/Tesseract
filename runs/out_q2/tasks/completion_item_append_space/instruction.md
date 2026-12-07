@@ -1,0 +1,3 @@
+Add an `append_space` boolean field to `CompletionItem` (default `True`). When `False`, the shell completion machinery will not append a trailing space after the completed word. This is useful for completions that are prefixes (e.g., command names that accept subcommands, or path prefixes) where a space would be incorrect.
+
+Modify `CompletionItem` to accept and store the `append_space` parameter as a real attribute (not in `_info`). Update `ShellComplete.format_completion` docstring to document the new attribute. Do not change the output format of `BashComplete.format_completion` or `ZshComplete.format_completion` to maintain backwards compatibility with existing shell completion scripts.

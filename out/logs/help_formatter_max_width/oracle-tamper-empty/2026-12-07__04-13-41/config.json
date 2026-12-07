@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/out/logs/help_formatter_max_width/oracle-tamper-empty",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpedrim2h4/help_formatter_max_width"
+        }
+    ]
+}

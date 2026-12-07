@@ -1,0 +1,27 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:24 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 24s
+Results written to 
+/home/hexraei/Projects/Tesseract/out/logs/style_hyperlink/oracle-tamper-empty/20
+26-12-07__12-00-56/result.json
+Inspect results by running `harbor view 
+/home/hexraei/Projects/Tesseract/out/logs/style_hyperlink/oracle-tamper-empty`
+Share results by running `harbor upload 
+/home/hexraei/Projects/Tesseract/out/logs/style_hyperlink/oracle-tamper-empty/20
+26-12-07__12-00-56`
+
+
+--- stderr ---

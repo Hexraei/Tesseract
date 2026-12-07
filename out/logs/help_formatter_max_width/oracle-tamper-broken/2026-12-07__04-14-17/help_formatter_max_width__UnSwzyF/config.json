@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpodw3cvow/help_formatter_max_width"
+    },
+    "trial_name": "help_formatter_max_width__UnSwzyF",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out/logs/help_formatter_max_width/oracle-tamper-broken/2026-12-07__04-14-17",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "fab28ea7-05ba-4c0f-8f76-3ef1a513f701"
+}

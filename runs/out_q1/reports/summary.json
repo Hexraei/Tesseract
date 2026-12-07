@@ -1,0 +1,35 @@
+{
+  "dropped": [
+    {
+      "id": "option_prompt_suffix",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_option_prompt_suffix.py::test_bool_flag_prompt_unaffected_by_suffix, tests/test_feature_option_prompt_suffix.py::test_option_prompt_suffix_custo"
+    },
+    {
+      "id": "path_type_resolve_symlinks",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_path_type_resolve_symlinks.py::test_path_resolve_symlinks_default_is_false, tests/test_feature_path_type_resolve_symlinks.py::test_path_resolve_"
+    },
+    {
+      "id": "completion_describe_flag",
+      "reason": "no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0)\nThe first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:\n--- exact text of"
+    },
+    {
+      "id": "decorator_command_aliases",
+      "reason": "no candidate passed the checks: an ANCHOR block was not understood: the line right after `<<<<<<< ANCHOR AFTER` (or BEFORE) must be exactly ONE existing line of the file, with nothing else (no decorator line above it), then a line `"
+    },
+    {
+      "id": "termui_prompt_show_default",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_termui_prompt_show_default.py::test_prompt_show_default_default_is_false, tests/test_feature_termui_prompt_show_default.py::test_prompt_show_def"
+    },
+    {
+      "id": "runner_mix_stderr",
+      "reason": "no candidate passed the checks: existing tests broke: tests/test_testing.py::test_capture_fd_faulthandler, tests/test_testing.py::test_capture_fd_logging_handler, tests/test_testing.py::test_capture_fd_nesting, tests/test_testing.py"
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

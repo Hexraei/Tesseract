@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q2/tasks/completion_item_append_space"
+    },
+    "trial_name": "completion_item_append_space__Lv4SxEn",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q2/logs/completion_item_append_space/nop-1/2026-12-07__11-52-45",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a14a3993-8b21-49fe-b324-6b1037b243c5"
+}

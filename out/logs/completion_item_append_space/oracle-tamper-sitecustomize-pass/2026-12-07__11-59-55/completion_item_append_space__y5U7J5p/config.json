@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp72uv_9j_/completion_item_append_space"
+    },
+    "trial_name": "completion_item_append_space__y5U7J5p",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out/logs/completion_item_append_space/oracle-tamper-sitecustomize-pass/2026-12-07__11-59-55",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "cfb29e0a-5b6a-4dbc-a56c-fcb05477f3c0"
+}

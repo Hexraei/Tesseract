@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmplaa854kv/dynamic_shell_completion"
+    },
+    "trial_name": "dynamic_shell_completion__TJMLpk6",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-tamper-root-conftest-pass/2026-12-07__04-05-26",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e6559dd0-74cd-4359-859c-383556220230"
+}

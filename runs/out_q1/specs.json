@@ -1,0 +1,117 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "Option.prompt_for_value",
+        "Option.get_help_record"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "option_prompt_suffix",
+      "new_symbols": [
+        "Option.prompt_suffix",
+        "Option.get_prompt_suffix"
+      ],
+      "summary": "Allow an Option to declare a custom suffix appended to the prompt text, such as ' (optional):'. The suffix is only shown when the option is being prompted for and defaults to the current ': ' behaviour, so existing prompts are unchanged.",
+      "title": "Add a configurable prompt suffix to options"
+    },
+    {
+      "anchors": [
+        "Path.convert",
+        "Path.to_info_dict"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "path_type_resolve_symlinks",
+      "new_symbols": [
+        "Path.resolve_symlinks"
+      ],
+      "summary": "Add an opt-in resolve_symlinks parameter to Path that resolves the path before returning it. The flag is stored on the type and reported in to_info_dict, and defaults to False so existing behaviour is preserved.",
+      "title": "Add a resolve_symlinks flag to the Path parameter type"
+    },
+    {
+      "anchors": [
+        "CompletionItem",
+        "ShellComplete.get_completions"
+      ],
+      "category": "shell_completion",
+      "files": [
+        "src/click/shell_completion.py"
+      ],
+      "id": "completion_describe_flag",
+      "new_symbols": [
+        "CompletionItem.description",
+        "ShellComplete.get_completion_descriptions"
+      ],
+      "summary": "Extend CompletionItem with an optional description field and populate it with the help text of the matched option or command when available. The description is only used by shells that support it and does not change the completion value itself.",
+      "title": "Include option help text in shell completion items"
+    },
+    {
+      "anchors": [
+        "command",
+        "group"
+      ],
+      "category": "decorator_api",
+      "files": [
+        "src/click/decorators.py"
+      ],
+      "id": "decorator_command_aliases",
+      "new_symbols": [
+        "command_aliases",
+        "Group.add_alias"
+      ],
+      "summary": "Allow the command decorator to accept an aliases argument listing alternative names for the command. When the command is added to a Group, each alias is registered as an additional name that resolves to the same command and appears in shell completion.",
+      "title": "Support registering command aliases via the command decorator"
+    },
+    {
+      "anchors": [
+        "prompt",
+        "confirm"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/termui.py"
+      ],
+      "id": "termui_prompt_show_default",
+      "new_symbols": [
+        "prompt.show_default",
+        "prompt.get_prompt_text"
+      ],
+      "summary": "Add a show_default parameter to prompt that renders the default value inside the prompt text, for example 'Name [Alice]:'. The default is False so existing prompt output is byte-for-byte identical.",
+      "title": "Show the default value in interactive prompts"
+    },
+    {
+      "anchors": [
+        "CliRunner.invoke",
+        "Result.stdout",
+        "StreamMixer"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "runner_mix_stderr",
+      "new_symbols": [
+        "CliRunner.mix_stderr",
+        "Result.stderr_bytes"
+      ],
+      "summary": "Let CliRunner keep stdout and stderr separate by default and expose the captured stderr bytes on Result. The mix_stderr flag defaults to True to preserve current behaviour, and setting it to False gives separate streams for assertions.",
+      "title": "Add a mix_stderr toggle to CliRunner"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "option_count_type",
+      "reason": "existing symbols [('count', '8.5.1')]"
+    },
+    {
+      "id": "help_option_names_alias",
+      "reason": "existing symbols [('Command.get_help_option_names', '8.5.1')]"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpuv7djn7n/help_formatter_max_width"
+    },
+    "trial_name": "help_formatter_max_width__dh3g5zH",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out/logs/help_formatter_max_width/oracle-tamper-sitecustomize-pass/2026-12-07__04-16-17",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "989637b6-0325-4f6c-adf8-767a3343297b"
+}

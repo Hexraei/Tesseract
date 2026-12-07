@@ -1,0 +1,10 @@
+[
+  "tests/test_feature_style_hyperlink.py::test_make_hyperlink_helper",
+  "tests/test_feature_style_hyperlink.py::test_secho_hyperlink",
+  "tests/test_feature_style_hyperlink.py::test_style_hyperlink_basic",
+  "tests/test_feature_style_hyperlink.py::test_style_hyperlink_none_no_sequence",
+  "tests/test_feature_style_hyperlink.py::test_style_hyperlink_reset_false",
+  "tests/test_feature_style_hyperlink.py::test_style_hyperlink_with_other_styles",
+  "tests/test_feature_style_hyperlink.py::test_unstyle_strips_hyperlink",
+  "tests/test_feature_style_hyperlink.py::test_unstyle_strips_hyperlink_with_other_ansi"
+]

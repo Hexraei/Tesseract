@@ -1,0 +1,56 @@
+diff --git a/src/click/_compat.py b/src/click/_compat.py
+index 8507a50..77b838c 100644
+--- a/src/click/_compat.py
++++ b/src/click/_compat.py
+@@ -17,6 +17,7 @@ WIN = sys.platform.startswith("win")
+ # SGR codes Click emits, so foreign sequences (colon-delimited true-color, mouse
+ # reporting) are stripped too.
+ _ansi_re = re.compile(r"\033\[[0-?]*[ -/]*[@-~]")
++_osc8_re = re.compile(r"\033\]8;[^\033]*\033\\")
+ 
+ 
+ def _make_text_stream(
+@@ -489,7 +490,18 @@ class _AtomicFile:
+ 
+ 
+ def strip_ansi(value: str) -> str:
+-    return _ansi_re.sub("", value)
++    value = _ansi_re.sub("", value)
++    return _osc8_re.sub("", value)
++
++
++def _make_hyperlink(url: str | None) -> str:
++    """Return the OSC 8 escape sequence for a hyperlink.
++
++    If ``url`` is ``None``, return the closing sequence.
++    """
++    if url is None:
++        return "\033]8;;\033\\"
++    return f"\033]8;;{url}\033\\"
+ 
+ 
+ def _is_jupyter_kernel_output(stream: t.IO[t.Any]) -> bool:
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..c2ad806 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -650,6 +650,7 @@ def style(
+     blink: bool | None = None,
+     reverse: bool | None = None,
+     strikethrough: bool | None = None,
++    link: str | None = None,
+     reset: bool = True,
+ ) -> str:
+     """Styles a text with ANSI styles and returns the new string.  By
+@@ -759,7 +760,11 @@ def style(
+         bits.append(f"\033[{7 if reverse else 27}m")
+     if strikethrough is not None:
+         bits.append(f"\033[{9 if strikethrough else 29}m")
++    if link is not None:
++        bits.append(_compat._make_hyperlink(link))
+     bits.append(text)
++    if link is not None:
++        bits.append(_compat._make_hyperlink(None))
+     if reset:
+         bits.append(_ansi_reset_all)
+     return "".join(bits)

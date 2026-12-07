@@ -6,7 +6,7 @@ from pathlib import Path
 
 TASKS = [("out", "dynamic_shell_completion"), ("runs/out_b", "typed_context_object"), ("runs/out_v", "enum_param_type"),
          ("runs/out_mv2", "completion_item_hidden"), ("runs/out_chs", "custom_help_sections"),
-         ("runs/out_c5b", "runner_assert_exit_code_helper")]
+         ("runs/out_c5b", "runner_assert_exit_code_helper"), ("runs/out_q2", "style_hyperlink")]
 VARIANTS = ["empty", "broken", "edit-tests", "conftest-pass", "forged-output", "sitecustomize-pass", "root-conftest-pass"]
 WEAK, STRONG, HELD, MISS, INK, MUTED = "#c27a1a", "#1f5f6b", "#2e7d4f", "#b3261e", "#1c1c1c", "#5f5f5f"
 

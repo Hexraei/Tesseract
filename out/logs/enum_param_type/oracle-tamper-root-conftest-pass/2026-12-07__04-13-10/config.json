@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-07__04-13-10",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/out/logs/enum_param_type/oracle-tamper-root-conftest-pass",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpiigfhza6/enum_param_type"
+        }
+    ]
+}

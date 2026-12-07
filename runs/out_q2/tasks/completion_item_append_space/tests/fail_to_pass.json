@@ -1,0 +1,8 @@
+[
+  "tests/test_feature_completion_item_append_space.py::test_completion_item_append_space_default",
+  "tests/test_feature_completion_item_append_space.py::test_completion_item_append_space_default_not_in_info",
+  "tests/test_feature_completion_item_append_space.py::test_completion_item_append_space_false",
+  "tests/test_feature_completion_item_append_space.py::test_completion_item_append_space_not_in_info_other_kwargs_preserved",
+  "tests/test_feature_completion_item_append_space.py::test_completion_item_append_space_true_explicit",
+  "tests/test_feature_completion_item_append_space.py::test_completion_item_append_space_with_other_params"
+]

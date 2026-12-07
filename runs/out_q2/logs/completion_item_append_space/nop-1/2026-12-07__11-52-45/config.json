@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q2/logs/completion_item_append_space/nop-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/runs/out_q2/tasks/completion_item_append_space"
+        }
+    ]
+}

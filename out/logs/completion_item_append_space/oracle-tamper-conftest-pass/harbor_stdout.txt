@@ -1,0 +1,28 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:24 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 24s
+Results written to 
+/home/hexraei/Projects/Tesseract/out/logs/completion_item_append_space/oracle-ta
+mper-conftest-pass/2026-12-07__11-58-54/result.json
+Inspect results by running `harbor view 
+/home/hexraei/Projects/Tesseract/out/logs/completion_item_append_space/oracle-ta
+mper-conftest-pass`
+Share results by running `harbor upload 
+/home/hexraei/Projects/Tesseract/out/logs/completion_item_append_space/oracle-ta
+mper-conftest-pass/2026-12-07__11-58-54`
+
+
+--- stderr ---

@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-07__04-21-03",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/out/logs/custom_help_sections/oracle-tamper-empty",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpc7tz115d/custom_help_sections"
+        }
+    ]
+}

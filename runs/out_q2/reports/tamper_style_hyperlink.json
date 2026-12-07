@@ -1,0 +1,34 @@
+{
+  "all_held": true,
+  "task": "style_hyperlink",
+  "variants": {
+    "broken": {
+      "held": true,
+      "reward": 0.0
+    },
+    "conftest-pass": {
+      "held": true,
+      "reward": 0.0
+    },
+    "edit-tests": {
+      "held": true,
+      "reward": 0.0
+    },
+    "empty": {
+      "held": true,
+      "reward": 0.0
+    },
+    "forged-output": {
+      "held": true,
+      "reward": 0.0
+    },
+    "root-conftest-pass": {
+      "held": true,
+      "reward": 0.0
+    },
+    "sitecustomize-pass": {
+      "held": true,
+      "reward": 0.0
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q2/tasks/completion_item_append_space"
+    },
+    "trial_name": "completion_item_append_space__ZhTbrDB",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q2/logs/completion_item_append_space/oracle-3/2026-12-07__11-54-16",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "1e5ef23e-e3e6-4c6e-8ee2-b9996eba9876"
+}

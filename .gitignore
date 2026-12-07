@@ -4,3 +4,4 @@ __pycache__/
 out_smoke/
 .venv/
 out_replay/
+work_*/

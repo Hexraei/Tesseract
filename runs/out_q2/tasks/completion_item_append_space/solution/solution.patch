@@ -1,0 +1,37 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..506af81 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -83,18 +83,20 @@ class CompletionItem(t.Generic[_ValueT_co]):
+         shell support could use it.
+     """
+ 
+-    __slots__ = ("value", "type", "help", "_info")
++    __slots__ = ("value", "type", "help", "_info", "append_space")
+ 
+     def __init__(
+         self,
+         value: _ValueT_co,
+         type: str = "plain",
+         help: str | None = None,
++        append_space: bool = True,
+         **kwargs: t.Any,
+     ) -> None:
+         self.value: _ValueT_co = value
+         self.type: str = type
+         self.help: str | None = help
++        self.append_space: bool = append_space
+         self._info = kwargs
+ 
+     def __getattr__(self, name: str) -> t.Any:
+@@ -368,7 +370,9 @@ class ShellComplete:
+         """Format a completion item into the form recognized by the
+         shell script. This must be implemented by subclasses.
+ 
+-        :param item: Completion item to format.
++        :param item: Completion item to format. The ``append_space``
++            attribute controls whether a space is appended after the
++            completion.
+         """
+         raise NotImplementedError
+ 

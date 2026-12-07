@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q2/tasks/style_hyperlink"
+    },
+    "trial_name": "style_hyperlink__NYqCefM",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q2/logs/style_hyperlink/nop-1/2026-12-07__11-54-46",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "63ee5214-335c-4396-b172-6ad0f0b6b98e"
+}

@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "tag": "solve:clarity:style_hyperlink:0:0",
+ "text": "=== EDIT: src/click/_compat.py ===\n<<<<<<< ANCHOR AFTER\n_ansi_re = re.compile(r\"\\033\\[[0-?]*[ -/]*[@-~]\")\n=======\n_ansi_re = re.compile(r\"\\033\\[[0-?]*[ -/]*[@-~]\")\n# OSC 8 hyperlink escape sequence: \\x1b]8;;<url>\\x1b\\\\text\\x1b]8;;\\x1b\\\\\n_osc8_re = re.compile(r\"\\033\\]8;;[^\\x1b]*\\x1b\\\\|\\033\\]8;;\\x1b\\\\\")\n\n\ndef _make_hyperlink(url: str, text: str) -> str:\n    \"\"\"Return text wrapped in OSC 8 hyperlink escape sequences.\n\n    The format is: \\\\x1b]8;;<url>\\\\x1b\\\\\\\\text\\\\x1b]8;;\\\\x1b\\\\\\\\\n\n    :param url: The URL for the hyperlink.\n    :param text: The text to make into a hyperlink.\n    \"\"\"\n    return f\"\\033]8;;{url}\\033\\\\{text}\\033]8;;\\033\\\\\"\n>>>>>>> INSERT\n"
+}

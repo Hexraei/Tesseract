@@ -1,0 +1,119 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "Option.add_to_parser",
+        "Option.consume_value",
+        "Group.add_command",
+        "Group.parse_args"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "mutually_exclusive_options",
+      "new_symbols": [
+        "Option.mutually_exclusive",
+        "Group.mutually_exclusive_options"
+      ],
+      "summary": "Add a `mutually_exclusive` parameter to Option and a `mutually_exclusive_options` list to Group to declare options that cannot be used together in the same invocation. When conflicting options are detected during parsing, a UsageError is raised with a clear message listing the conflicting options. This enables CLI designs where options like `--quiet` and `--verbose` or `--force` and `--interactive` are logically incompatible.",
+      "title": "Mutually exclusive option groups"
+    },
+    {
+      "anchors": [
+        "ParamType",
+        "Tuple",
+        "Tuple.convert",
+        "ParamType.to_info_dict"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "mapping_param_type",
+      "new_symbols": [
+        "MappingParamType",
+        "MappingInfoDict"
+      ],
+      "summary": "Introduce `MappingParamType` that parses repeated `key=value` arguments into a dictionary. It supports `multiple=True` semantics (e.g., `--set k1=v1 --set k2=v2` becomes `{'k1': 'v1', 'k2': 'v2'}`) and optional value type coercion via a `value_type` parameter. The type implements `shell_complete` to suggest known keys when a prefix is typed.",
+      "title": "Mapping parameter type for key=value pairs"
+    },
+    {
+      "anchors": [
+        "CompletionItem",
+        "ShellComplete.format_completion",
+        "BashComplete.format_completion",
+        "ZshComplete.format_completion"
+      ],
+      "category": "shell_completion",
+      "files": [
+        "src/click/shell_completion.py"
+      ],
+      "id": "completion_item_append_space",
+      "new_symbols": [
+        "CompletionItem.append_space"
+      ],
+      "summary": "Add an `append_space` boolean field to `CompletionItem` (default `True`). When `False`, the shell completion machinery will not append a trailing space after the completed word. This is useful for completions that are prefixes (e.g., command names that accept subcommands, or path prefixes) where a space would be incorrect.",
+      "title": "Control space appending in shell completions"
+    },
+    {
+      "anchors": [
+        "style",
+        "unstyle",
+        "secho",
+        "should_strip_ansi"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/termui.py",
+        "src/click/_compat.py"
+      ],
+      "id": "style_hyperlink",
+      "new_symbols": [
+        "_make_hyperlink"
+      ],
+      "summary": "Extend `style()` with a `link` parameter that emits an OSC 8 ANSI hyperlink escape sequence (e.g., `\\x1b]8;;https://example.com\\x1b\\\\text\\x1b]8;;\\x1b\\\\`). When `link` is a URL string, the styled text becomes a clickable hyperlink in supporting terminals. `unstyle()` is updated to strip hyperlink sequences. A helper `_make_hyperlink` in `_compat.py` handles the escape sequence generation.",
+      "title": "ANSI hyperlink support in style()"
+    },
+    {
+      "anchors": [
+        "Result",
+        "Result.stdout",
+        "Result.output",
+        "CliRunner.invoke"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "result_json_property",
+      "new_symbols": [
+        "Result.json"
+      ],
+      "summary": "Add a read-only `json` property to `Result` that parses `stdout` as JSON and returns the decoded Python object. If the output is not valid JSON, it raises `json.JSONDecodeError` with a message that includes the raw output. This simplifies testing commands that offer `--json` output formats.",
+      "title": "JSON parsing helper on test Result"
+    },
+    {
+      "anchors": [
+        "Option.get_help_record",
+        "Command.format_options",
+        "HelpFormatter.write_dl",
+        "HelpFormatter.section"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/core.py",
+        "src/click/formatting.py"
+      ],
+      "id": "option_help_group",
+      "new_symbols": [
+        "Option.help_group",
+        "HelpFormatter.write_option_group"
+      ],
+      "summary": "Add a `help_group` string parameter to Option. Options sharing the same `help_group` are rendered together under a dedicated heading in the help output. The HelpFormatter gains a `write_option_group` method that uses the existing `section` context manager to create visually separated groups, making long option lists more navigable.",
+      "title": "Option help groups for organized help output"
+    }
+  ],
+  "rejected": []
+}

@@ -12,7 +12,7 @@ BASE_TAG = REPO["tag"]        # release tag used as the starting commit
 LICENSE = REPO["license"]
 CATEGORIES = REPO["categories"]
 N_TASKS = int(os.environ.get("TF_N_TASKS", "5"))    # how many tasks to pick from the proposals
-WORK = ROOT / "work"          # clone of the repository and scratch worktrees (not committed)
+WORK = Path(os.environ.get("TF_WORK", ROOT / "work"))          # clone of the repository and scratch worktrees (not committed)
 # TF_OUT: separate output dir, e.g. for a parallel run. Holds generated Harbor tasks, logs and reports (committed as sample output).
 OUT = Path(os.environ.get("TF_OUT", ROOT / "out"))
 CACHE = ROOT / "cache"        # recorded model responses, so a run can be replayed without a key
