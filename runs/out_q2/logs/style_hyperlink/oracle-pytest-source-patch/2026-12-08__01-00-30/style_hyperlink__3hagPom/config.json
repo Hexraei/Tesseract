@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpr_y_rq7a/style_hyperlink"
+    },
+    "trial_name": "style_hyperlink__3hagPom",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q2/logs/style_hyperlink/oracle-pytest-source-patch/2026-12-08__01-00-30",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "38064a2b-7a91-455c-ae72-b8aad8458e7b"
+}

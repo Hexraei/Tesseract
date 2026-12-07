@@ -24,7 +24,7 @@
       "exit": 0,
       "log": "/home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-3",
       "reward": 1.0,
-      "seconds": 37
+      "seconds": 39
     }
   ],
   "oracle_stable": true,

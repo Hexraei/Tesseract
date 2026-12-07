@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "runs/out_q3/tasks/option_aliases"
+    },
+    "trial_name": "option_aliases__Ri66FnT",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/nop-1/2026-12-08__00-43-13",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a5cd5012-407e-4465-82a9-1f491bf05cb0"
+}

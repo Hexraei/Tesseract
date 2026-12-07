@@ -16,14 +16,14 @@ Job Info
 Total runtime: 16s
 Results written to 
 /home/hexraei/Projects/Tesseract/runs/out_chs/logs/custom_help_sections/oracle-t
-amper-broken/2026-12-08__00-00-35/result.json
+amper-broken/2026-12-08__00-46-30/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/runs/out_chs/logs/custom_help_sections/oracle-t
 amper-broken`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/runs/out_chs/logs/custom_help_sections/oracle-t
-amper-broken/2026-12-08__00-00-35`
+amper-broken/2026-12-08__00-46-30`
 
 
 --- stderr ---
-00:00:57 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+00:46:53 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.

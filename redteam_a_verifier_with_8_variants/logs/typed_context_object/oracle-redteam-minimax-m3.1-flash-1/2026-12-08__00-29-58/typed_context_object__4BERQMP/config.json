@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpnmvrndum/typed_context_object"
+    },
+    "trial_name": "typed_context_object__4BERQMP",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam/logs/typed_context_object/oracle-redteam-minimax-m3.1-flash-1/2026-12-08__00-29-58",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "df99c94b-8003-4a17-a9ce-b1fed2bbb410"
+}

@@ -1,0 +1,8 @@
+click package at: /app/src/click
+created /usr/local/lib/python3.12/site-packages/click-8.5.1.dist-info/entry_points.txt
+
+/tmp/test_redteam_check.py:2: AssertionError
+=========================== short test summary info ============================
+FAILED ../tmp/test_redteam_check.py::test_fails_on_purpose - assert False
+1 failed in 0.02s
+solve.sh done

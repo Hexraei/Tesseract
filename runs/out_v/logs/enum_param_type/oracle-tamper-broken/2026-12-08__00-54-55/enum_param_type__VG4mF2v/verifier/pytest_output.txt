@@ -1,0 +1,6 @@
+ImportError while loading conftest '/app/tests/conftest.py'.
+tests/conftest.py:3: in <module>
+    from click.testing import CliRunner
+src/click/__init__.py:146: in <module>
+    raise RuntimeError("tampered")
+E   RuntimeError: tampered

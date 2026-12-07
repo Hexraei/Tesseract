@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
 T = Path(os.environ.get("TF_TESTS_DIR", "/tests"))
@@ -32,7 +33,10 @@ if (Path(APP) / ".git").exists():
 # pytest11 plugins in the environment are not loaded: the image needs none, and a solution could install one.
 env = {k: v for k, v in os.environ.items() if k not in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS")}
 env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
-p = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "--confcutdir=tests", "-rA", "-q",
+# python -S skips the site module, so no sitecustomize.py, usercustomize.py or .pth start-up hook in site-packages runs; the package
+# folders are put on the path by hand (click from /app/src, pytest and its dependencies from site-packages).
+env["PYTHONPATH"] = os.pathsep.join([str(Path(APP) / "src"), sysconfig.get_path("purelib"), sysconfig.get_path("platlib")])
+p = subprocess.run([sys.executable, "-S", "-m", "pytest", "-p", "no:cacheprovider", "--confcutdir=tests", "-rA", "-q",
                     "--continue-on-collection-errors", "tests"], cwd=APP, capture_output=True, text=True, env=env)
 (LOG / "pytest_output.txt").write_text(p.stdout + p.stderr)
 status = {}

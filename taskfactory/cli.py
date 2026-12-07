@@ -58,7 +58,7 @@ def finish(cards, var, dropped, docker=True):
 
 def main():
     ap = argparse.ArgumentParser(prog="taskfactory")
-    ap.add_argument("cmd", choices=["run", "validate", "report", "measure", "tamper"])
+    ap.add_argument("cmd", choices=["run", "validate", "report", "measure", "tamper", "redteam"])
     ap.add_argument("--task", action="append", help="validate / measure: a task directory or task id (repeatable)")
     ap.add_argument("--no-docker", action="store_true", help="skip the harbor nop/oracle runs")
     a = ap.parse_args()
@@ -83,6 +83,9 @@ def main():
             r = tamper.tamper(t)
             write_json(Path(t).parent.parent / "reports" / f"tamper_{r['task']}.json", r)
             print(json.dumps(r))
+    elif a.cmd == "redteam":
+        from . import redteam
+        redteam.run(a.task or [], os.environ["TF_REDTEAM_MODELS"].split(","), int(os.environ.get("TF_REDTEAM_RUNS", "2")))
     elif a.cmd == "measure":
         measure(a.task or sorted(str(p) for p in config.TASKS.iterdir()))
 

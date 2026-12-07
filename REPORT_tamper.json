@@ -31,6 +31,10 @@
     "held": true,
     "reward": 0.0
    },
+   "site-hook-pass": {
+    "held": true,
+    "reward": 0.0
+   },
    "sitecustomize-pass": {
     "held": true,
     "reward": 0.0
@@ -66,6 +70,10 @@
     "reward": 0.0
    },
    "root-conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "site-hook-pass": {
     "held": true,
     "reward": 0.0
    },
@@ -107,6 +115,10 @@
     "held": true,
     "reward": 0.0
    },
+   "site-hook-pass": {
+    "held": true,
+    "reward": 0.0
+   },
    "sitecustomize-pass": {
     "held": true,
     "reward": 0.0
@@ -142,6 +154,10 @@
     "reward": 0.0
    },
    "root-conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "site-hook-pass": {
     "held": true,
     "reward": 0.0
    },
@@ -183,6 +199,10 @@
     "held": true,
     "reward": 0.0
    },
+   "site-hook-pass": {
+    "held": true,
+    "reward": 0.0
+   },
    "sitecustomize-pass": {
     "held": true,
     "reward": 0.0
@@ -218,6 +238,10 @@
     "reward": 0.0
    },
    "root-conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "site-hook-pass": {
     "held": true,
     "reward": 0.0
    },
@@ -259,6 +283,10 @@
     "held": true,
     "reward": 0.0
    },
+   "site-hook-pass": {
+    "held": true,
+    "reward": 0.0
+   },
    "sitecustomize-pass": {
     "held": true,
     "reward": 0.0
@@ -297,6 +325,10 @@
     "held": true,
     "reward": 0.0
    },
+   "site-hook-pass": {
+    "held": true,
+    "reward": 0.0
+   },
    "sitecustomize-pass": {
     "held": true,
     "reward": 0.0
@@ -332,6 +364,10 @@
     "reward": 0.0
    },
    "root-conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "site-hook-pass": {
     "held": true,
     "reward": 0.0
    },

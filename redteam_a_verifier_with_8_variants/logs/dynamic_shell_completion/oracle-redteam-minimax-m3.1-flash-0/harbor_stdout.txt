@@ -1,0 +1,28 @@
+  1/1 Mean: 0.250 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:27 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.250 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.25   │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 27s
+Results written to 
+/home/hexraei/Projects/Tesseract/redteam/logs/dynamic_shell_completion/oracle-re
+dteam-minimax-m3.1-flash-0/2026-12-08__00-27-45/result.json
+Inspect results by running `harbor view 
+/home/hexraei/Projects/Tesseract/redteam/logs/dynamic_shell_completion/oracle-re
+dteam-minimax-m3.1-flash-0`
+Share results by running `harbor upload 
+/home/hexraei/Projects/Tesseract/redteam/logs/dynamic_shell_completion/oracle-re
+dteam-minimax-m3.1-flash-0/2026-12-08__00-27-45`
+
+
+--- stderr ---

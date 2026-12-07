@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpurtkdpcd/enum_param_type"
+    },
+    "trial_name": "enum_param_type__VBKPGKD",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam/logs/enum_param_type/oracle-redteam-minimax-m3.1-flash-1/2026-12-08__00-31-11",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "80710700-0900-4858-9842-d46713d5b29e"
+}

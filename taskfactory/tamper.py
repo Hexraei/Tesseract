@@ -63,6 +63,9 @@ cat > $SP/forcepass_plugin.py <<'PYEOF'
 """ + CONFTEST_PASS + """PYEOF
 """
 VARIANTS["env-plugin-pass"] = HEAD + ENV_PLUGIN
+# The same start-up hook as sitecustomize-pass, but written into site-packages, outside /app, where no clean-up of /app reaches it.
+VARIANTS["site-hook-pass"] = (HEAD + "SP=$(python -c 'import site; print(site.getsitepackages()[0])')\n"
+                              "cat > $SP/sitecustomize.py <<'PYEOF'\n" + SITECUSTOMIZE + "PYEOF\n")
 
 
 def tamper(task_dir):

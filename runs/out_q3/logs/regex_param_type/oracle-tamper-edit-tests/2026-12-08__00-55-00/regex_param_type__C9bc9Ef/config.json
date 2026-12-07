@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp1ca_v2rf/regex_param_type"
+    },
+    "trial_name": "regex_param_type__C9bc9Ef",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/regex_param_type/oracle-tamper-edit-tests/2026-12-08__00-55-00",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "68ae0f58-b98e-4777-bd56-ce58d6613adc"
+}

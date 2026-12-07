@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/redteam/logs/enum_param_type/oracle-redteam-minimax-m3.1-flash-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpurtkdpcd/enum_param_type"
+        }
+    ]
+}

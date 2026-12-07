@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp4cwkldgs/dynamic_shell_completion"
+    },
+    "trial_name": "dynamic_shell_completion__XjXtVqg",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-tamper-env-plugin-pass/2026-12-08__00-41-53",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "7a37ebb9-4417-4402-a8a4-1a204b7959eb"
+}

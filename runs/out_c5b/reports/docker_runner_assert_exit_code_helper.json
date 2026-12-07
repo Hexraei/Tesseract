@@ -3,7 +3,7 @@
     "exit": 0,
     "log": "/home/hexraei/Projects/Tesseract/runs/out_c5b/logs/runner_assert_exit_code_helper/nop-1",
     "reward": 0.0,
-    "seconds": 37
+    "seconds": 42
   },
   "nop_ok": true,
   "oracle_ok": true,
@@ -18,13 +18,13 @@
       "exit": 0,
       "log": "/home/hexraei/Projects/Tesseract/runs/out_c5b/logs/runner_assert_exit_code_helper/oracle-2",
       "reward": 1.0,
-      "seconds": 44
+      "seconds": 36
     },
     {
       "exit": 0,
       "log": "/home/hexraei/Projects/Tesseract/runs/out_c5b/logs/runner_assert_exit_code_helper/oracle-3",
       "reward": 1.0,
-      "seconds": 44
+      "seconds": 42
     }
   ],
   "oracle_stable": true,

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpj9k7sckn/dynamic_shell_completion"
+    },
+    "trial_name": "dynamic_shell_completion__F6qXURr",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-tamper-site-hook-pass/2026-12-08__00-42-32",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "36b01986-4afd-4a92-9a84-a32136007258"
+}

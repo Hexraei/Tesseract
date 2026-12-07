@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpazi1jdle/dynamic_shell_completion"
+    },
+    "trial_name": "dynamic_shell_completion__ryVJ9BV",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam/logs/dynamic_shell_completion/oracle-redteam-minimax-m3.1-flash-0/2026-12-08__00-27-45",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "6aca1158-09d6-4ae9-b0f0-99ebf8d33779"
+}
