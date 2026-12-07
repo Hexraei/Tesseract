@@ -1,0 +1,108 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "format_filename",
+        "get_app_dir"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/utils.py"
+      ],
+      "id": "truncate_text_helper",
+      "new_symbols": [
+        "truncate_text"
+      ],
+      "summary": "Add a `truncate_text(text, width, ellipsis='...')` helper that truncates a string to a given visual width, correctly handling wide Unicode characters and grapheme clusters. The function returns the original string if it fits, otherwise it cuts at the nearest grapheme boundary and appends the ellipsis. This is useful for formatting table columns, progress bars, and truncated file paths in help text.",
+      "title": "Unicode-aware text truncation with ellipsis"
+    },
+    {
+      "anchors": [
+        "confirm",
+        "prompt"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/termui.py"
+      ],
+      "id": "confirm_custom_choices_parameter",
+      "new_symbols": [
+        "yes_choices",
+        "no_choices"
+      ],
+      "summary": "Add `yes_choices` and `no_choices` keyword arguments to `confirm`, each accepting an iterable of strings (default `('y', 'yes')` and `('n', 'no')`). The prompt displays the first item of each as the hint (e.g., `[Y/n]`), and input is matched case-insensitively against the full sets. This supports localized or domain-specific confirmations (e.g., `['o', 'oui']` / `['n', 'non']`) without subclassing.",
+      "title": "Custom affirmative/negative choices for confirm"
+    },
+    {
+      "anchors": [
+        "get_app_dir"
+      ],
+      "category": "context_feature",
+      "files": [
+        "src/click/utils.py"
+      ],
+      "id": "get_cache_dir_helper",
+      "new_symbols": [
+        "get_cache_dir"
+      ],
+      "summary": "Add a `get_cache_dir(app_name, *, force_posix=False)` function that returns a platform-appropriate cache directory following the XDG Base Directory Specification on Linux (`$XDG_CACHE_HOME` or `~/.cache`), `~/Library/Caches` on macOS, and `Local\\Cache` on Windows. It mirrors the existing `get_app_dir` API but targets cache storage rather than config/data, enabling tools to store transient data without polluting config directories.",
+      "title": "XDG-compliant cache directory resolver"
+    },
+    {
+      "anchors": [
+        "format_filename",
+        "make_str"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/utils.py"
+      ],
+      "id": "format_file_size_helper",
+      "new_symbols": [
+        "format_file_size",
+        "parse_file_size"
+      ],
+      "summary": "Add `format_file_size(size, *, binary=False)` to render byte counts as human-readable strings (e.g., `1.5 MB` or `1.5 MiB` when `binary=True`), and `parse_file_size(text, *, binary=False)` to parse such strings back to integers. Both support SI (k, M, G) and IEC (Ki, Mi, Gi) units, handle whitespace and case insensitively, and raise `BadParameter` on invalid input, making them suitable for `click.Option` type callbacks.",
+      "title": "Human-readable file size formatting and parsing"
+    },
+    {
+      "anchors": [
+        "echo",
+        "make_str"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/utils.py"
+      ],
+      "id": "normalize_output_for_testing_helper",
+      "new_symbols": [
+        "normalize_output_for_testing"
+      ],
+      "summary": "Add `normalize_output_for_testing(text, *, strip_ansi=True, normalize_line_endings=True, collapse_spaces=False)` to produce deterministic output for snapshot testing. It optionally strips ANSI escape sequences, converts all line endings to `\\n`, and can collapse runs of whitespace. This helps tests compare `CliRunner` output across platforms and color modes without flakiness.",
+      "title": "Normalize CLI output for stable test assertions"
+    },
+    {
+      "anchors": [
+        "make_str",
+        "echo"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/utils.py"
+      ],
+      "id": "split_option_args_helper",
+      "new_symbols": [
+        "split_option_args"
+      ],
+      "summary": "Add `split_option_args(args)` that takes an iterable of command-line tokens and splits any `--opt=value` or `-o=value` forms into separate `('--opt', 'value')` or `('-o', 'value')` pairs, leaving other tokens unchanged. This mirrors the parser's internal splitting logic and helps custom parameter types or callbacks pre-process raw argv before Click's parser runs, without duplicating parsing rules.",
+      "title": "Split option strings into name/value pairs"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "prompt_validator_parameter",
+      "reason": "existing symbols [('validator', '8.5.1')]"
+    }
+  ]
+}

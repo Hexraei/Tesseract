@@ -22,6 +22,7 @@ The command line and console log of each run are in `../run_logs/`.
 | format_file_size | `runs/out_q5b/tasks/format_file_size` |
 | hinted_click_exception | `runs/out_q5a/tasks/hinted_click_exception` |
 | case_insensitive_choice_type | `runs/out_q5a/tasks/case_insensitive_choice_type` |
+| option_default_factory | `runs/out_q5d/tasks/option_default_factory` |
 | deprecated_command_decorator | `runs/out_q5a/tasks/deprecated_command_decorator` |
 
 Every other folder here is a run whose candidates were dropped, or passed Harbor but failed one of our own gates; `../REPORT.md` lists each candidate with its reason.

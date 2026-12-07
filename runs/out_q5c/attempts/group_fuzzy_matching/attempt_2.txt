@@ -1,0 +1,403 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_ambiguous_raises_error, tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_case_sensitive, tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_disabled_by_default, tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_enabled_distance_two, tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_enabled_single_match, tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_exact_match_priority, tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_no_close_match_returns_none, tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_subcommand_group
+                                    [100%]
+=================================== FAILURES ===================================
+___________________ test_fuzzy_match_ambiguous_raises_error ____________________
+tests/test_feature_group_fuzzy_matching.py:86: in test_fuzzy_match_ambiguous_raises_error
+    @Group(fuzzy_match=True)
+     ^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1684: in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1571: in main
+    args = list(args)
+           ^^^^^^^^^^
+E   TypeError: 'function' object is not iterable
+_______________________ test_fuzzy_match_case_sensitive ________________________
+tests/test_feature_group_fuzzy_matching.py:158: in test_fuzzy_match_case_sensitive
+    @Group(fuzzy_match=True)
+     ^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1684: in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1571: in main
+    args = list(args)
+           ^^^^^^^^^^
+E   TypeError: 'function' object is not iterable
+_____________________ test_fuzzy_match_disabled_by_default _____________________
+tests/test_feature_group_fuzzy_matching.py:8: in test_fuzzy_match_disabled_by_default
+    @Group()
+     ^^^^^^^
+src/click/core.py:1684: in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1571: in main
+    args = list(args)
+           ^^^^^^^^^^
+E   TypeError: 'function' object is not iterable
+____________________ test_fuzzy_match_enabled_distance_two _____________________
+tests/test_feature_group_fuzzy_matching.py:63: in test_fuzzy_match_enabled_distance_two
+    @Group(fuzzy_match=True)
+     ^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1684: in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1571: in main
+    args = list(args)
+           ^^^^^^^^^^
+E   TypeError: 'function' object is not iterable
+____________________ test_fuzzy_match_enabled_single_match _____________________
+tests/test_feature_group_fuzzy_matching.py:35: in test_fuzzy_match_enabled_single_match
+    @Group(fuzzy_match=True)
+     ^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1684: in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1571: in main
+    args = list(args)
+           ^^^^^^^^^^
+E   TypeError: 'function' object is not iterable
+____________________ test_fuzzy_match_exact_match_priority _____________________
+tests/test_feature_group_fuzzy_matching.py:134: in test_fuzzy_match_exact_match_priority
+    @Group(fuzzy_match=True)
+     ^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1684: in __call__
+    return self.main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1571: in main
+    args = list(args)
+           ^^^^^^^^^^
+E   TypeError: 'function' object is not iterable
+=========================== short test summary info ============================
+FAILED tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_ambiguous_raises_error
+FAILED tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_case_sensitive
+FAILED tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_disabled_by_default
+FAILED tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_enabled_distance_two
+FAILED tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_enabled_single_match
+FAILED tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_exact_match_priority
+6 failed in 0.25s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `fuzzy_match` parameter to the `Group` class. When `fuzzy_match=True`, the `get_command` method should perform fuzzy matching on command names using a simple edit-distance algorithm (Levenshtein distance). If the input command name doesn't match exactly, find the closest command name(s) with edit distance ≤ 2. If there's exactly one close match, return that command. If there are multiple equally close matches (ambiguous), raise a `UsageError` listing the candidates. If no close match exists, return `None` (preserving existing behavior for no match). The matched command name is used for invocation. The feature must be backwards compatible (default `fuzzy_match=False`).
+
+=== EDIT: src/click/core.py ===
+<<<<<<< ANCHOR AFTER
+_HELP_OPTION_STORAGE_NAME = "_click_default_help"
+=======
+
+
+def _levenshtein_distance(s1: str, s2: str, max_distance: int = 2) -> int:
+    """Calculate Levenshtein distance between two strings with early exit.
+    
+    Returns the edit distance, or max_distance + 1 if the distance exceeds max_distance.
+    """
+    if len(s1) < len(s2):
+        s1, s2 = s2, s1
+    
+    if len(s2) == 0:
+        return len(s1)
+    
+    if len(s1) - len(s2) > max_distance:
+        return max_distance + 1
+    
+    previous_row = list(range(len(s2) + 1))
+    for i, c1 in enumerate(s1):
+        current_row = [i + 1]
+        min_in_row = current_row[0]
+        for j, c2 in enumerate(s2):
+            insertions = previous_row[j + 1] + 1
+            deletions = current_row[j] + 1
+            substitutions = previous_row[j] + (c1 != c2)
+            current_row.append(min(insertions, deletions, substitutions))
+            min_in_row = min(min_in_row, current_row[-1])
+        if min_in_row > max_distance:
+            return max_distance + 1
+        previous_row = current_row
+    
+    return previous_row[-1]
+>>>>>>> INSERT
+
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Group.__init__
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.Mapping[str, Command] | cabc.Sequence[Command] | None = None,
+        **attrs: t.Any,
+    ) -> None:
+        self.chain = attrs.pop("chain", False)
+        self.result_callback = attrs.pop("result_callback", None)
+        self.invoke_without_command = attrs.pop("invoke_without_command", False)
+        self.no_args_is_help = attrs.pop("no_args_is_help", False)
+        self.ignore_unknown_options = attrs.pop("ignore_unknown_options", False)
+        self.fuzzy_match = attrs.pop("fuzzy_match", False)
+        super().__init__(name, **attrs)
+        self.commands: dict[str, Command] = {}
+        if commands:
+            if isinstance(commands, cabc.Mapping):
+                self.commands.update(commands)
+            else:
+                for command in commands:
+                    self.add_command(command)
+>>>>>>> END
+
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Group.get_command
+    def get_command(self, ctx: Context, cmd_name: str) -> Command | None:
+        """Given a context and a command name, this returns a :class:`Command`
+        object if it exists or returns ``None``.
+        
+        If ``fuzzy_match`` is enabled and no exact match is found, performs
+        fuzzy matching using Levenshtein distance (max distance 2). If exactly
+        one close match is found, returns that command. If multiple equally
+        close matches are found, raises a ``UsageError`` listing the candidates.
+        """
+        # Try exact match first
+        command = self.commands.get(cmd_name)
+        if command is not None:
+            return command
+        
+        # If fuzzy matching is disabled, return None
+        if not self.fuzzy_match:
+            return None
+        
+        # Find closest matches using Levenshtein distance
+        max_distance = 2
+        best_distance = max_distance + 1
+        best_matches: list[str] = []
+        
+        for name in self.commands:
+            distance = _levenshtein_distance(cmd_name, name, max_distance)
+            if distance <= max_distance:
+                if distance < best_distance:
+                    best_distance = distance
+                    best_matches = [name]
+                elif distance == best_distance:
+                    best_matches.append(name)
+        
+        if not best_matches:
+            return None
+        
+        if len(best_matches) > 1:
+            # Ambiguous match
+            candidates = ", ".join(sorted(best_matches))
+            raise UsageError(
+                f"Ambiguous command '{cmd_name}'. Did you mean one of: {candidates}?",
+                ctx,
+            )
+        
+        # Single best match
+        return self.commands[best_matches[0]]
+>>>>>>> END
+
+=== TEST FILE ===
+import pytest
+from click import Group, Command, UsageError
+from click.testing import CliRunner
+
+
+def test_fuzzy_match_disabled_by_default():
+    """Test that fuzzy_match is False by default and exact matching works."""
+    @Group()
+    def cli():
+        pass
+    
+    @cli.command()
+    def install():
+        """Install packages."""
+        pass
+    
+    @cli.command()
+    def uninstall():
+        """Uninstall packages."""
+        pass
+    
+    runner = CliRunner()
+    # Exact match works
+    result = runner.invoke(cli, ["install"])
+    assert result.exit_code == 0
+    
+    # Typo without fuzzy_match returns error (NoSuchCommand)
+    result = runner.invoke(cli, ["instal"])
+    assert result.exit_code != 0
+    assert "No such command" in result.output or "instal" in result.output
+
+
+def test_fuzzy_match_enabled_single_match():
+    """Test fuzzy matching finds a single close match."""
+    @Group(fuzzy_match=True)
+    def cli():
+        pass
+    
+    @cli.command()
+    def install():
+        """Install packages."""
+        pass
+    
+    @cli.command()
+    def uninstall():
+        """Uninstall packages."""
+        pass
+    
+    runner = CliRunner()
+    # Typo 'instal' -> 'install' (distance 1)
+    result = runner.invoke(cli, ["instal"])
+    assert result.exit_code == 0
+    assert "Install packages" in result.output
+    
+    # Typo 'uninstal' -> 'uninstall' (distance 1)
+    result = runner.invoke(cli, ["uninstal"])
+    assert result.exit_code == 0
+    assert "Uninstall packages" in result.output
+
+
+def test_fuzzy_match_enabled_distance_two():
+    """Test fuzzy matching works with edit distance 2."""
+    @Group(fuzzy_match=True)
+    def cli():
+        pass
+    
+    @cli.command()
+    def configure():
+        """Configure settings."""
+        pass
+    
+    @cli.command()
+    def build():
+        """Build project."""
+        pass
+    
+    runner = CliRunner()
+    # 'buidl' -> 'build' (transpose = distance 2)
+    result = runner.invoke(cli, ["buidl"])
+    assert result.exit_code == 0
+    assert "Build project" in result.output
+
+
+def test_fuzzy_match_ambiguous_raises_error():
+    """Test that ambiguous matches raise UsageError with candidates."""
+    @Group(fuzzy_match=True)
+    def cli():
+        pass
+    
+    @cli.command()
+    def install():
+        """Install packages."""
+        pass
+    
+    @cli.command()
+    def instantiate():
+        """Instantiate something."""
+        pass
+    
+    @cli.command()
+    def instell():
+        """Install something else."""
+        pass
+    
+    runner = CliRunner()
+    # 'instal' -> 'install' (distance 1) and 'instell' (distance 1) - ambiguous!
+    result = runner.invoke(cli, ["instal"])
+    assert result.exit_code != 0
+    assert "Ambiguous command" in result.output
+    assert "install" in result.output
+    assert "instell" in result.output
+
+
+def test_fuzzy_match_no_close_match_returns_none():
+    """Test that no close match returns None (preserves NoSuchCommand behavior)."""
+    @Group(fuzzy_match=True)
+    def cli():
+        pass
+    
+    @cli.command()
+    def install():
+        """Install packages."""
+        pass
+    
+    runner = CliRunner()
+    # 'foo' is far from 'install' (distance > 2)
+    result = runner.invoke(cli, ["foo"])
+    assert result.exit_code != 0
+    assert "No such command" in result.output or "foo" in result.output
+
+
+def test_fuzzy_match_exact_match_priority():
+    """Test that exact matches take priority over fuzzy matches."""
+    @Group(fuzzy_match=True)
+    def cli():
+        pass
+    
+    @cli.command()
+    def install():
+        """Install packages."""
+        pass
+    
+    @cli.command()
+    def instal():
+        """Legacy install."""
+        pass
+    
+    runner = CliRunner()
+    # Exact match 'instal' should run 'instal' command, not fuzzy-match to 'install'
+    result = runner.invoke(cli, ["instal"])
+    assert result.exit_code == 0
+    assert "Legacy install" in result.output
+    assert "Install packages" not in result.output
+
+
+def test_fuzzy_match_case_sensitive():
+    """Test that fuzzy matching is case-sensitive."""
+    @Group(fuzzy_match=True)
+    def cli():
+        pass
+    
+    @cli.command()
+    def Install():
+        """Install with capital I."""
+        pass
+    
+    runner = CliRunner()
+    # 'install' (lowercase) vs 'Install' (capital) - distance 1
+    result = runner.invoke(cli, ["install"])
+    assert result.exit_code == 0
+    assert "Install with capital I" in result.output
+
+
+def test_fuzzy_match_subcommand_group():
+    """Test fuzzy matching works with nested command groups."""
+    @Group(fuzzy_match=True)
+    def cli():
+        pass
+    
+    @cli.group(fuzzy_match=True)
+    def config():
+        """Configuration commands."""
+        pass
+    
+    @config.command()
+    def set_value():
+        """Set a config value."""
+        pass
+    
+    @config.command()
+    def get_value():
+        """Get a config value."""
+        pass
+    
+    runner = CliRunner()
+    # Test fuzzy match on subcommand
+    result = runner.invoke(cli, ["config", "set"])
+    assert result.exit_code == 0
+    assert "Set a config value" in result.output
+    
+    # Test fuzzy match on parent group
+    result = runner.invoke(cli, ["conf", "get"])
+    assert result.exit_code == 0
+    assert "Get a config value" in result.output
+
+=== END ===
+

@@ -1,0 +1,504 @@
+RESULT: rejected
+
+edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0)
+The first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:
+--- exact text of line 345 ---
+    def __init__(
+        self,
+        command: Command,
+        parent: Context | None = None,
+--- exact text of line 345 ---
+    def __init__(
+        self,
+        command: Command,
+        parent: Context | None = None,
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `pass_context_to_result_callback` parameter to the `Group` class. When set to `True`, the result callback registered via `@group.result_callback()` will receive the `Context` object as its first argument, followed by the result value and then the context parameters. This allows the callback to inspect or modify context state (e.g., exit codes, resources) before the final return value is determined.
+
+The parameter should be added to `Group.__init__` with a default of `False` for backwards compatibility. The `result_callback` decorator's docstring should be updated to document this behavior. The `invoke` method should pass the context when the flag is enabled.
+
+=== EDIT: src/click/core.py ===
+<<<<<<< SEARCH
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.Mapping[str, Command] | cabc.Iterable[Command] | None = None,
+        **attrs: t.Any,
+    ) -> None:
+        super().__init__(name, **attrs)
+        self.commands = commands or {}
+        self.chain = attrs.pop("chain", False)
+        self.invoke_without_command = attrs.pop("invoke_without_command", False)
+        self.result_callback: t.Callable[..., t.Any] | None = None
+        self._result_callback: t.Callable[..., t.Any] | None = None
+=======
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.Mapping[str, Command] | cabc.Iterable[Command] | None = None,
+        **attrs: t.Any,
+    ) -> None:
+        super().__init__(name, **attrs)
+        self.commands = commands or {}
+        self.chain = attrs.pop("chain", False)
+        self.invoke_without_command = attrs.pop("invoke_without_command", False)
+        self.pass_context_to_result_callback = attrs.pop(
+            "pass_context_to_result_callback", False
+        )
+        self.result_callback: t.Callable[..., t.Any] | None = None
+        self._result_callback: t.Callable[..., t.Any] | None = None
+>>>>>>> REPLACE
+=== EDIT: src/click/core.py ===
+<<<<<<< SEARCH
+    def result_callback(self, replace: bool = False) -> t.Callable[[F], F]:
+        """Adds a result callback to the command.  By default if a
+        result callback is already registered this will chain them but
+        this can be disabled with the `replace` parameter.  The result
+        callback is invoked with the return value of the subcommand
+        (or the list of return values from all subcommands if chaining
+        is enabled) as well as the parameters as they would be passed
+        to the main callback.
+
+        Example::
+
+            @click.group()
+            @click.option('-i', '--input', default=23)
+            def cli(input):
+                return 42
+
+            @cli.result_callback()
+            def process_result(result, input):
+                return result + input
+
+        :param replace: if set to `True` an already existing result
+                        callback will be removed.
+
+        .. versionchanged:: 8.0
+            Renamed from ``resultcallback``.
+
+        .. versionadded:: 3.0
+        """
+
+        def decorator(f: F) -> F:
+            old_callback = self._result_callback
+
+            if old_callback is None or replace:
+                self._result_callback = f
+                return f
+
+            def function(value: t.Any, /, *args: t.Any, **kwargs: t.Any) -> t.Any:
+                inner = old_callback(value, *args, **kwargs)
+                return f(inner, *args, **kwargs)
+
+            self._result_callback = rv = update_wrapper(t.cast(F, function), f)
+            return rv  # type: ignore[return-value]
+
+        return decorator
+=======
+    def result_callback(self, replace: bool = False) -> t.Callable[[F], F]:
+        """Adds a result callback to the command.  By default if a
+        result callback is already registered this will chain them but
+        this can be disabled with the `replace` parameter.  The result
+        callback is invoked with the return value of the subcommand
+        (or the list of return values from all subcommands if chaining
+        is enabled) as well as the parameters as they would be passed
+        to the main callback.
+
+        If the group was created with `pass_context_to_result_callback=True`,
+        the callback receives the `Context` as its first argument.
+
+        Example::
+
+            @click.group()
+            @click.option('-i', '--input', default=23)
+            def cli(input):
+                return 42
+
+            @cli.result_callback()
+            def process_result(result, input):
+                return result + input
+
+        Example with context::
+
+            @click.group(pass_context_to_result_callback=True)
+            @click.option('-i', '--input', default=23)
+            def cli(input):
+                return 42
+
+            @cli.result_callback()
+            def process_result(ctx, result, input):
+                ctx.exit_code = 0
+                return result + input
+
+        :param replace: if set to `True` an already existing result
+                        callback will be removed.
+
+        .. versionchanged:: 8.0
+            Renamed from ``resultcallback``.
+
+        .. versionadded:: 3.0
+        """
+
+        def decorator(f: F) -> F:
+            old_callback = self._result_callback
+
+            if old_callback is None or replace:
+                self._result_callback = f
+                return f
+
+            def function(value: t.Any, /, *args: t.Any, **kwargs: t.Any) -> t.Any:
+                inner = old_callback(value, *args, **kwargs)
+                return f(inner, *args, **kwargs)
+
+            self._result_callback = rv = update_wrapper(t.cast(F, function), f)
+            return rv  # type: ignore[return-value]
+
+        return decorator
+>>>>>>> REPLACE
+=== EDIT: src/click/core.py ===
+<<<<<<< SEARCH
+    def invoke(self, ctx: Context) -> t.Any:
+        def _process_result(value: t.Any) -> t.Any:
+            if self._result_callback is not None:
+                value = ctx.invoke(self._result_callback, value, **ctx.params)
+            return value
+
+        if not ctx._protected_args:
+            if self.invoke_without_command:
+                # No subcommand was invoked, so the result callback is
+                # invoked with the group return value for regular
+                # groups, or an empty list for chained groups.
+                with ctx:
+                    rv = super().invoke(ctx)
+                    return _process_result([] if self.chain else rv)
+            ctx.fail(_("Missing command."))
+
+        # Fetch args back out
+        args = [*ctx._protected_args, *ctx.args]
+        ctx.args = []
+        ctx._protected_args = []
+
+        # If we're not in chain mode, we only allow the invocation of a
+        # single command but we also inform the current context about the
+        # name of the command to invoke.
+        if not self.chain:
+            # Make sure the context is entered so we do not clean up
+            # resources until the result processor has worked.
+            with ctx:
+                cmd_name, cmd, args = self.resolve_command(ctx, args)
+                assert cmd is not None
+                ctx.invoked_subcommand = cmd_name
+                super().invoke(ctx)
+                sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
+                with sub_ctx:
+                    return _process_result(sub_ctx.command.invoke(sub_ctx))
+
+        # In chain mode we create the contexts step by step, but after the
+        # base command has been invoked.  Because at that point we do not
+        # know the subcommands yet, the invoked subcommand attribute is
+        # set to ``*`` to inform the command that subcommands are executed
+        # but nothing else.
+        with ctx:
+            ctx.invoked_subcommand = "*" if args else None
+            super().invoke(ctx)
+
+            # Otherwise we make every single context and invoke them in a
+            # chain.  In that case the return value to the result processor
+            # is the list of all invoked subcommand's results.
+            contexts = []
+            while args:
+                cmd_name, cmd, args = self.resolve_command(ctx, args)
+                assert cmd is not None
+                sub_ctx = cmd.make_context(
+                    cmd_name,
+                    args,
+                    parent=ctx,
+                    allow_extra_args=True,
+                    allow_interspersed_args=False,
+                )
+                contexts.append(sub_ctx)
+                args, sub_ctx.args = sub_ctx.args, []
+
+            rv = []
+            for sub_ctx in contexts:
+                with sub_ctx:
+                    rv.append(sub_ctx.command.invoke(sub_ctx))
+            return _process_result(rv)
+=======
+    def invoke(self, ctx: Context) -> t.Any:
+        def _process_result(value: t.Any) -> t.Any:
+            if self._result_callback is not None:
+                if self.pass_context_to_result_callback:
+                    value = ctx.invoke(self._result_callback, ctx, value, **ctx.params)
+                else:
+                    value = ctx.invoke(self._result_callback, value, **ctx.params)
+            return value
+
+        if not ctx._protected_args:
+            if self.invoke_without_command:
+                # No subcommand was invoked, so the result callback is
+                # invoked with the group return value for regular
+                # groups, or an empty list for chained groups.
+                with ctx:
+                    rv = super().invoke(ctx)
+                    return _process_result([] if self.chain else rv)
+            ctx.fail(_("Missing command."))
+
+        # Fetch args back out
+        args = [*ctx._protected_args, *ctx.args]
+        ctx.args = []
+        ctx._protected_args = []
+
+        # If we're not in chain mode, we only allow the invocation of a
+        # single command but we also inform the current context about the
+        # name of the command to invoke.
+        if not self.chain:
+            # Make sure the context is entered so we do not clean up
+            # resources until the result processor has worked.
+            with ctx:
+                cmd_name, cmd, args = self.resolve_command(ctx, args)
+                assert cmd is not None
+                ctx.invoked_subcommand = cmd_name
+                super().invoke(ctx)
+                sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
+                with sub_ctx:
+                    return _process_result(sub_ctx.command.invoke(sub_ctx))
+
+        # In chain mode we create the contexts step by step, but after the
+        # base command has been invoked.  Because at that point we do not
+        # know the subcommands yet, the invoked subcommand attribute is
+        # set to ``*`` to inform the command that subcommands are executed
+        # but nothing else.
+        with ctx:
+            ctx.invoked_subcommand = "*" if args else None
+            super().invoke(ctx)
+
+            # Otherwise we make every single context and invoke them in a
+            # chain.  In that case the return value to the result processor
+            # is the list of all invoked subcommand's results.
+            contexts = []
+            while args:
+                cmd_name, cmd, args = self.resolve_command(ctx, args)
+                assert cmd is not None
+                sub_ctx = cmd.make_context(
+                    cmd_name,
+                    args,
+                    parent=ctx,
+                    allow_extra_args=True,
+                    allow_interspersed_args=False,
+                )
+                contexts.append(sub_ctx)
+                args, sub_ctx.args = sub_ctx.args, []
+
+            rv = []
+            for sub_ctx in contexts:
+                with sub_ctx:
+                    rv.append(sub_ctx.command.invoke(sub_ctx))
+            return _process_result(rv)
+>>>>>>> REPLACE
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+
+
+def test_result_callback_without_context_by_default():
+    """Test that result callback doesn't receive context by default."""
+    results = []
+
+    @click.group()
+    @click.option("--value", default=10)
+    def cli(value):
+        return value * 2
+
+    @cli.result_callback()
+    def process_result(result, value):
+        results.append((result, value))
+        return result + value
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--value", "5"])
+    assert result.exit_code == 0
+    assert results == [(10, 5)]
+    assert result.output == "15\n"
+
+
+def test_result_callback_with_pass_context_to_result_callback():
+    """Test that result callback receives context when flag is enabled."""
+    results = []
+
+    @click.group(pass_context_to_result_callback=True)
+    @click.option("--value", default=10)
+    def cli(value):
+        return value * 2
+
+    @cli.result_callback()
+    def process_result(ctx, result, value):
+        results.append((ctx, result, value))
+        # Modify context exit code
+        ctx.exit_code = 42
+        return result + value
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--value", "5"])
+    assert result.exit_code == 42
+    assert len(results) == 1
+    ctx, result_val, value = results[0]
+    assert isinstance(ctx, click.Context)
+    assert result_val == 10
+    assert value == 5
+    assert result.output == "15\n"
+
+
+def test_result_callback_with_context_in_chain_mode():
+    """Test that result callback receives context in chain mode."""
+    results = []
+
+    @click.group(chain=True, pass_context_to_result_callback=True)
+    @click.option("--base", default=1)
+    def cli(base):
+        return base
+
+    @cli.command()
+    @click.argument("value", type=int)
+    def add(value):
+        return value
+
+    @cli.command()
+    @click.argument("value", type=int)
+    def mul(value):
+        return value
+
+    @cli.result_callback()
+    def process_result(ctx, results, base):
+        # results is a list of return values from each subcommand
+        assert isinstance(ctx, click.Context)
+        total = base
+        for r in results:
+            total += r
+        ctx.exit_code = 99
+        return total
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--base", "10", "add", "5", "mul", "3"])
+    assert result.exit_code == 99
+    assert result.output == "18\n"
+
+
+def test_result_callback_with_context_invoke_without_command():
+    """Test that result callback receives context when invoke_without_command=True."""
+    results = []
+
+    @click.group(invoke_without_command=True, pass_context_to_result_callback=True)
+    @click.option("--value", default=5)
+    def cli(value):
+        return value * 3
+
+    @cli.result_callback()
+    def process_result(ctx, result, value):
+        assert isinstance(ctx, click.Context)
+        results.append((result, value))
+        ctx.exit_code = 7
+        return result + 100
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--value", "2"])
+    assert result.exit_code == 7
+    assert results == [(6, 2)]
+    assert result.output == "106\n"
+
+
+def test_result_callback_context_can_access_parent_context():
+    """Test that result callback can access parent context info."""
+    captured = {}
+
+    @click.group(pass_context_to_result_callback=True)
+    @click.option("--debug/--no-debug", default=False)
+    def cli(debug):
+        return "main"
+
+    @cli.command()
+    def sub():
+        return "sub"
+
+    @cli.result_callback()
+    def process_result(ctx, result, debug):
+        captured["ctx"] = ctx
+        captured["debug"] = debug
+        captured["invoked_subcommand"] = ctx.invoked_subcommand
+        captured["parent"] = ctx.parent
+        return result
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--debug", "sub"])
+    assert result.exit_code == 0
+    assert captured["debug"] is True
+    assert captured["invoked_subcommand"] == "sub"
+    assert captured["parent"] is None  # top-level group has no parent
+
+
+def test_result_callback_chaining_preserves_context_passing():
+    """Test that chained result callbacks all receive context when enabled."""
+    call_order = []
+
+    @click.group(pass_context_to_result_callback=True)
+    def cli():
+        return "base"
+
+    @cli.result_callback()
+    def first(ctx, result):
+        call_order.append(("first", ctx, result))
+        return result + "-first"
+
+    @cli.result_callback()
+    def second(ctx, result):
+        call_order.append(("second", ctx, result))
+        return result + "-second"
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output == "base-first-second\n"
+    assert len(call_order) == 2
+    for name, ctx, val in call_order:
+        assert isinstance(ctx, click.Context)
+        assert name in ("first", "second")
+
+
+def test_result_callback_without_flag_still_works():
+    """Test that existing code without the flag continues to work."""
+    @click.group()
+    @click.option("--multiplier", default=2)
+    def cli(multiplier):
+        return 5
+
+    @cli.result_callback()
+    def process(result, multiplier):
+        return result * multiplier
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--multiplier", "3"])
+    assert result.exit_code == 0
+    assert result.output == "15\n"
+
+
+def test_result_callback_context_modification_affects_output():
+    """Test that modifying context in result callback affects final result."""
+    @click.group(pass_context_to_result_callback=True)
+    def cli():
+        return 100
+
+    @cli.result_callback()
+    def process(ctx, result):
+        # Override the result by modifying context
+        ctx.exit_code = 1
+        return 999
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 1
+    assert result.output == "999\n"
+=== END ===
+

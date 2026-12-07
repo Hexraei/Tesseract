@@ -1,0 +1,31 @@
+{
+  "dropped": [
+    {
+      "id": "group_default_subcommand",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_group_default_subcommand.py::test_default_subcommand_help_still_works, tests/test_feature_group_default_subcommand.py::test_default_subcommand_n"
+    },
+    {
+      "id": "datetime_relative_parsing",
+      "reason": "no candidate passed the checks: existing tests broke: tests/test_info_dict.py::test_parameter[DateTime ParamType]"
+    },
+    {
+      "id": "command_collection_merge_duplicates",
+      "reason": "no candidate passed the checks: edit problem: the file no longer parses before FUNCTION CommandCollection.__init__ (an earlier edit broke it: expected an indented block after class definition on line 2176, line 2177)"
+    },
+    {
+      "id": "group_result_callback_context",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_group_result_callback_context.py::test_result_callback_with_context_in_chain_mode, tests/test_feature_group_result_callback_context.py::test_res"
+    },
+    {
+      "id": "group_fuzzy_matching",
+      "reason": "no candidate passed the checks: feature tests fail after the change: tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_ambiguous_raises_error, tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_case_sensitive, t"
+    }
+  ],
+  "tasks": [],
+  "variation": {
+    "distinct_categories": 0,
+    "mean": null,
+    "min": null,
+    "pairs": {}
+  }
+}

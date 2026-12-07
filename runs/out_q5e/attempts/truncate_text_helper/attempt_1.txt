@@ -1,0 +1,217 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_truncate_text_helper.py::test_truncate_text_ascii_truncates, tests/test_feature_truncate_text_helper.py::test_truncate_text_combining_marks, tests/test_feature_truncate_text_helper.py::test_truncate_text_custom_ellipsis, tests/test_feature_truncate_text_helper.py::test_truncate_text_wide_unicode
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+______________________ test_truncate_text_ascii_truncates ______________________
+tests/test_feature_truncate_text_helper.py:16: in test_truncate_text_ascii_truncates
+    assert truncate_text("hello world", 10) == "hello..."
+E   AssertionError: assert 'hello w...' == 'hello...'
+E     
+E     - hello...
+E     + hello w...
+E     ?      ++
+______________________ test_truncate_text_combining_marks ______________________
+tests/test_feature_truncate_text_helper.py:30: in test_truncate_text_combining_marks
+    assert truncate_text("cafe\u0301", 3) == "ca..."  # café = 4 chars, but é is 1 grapheme
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert '...' == 'ca...'
+E     
+E     - ca...
+E     ? --
+E     + ...
+______________________ test_truncate_text_custom_ellipsis ______________________
+tests/test_feature_truncate_text_helper.py:52: in test_truncate_text_custom_ellipsis
+    assert truncate_text("hello world", 8, ">>") == "hello>>"
+E   AssertionError: assert 'hello >>' == 'hello>>'
+E     
+E     - hello>>
+E     + hello >>
+E     ?      +
+_______________________ test_truncate_text_wide_unicode ________________________
+tests/test_feature_truncate_text_helper.py:22: in test_truncate_text_wide_unicode
+    assert truncate_text("こんにちは", 6) == "こん..."  # 2+2+2=6, but need room for ellipsis (3) -> available=3, so only 1 char (2) fits
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert 'こ...' == 'こん...'
+E     
+E     - こん...
+E     ?  -
+E     + こ...
+=========================== short test summary info ============================
+FAILED tests/test_feature_truncate_text_helper.py::test_truncate_text_ascii_truncates
+FAILED tests/test_feature_truncate_text_helper.py::test_truncate_text_combining_marks
+FAILED tests/test_feature_truncate_text_helper.py::test_truncate_text_custom_ellipsis
+FAILED tests/test_feature_truncate_text_helper.py::test_truncate_text_wide_unicode
+4 failed in 0.06s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `truncate_text(text, width, ellipsis='...')` helper function to `click.utils` that truncates a string to a given visual width, correctly handling wide Unicode characters (East Asian Width) and grapheme clusters. The function returns the original string if it fits within the width, otherwise it cuts at the nearest grapheme boundary before the width limit and appends the ellipsis. The ellipsis itself counts toward the width budget. If the width is too small to fit even the ellipsis, return the ellipsis truncated to the width.
+
+Behavior details:
+- Visual width: ASCII characters and most Latin scripts have width 1. East Asian Wide (W) and Fullwidth (F) characters have width 2. Other characters (including combining marks) have width 0 or 1 per Unicode standard.
+- Grapheme clusters: A base character followed by combining marks should be kept together. For simplicity, treat any character with combining class > 0 as part of the previous grapheme cluster.
+- The function signature: `def truncate_text(text: str, width: int, ellipsis: str = '...') -> str`
+- Edge cases: width <= 0 returns empty string; ellipsis longer than width returns ellipsis truncated to width; empty text returns empty string.
+
+Usage example:
+```python
+from click.utils import truncate_text
+truncate_text("hello world", 8)           # "hello..."
+truncate_text("こんにちは", 6)             # "こん..." (each char width 2)
+truncate_text("café", 3)                  # "ca..." (é is one grapheme)
+truncate_text("a\u0301bc", 3)             # "a\u0301..." (a + combining acute = 1 grapheme)
+```
+
+=== EDIT: src/click/utils.py ===
+<<<<<<< ANCHOR BEFORE
+def format_filename(
+=======
+def truncate_text(text: str, width: int, ellipsis: str = "...") -> str:
+    """Truncate a string to a given visual width, handling wide Unicode characters
+    and grapheme clusters.
+
+    :param text: The text to truncate.
+    :param width: The maximum visual width. Must be non-negative.
+    :param ellipsis: The string to append when truncating. Defaults to ``"..."``.
+    :return: The truncated text with ellipsis if needed, otherwise the original text.
+    """
+    if width <= 0:
+        return ""
+    if not text:
+        return ""
+
+    import unicodedata
+
+    def char_width(ch: str) -> int:
+        """Return the visual width of a single character."""
+        if not ch:
+            return 0
+        ea = unicodedata.east_asian_width(ch)
+        if ea in ("W", "F"):
+            return 2
+        # Combining marks have width 0
+        if unicodedata.combining(ch):
+            return 0
+        return 1
+
+    def grapheme_clusters(s: str) -> list[str]:
+        """Split a string into grapheme clusters (approximate)."""
+        clusters: list[str] = []
+        current = ""
+        for ch in s:
+            if unicodedata.combining(ch) and current:
+                current += ch
+            else:
+                if current:
+                    clusters.append(current)
+                current = ch
+        if current:
+            clusters.append(current)
+        return clusters
+
+    clusters = grapheme_clusters(text)
+    ellipsis_width = sum(char_width(ch) for ch in ellipsis)
+
+    # If ellipsis is wider than width, truncate ellipsis
+    if ellipsis_width > width:
+        ellipsis_clusters = grapheme_clusters(ellipsis)
+        ellipsis_result = ""
+        ellipsis_accumulated = 0
+        for cl in ellipsis_clusters:
+            cl_width = sum(char_width(c) for c in cl)
+            if ellipsis_accumulated + cl_width > width:
+                break
+            ellipsis_result += cl
+            ellipsis_accumulated += cl_width
+        return ellipsis_result
+
+    # Check if text fits
+    text_width = sum(char_width(ch) for ch in text)
+    if text_width <= width:
+        return text
+
+    # Truncate at grapheme boundary
+    available_width = width - ellipsis_width
+    result = ""
+    accumulated = 0
+    for cl in clusters:
+        cl_width = sum(char_width(c) for c in cl)
+        if accumulated + cl_width > available_width:
+            break
+        result += cl
+        accumulated += cl_width
+
+    return result + ellipsis
+
+
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+from click.testing import CliRunner
+import click
+
+
+def test_truncate_text_ascii_fits():
+    from click.utils import truncate_text
+    assert truncate_text("hello", 10) == "hello"
+    assert truncate_text("hello", 5) == "hello"
+
+
+def test_truncate_text_ascii_truncates():
+    from click.utils import truncate_text
+    assert truncate_text("hello world", 8) == "hello..."
+    assert truncate_text("hello world", 11) == "hello world"
+    assert truncate_text("hello world", 10) == "hello..."
+
+
+def test_truncate_text_wide_unicode():
+    from click.utils import truncate_text
+    # Each Japanese character is width 2
+    assert truncate_text("こんにちは", 6) == "こん..."  # 2+2+2=6, but need room for ellipsis (3) -> available=3, so only 1 char (2) fits
+    assert truncate_text("こんにちは", 10) == "こんにちは"  # 5*2=10, fits exactly
+    assert truncate_text("こんにちは", 9) == "こん..."  # available=6, fits 3 chars (6)
+
+
+def test_truncate_text_combining_marks():
+    from click.utils import truncate_text
+    # é as e + combining acute (U+0301)
+    assert truncate_text("cafe\u0301", 3) == "ca..."  # café = 4 chars, but é is 1 grapheme
+    # a + combining acute = 1 grapheme, width 1
+    assert truncate_text("a\u0301bc", 3) == "a\u0301..."  # 1 grapheme (á) + ellipsis
+
+
+def test_truncate_text_ellipsis_longer_than_width():
+    from click.utils import truncate_text
+    assert truncate_text("hello", 2, "...") == ".."
+    assert truncate_text("hello", 1, "...") == "."
+    assert truncate_text("hello", 0, "...") == ""
+    assert truncate_text("hello", 3, "....") == "..."
+
+
+def test_truncate_text_empty_and_zero_width():
+    from click.utils import truncate_text
+    assert truncate_text("", 10) == ""
+    assert truncate_text("hello", 0) == ""
+    assert truncate_text("hello", -5) == ""
+
+
+def test_truncate_text_custom_ellipsis():
+    from click.utils import truncate_text
+    assert truncate_text("hello world", 8, ">>") == "hello>>"
+    assert truncate_text("hello world", 12, ">>") == "hello world"
+    assert truncate_text("こんにちは", 6, ">>") == "こ>>"  # width 2 + 2 = 4, available=4
+
+
+def test_truncate_text_mixed_width():
+    from click.utils import truncate_text
+    # Mix of ASCII (width 1) and wide (width 2)
+    text = "abこんにちは"  # 2 + 5*2 = 12
+    assert truncate_text(text, 12) == text
+    assert truncate_text(text, 10) == "abこん..."  # ab=2, こん=4, total=6, +3=9 <=10
+    assert truncate_text(text, 8) == "abこ..."  # ab=2, こ=2, total=4, +3=7 <=8
+
+
+=== END ===
+

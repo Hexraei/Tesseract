@@ -84,9 +84,9 @@
     },
     "z-ai/glm-5.3-flash": {
       "notes": [
-        "model error: model returned an empty answer (solve:extra:enum_param_type:0:0); finish_reason=length, reasoning_chars=63140 (finish_reason=length means reasoning",
-        "model error: model returned an empty answer (solve:extra:enum_param_type:1:0); finish_reason=length, reasoning_chars=65530 (finish_reason=length means reasoning",
-        "model error: model returned an empty answer (solve:extra:enum_param_type:2:0); finish_reason=length, reasoning_chars=64927 (finish_reason=length means reasoning"
+        "model error: model returned an empty answer (solve:extra:enum_param_type:0:0); finish_reason=length, reasoning_chars=64720 (finish_reason=length means reasoning",
+        "model error: model returned an empty answer (solve:extra:enum_param_type:1:0); finish_reason=length, reasoning_chars=66167 (finish_reason=length means reasoning",
+        "model error: model returned an empty answer (solve:extra:enum_param_type:2:0); finish_reason=length, reasoning_chars=65004 (finish_reason=length means reasoning"
       ],
       "rewards": [
         0.0,

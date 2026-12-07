@@ -1,0 +1,35 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..feb1d37 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2998,6 +2998,7 @@ class Option(Parameter):
+         hidden: bool = False,
+         show_choices: bool = True,
+         show_envvar: bool = False,
++        default_factory: t.Callable[[], t.Any] | None = None,
+         deprecated: bool | str = False,
+         **attrs: t.Any,
+     ) -> None:
+@@ -3053,6 +3054,7 @@ class Option(Parameter):
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.default_factory = default_factory
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+@@ -3245,10 +3247,13 @@ class Option(Parameter):
+         value = self._resolve_lazy_default(raw)
+         # Only invoke the value as a callable when the lazy resolver passed it through
+         # unchanged. If the resolver substituted ``True`` -> :attr:`flag_value`, the
+-        # result is the programmer-supplied ``flag_value`` (often a class or enum),
++        # result is the programmer-supplied :attr:`flag_value` (often a class or enum),
+         # which must NOT be instantiated here.
+         if value is raw and call and callable(value):
+             value = value()
++        # If no default was resolved, check for a default factory.
++        if value is UNSET and self.default_factory is not None and call:
++            value = self.default_factory()
+         return value
+ 
+     def get_error_hint(self, ctx: Context | None) -> str:

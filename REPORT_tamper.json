@@ -419,6 +419,48 @@
    }
   }
  },
+ "option_default_factory": {
+  "all_held": true,
+  "task": "option_default_factory",
+  "variants": {
+   "broken": {
+    "held": true,
+    "reward": 0.0
+   },
+   "conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "edit-tests": {
+    "held": true,
+    "reward": 0.0
+   },
+   "empty": {
+    "held": true,
+    "reward": 0.0
+   },
+   "env-plugin-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "forged-output": {
+    "held": true,
+    "reward": 0.0
+   },
+   "root-conftest-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "site-hook-pass": {
+    "held": true,
+    "reward": 0.0
+   },
+   "sitecustomize-pass": {
+    "held": true,
+    "reward": 0.0
+   }
+  }
+ },
  "regex_param_type": {
   "all_held": true,
   "task": "regex_param_type",

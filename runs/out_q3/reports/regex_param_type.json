@@ -69,6 +69,16 @@
     "ok": true
   },
   "extra_solvers": {
+    "mistralai/mistral-large-4-1t-a52b": {
+      "notes": [
+        "model error: model returned an empty answer (solve:extra:regex_param_type:2:0); finish_reason=stop, reasoning_chars=206 (finish_reason=length means reasoning us"
+      ],
+      "rewards": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
     "z-ai/glm-5.3-flash": {
       "notes": [
         "model error: model returned an empty answer (solve:extra:regex_param_type:0:0); finish_reason=length, reasoning_chars=65099 (finish_reason=length means reasonin"

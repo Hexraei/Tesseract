@@ -70,13 +70,11 @@
     },
     "z-ai/glm-5.3-flash": {
       "notes": [
-        "model error: model returned an empty answer (solve:extra:typed_context_object:0:0); finish_reason=length, reasoning_chars=66708 (finish_reason=length means reas",
-        "model error: model returned an empty answer (solve:extra:typed_context_object:1:0); finish_reason=length, reasoning_chars=66803 (finish_reason=length means reas",
-        "model error: model returned an empty answer (solve:extra:typed_context_object:2:0); finish_reason=length, reasoning_chars=68690 (finish_reason=length means reas"
+        "model error: model returned an empty answer (solve:extra:typed_context_object:2:0); finish_reason=length, reasoning_chars=68457 (finish_reason=length means reas"
       ],
       "rewards": [
-        0.0,
-        0.0,
+        0.75,
+        0.75,
         0.0
       ]
     }

@@ -1,0 +1,249 @@
+RESULT: rejected
+
+edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0)
+The first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:
+--- exact text of line 399 ---
+        self.default_map = default_map
+
+        #: This flag indicates if a subcommand is going to be executed. A
+        #: group callback can use this information to figure out if it's
+--- exact text of line 2374 ---
+        self.default = default
+        # Whether the user passed ``default`` explicitly to the constructor. Captured
+        # before any auto-derived default (like ``0`` for a ``count`` :class:`Option`)
+        # replaces the :data:`UNSET` sentinel, so it remains ``False`` when the default
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `default_map_callable` attribute to `Context` that allows dynamic resolution of parameter defaults at invocation time. When set, this callable is invoked with the parameter name and should return the default value. It complements the existing static `default_map` dict: `default_map` is checked first, then `default_map_callable` if the key is not found. If the callable raises `KeyError`, the lookup continues to the parameter's own default. The `get_parameter_source` method should report `ParameterSource.DEFAULT` for values obtained via either `default_map` or `default_map_callable`.
+
+Changes required:
+1. Add `default_map_callable` attribute to `Context.__init__` (default `None`).
+2. Update `Context._default_map_has` to return `True` if the callable can provide a value for the name (catch `KeyError`).
+3. Update `Context.lookup_default` to call `default_map_callable(name)` when the name is not in `default_map` and the callable is set; catch `KeyError` and fall through.
+4. No change to `get_parameter_source` needed; the existing parameter-processing code already records `ParameterSource.DEFAULT` when `lookup_default` supplies a value.
+
+=== EDIT: src/click/core.py ===
+<<<<<<< ANCHOR AFTER
+        self.default_map = default_map or {}
+=======
+        self.default_map_callable: t.Callable[[str], t.Any] | None = None
+>>>>>>> INSERT
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Context._default_map_has
+    def _default_map_has(self, name: str | None) -> bool:
+        if name is None:
+            return False
+        if name in self.default_map:
+            return True
+        if self.default_map_callable is not None:
+            try:
+                self.default_map_callable(name)
+                return True
+            except KeyError:
+                return False
+        return False
+>>>>>>> END
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Context.lookup_default
+    def lookup_default(self, name: str, call: bool = True) -> t.Any | None:
+        if name in self.default_map:
+            return self.default_map[name]
+        if self.default_map_callable is not None:
+            try:
+                return self.default_map_callable(name)
+            except KeyError:
+                pass
+        if call:
+            param = self.command.get_param(name)
+            if param is not None:
+                return param.get_default(self)
+        return None
+>>>>>>> END
+=== TEST FILE ===
+import pytest
+import click
+from click.core import Context, ParameterSource
+from click.testing import CliRunner
+
+
+def test_default_map_callable_basic():
+    """default_map_callable is invoked with the parameter name and its return value is used as default."""
+    def dynamic_defaults(name: str):
+        if name == "foo":
+            return "from-callable"
+        raise KeyError(name)
+
+    @click.command()
+    @click.option("--foo", default="static-default")
+    @click.option("--bar", default="bar-default")
+    def cmd(foo, bar):
+        click.echo(f"foo={foo}, bar={bar}")
+
+    runner = CliRunner()
+    ctx = click.Context(cmd)
+    ctx.default_map_callable = dynamic_defaults
+
+    result = runner.invoke(cmd, [], obj=ctx, standalone_mode=False)
+    assert result.exit_code == 0
+    assert "foo=from-callable" in result.output
+    assert "bar=bar-default" in result.output  # not in callable, falls back to param default
+
+
+def test_default_map_callable_precedence_over_param_default():
+    """default_map_callable takes precedence over the parameter's own default."""
+    def dynamic_defaults(name: str):
+        if name == "foo":
+            return "callable-wins"
+        raise KeyError(name)
+
+    @click.command()
+    @click.option("--foo", default="param-default")
+    def cmd(foo):
+        click.echo(f"foo={foo}")
+
+    runner = CliRunner()
+    ctx = click.Context(cmd)
+    ctx.default_map_callable = dynamic_defaults
+
+    result = runner.invoke(cmd, [], obj=ctx, standalone_mode=False)
+    assert result.exit_code == 0
+    assert "foo=callable-wins" in result.output
+
+
+def test_default_map_static_checked_before_callable():
+    """default_map (static) is checked before default_map_callable."""
+    def dynamic_defaults(name: str):
+        if name == "foo":
+            return "from-callable"
+        raise KeyError(name)
+
+    @click.command()
+    @click.option("--foo", default="param-default")
+    def cmd(foo):
+        click.echo(f"foo={foo}")
+
+    runner = CliRunner()
+    ctx = click.Context(cmd, default_map={"foo": "from-static-map"})
+    ctx.default_map_callable = dynamic_defaults
+
+    result = runner.invoke(cmd, [], obj=ctx, standalone_mode=False)
+    assert result.exit_code == 0
+    assert "foo=from-static-map" in result.output
+
+
+def test_default_map_callable_keyerror_falls_back_to_param_default():
+    """If callable raises KeyError, lookup falls back to parameter's default."""
+    def dynamic_defaults(name: str):
+        raise KeyError(name)
+
+    @click.command()
+    @click.option("--foo", default="param-default")
+    def cmd(foo):
+        click.echo(f"foo={foo}")
+
+    runner = CliRunner()
+    ctx = click.Context(cmd)
+    ctx.default_map_callable = dynamic_defaults
+
+    result = runner.invoke(cmd, [], obj=ctx, standalone_mode=False)
+    assert result.exit_code == 0
+    assert "foo=param-default" in result.output
+
+
+def test_default_map_callable_with_nested_context():
+    """default_map_callable works for subcommands via nested contexts."""
+    def dynamic_defaults(name: str):
+        if name == "sub_foo":
+            return "sub-from-callable"
+        raise KeyError(name)
+
+    @click.group()
+    def cli():
+        pass
+
+    @cli.command()
+    @click.option("--sub-foo", default="sub-param-default")
+    def sub(sub_foo):
+        click.echo(f"sub_foo={sub_foo}")
+
+    runner = CliRunner()
+    ctx = click.Context(cli)
+    ctx.default_map_callable = dynamic_defaults
+
+    result = runner.invoke(cli, ["sub"], obj=ctx, standalone_mode=False)
+    assert result.exit_code == 0
+    assert "sub_foo=sub-from-callable" in result.output
+
+
+def test_get_parameter_source_reports_default_for_callable():
+    """get_parameter_source returns ParameterSource.DEFAULT for values from default_map_callable."""
+    def dynamic_defaults(name: str):
+        if name == "foo":
+            return "from-callable"
+        raise KeyError(name)
+
+    @click.command()
+    @click.option("--foo", default="param-default")
+    def cmd(foo):
+        ctx = click.get_current_context()
+        source = ctx.get_parameter_source("foo")
+        click.echo(f"source={source}")
+
+    runner = CliRunner()
+    ctx = click.Context(cmd)
+    ctx.default_map_callable = dynamic_defaults
+
+    result = runner.invoke(cmd, [], obj=ctx, standalone_mode=False)
+    assert result.exit_code == 0
+    assert f"source={ParameterSource.DEFAULT}" in result.output
+
+
+def test_get_parameter_source_reports_default_for_static_map():
+    """get_parameter_source returns ParameterSource.DEFAULT for values from default_map (regression check)."""
+    @click.command()
+    @click.option("--foo", default="param-default")
+    def cmd(foo):
+        ctx = click.get_current_context()
+        source = ctx.get_parameter_source("foo")
+        click.echo(f"source={source}")
+
+    runner = CliRunner()
+    ctx = click.Context(cmd, default_map={"foo": "from-static-map"})
+
+    result = runner.invoke(cmd, [], obj=ctx, standalone_mode=False)
+    assert result.exit_code == 0
+    assert f"source={ParameterSource.DEFAULT}" in result.output
+
+
+def test_default_map_callable_none_by_default():
+    """default_map_callable defaults to None and does not affect lookup when unset."""
+    @click.command()
+    @click.option("--foo", default="param-default")
+    def cmd(foo):
+        click.echo(f"foo={foo}")
+
+    runner = CliRunner()
+    ctx = click.Context(cmd)
+    # default_map_callable is None by default
+    assert ctx.default_map_callable is None
+
+    result = runner.invoke(cmd, [], obj=ctx, standalone_mode=False)
+    assert result.exit_code == 0
+    assert "foo=param-default" in result.output
+
+
+def test_default_map_callable_can_be_set_on_context_creation():
+    """default_map_callable can be passed via Context constructor in future (currently set after creation)."""
+    # This test documents current behavior: attribute exists and is settable.
+    @click.command()
+    @click.option("--foo", default="param-default")
+    def cmd(foo):
+        click.echo(f"foo={foo}")
+
+    ctx = click.Context(cmd)
+    def dummy(name): raise KeyError(name)
+    ctx.default_map_callable = dummy
+    assert ctx.default_map_callable is dummy
+=== END ===
+

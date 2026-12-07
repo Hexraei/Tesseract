@@ -1,0 +1,40 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "Option.get_default",
+        "Option.process_value",
+        "Parameter.get_default"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "option_default_factory",
+      "new_symbols": [
+        "Option.default_factory"
+      ],
+      "summary": "Add a default_factory parameter to Option that accepts a zero-argument callable. When the option is not provided and no envvar is set, the callable is invoked to produce the default value. This allows dynamic defaults such as timestamps or random values without eager evaluation at decoration time.",
+      "title": "Callable default factory for Option"
+    },
+    {
+      "anchors": [
+        "Context.lookup_default",
+        "Context.make_context",
+        "Context.get_parameter_source"
+      ],
+      "category": "context_feature",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "context_dynamic_default_map",
+      "new_symbols": [
+        "Context.default_map_callable"
+      ],
+      "summary": "Add a default_map_callable attribute to Context that, when set, is called with the parameter name to resolve defaults dynamically. This complements the static default_map dict and allows defaults to be computed from external sources like databases or remote config at invocation time.",
+      "title": "Callable default_map for dynamic context defaults"
+    }
+  ],
+  "rejected": []
+}

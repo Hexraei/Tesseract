@@ -1,0 +1,10 @@
+[
+  "tests/test_feature_option_default_factory.py::test_option_default_factory_basic",
+  "tests/test_feature_option_default_factory.py::test_option_default_factory_boolean_flag_not_affected",
+  "tests/test_feature_option_default_factory.py::test_option_default_factory_called_each_invocation",
+  "tests/test_feature_option_default_factory.py::test_option_default_factory_not_called_for_help",
+  "tests/test_feature_option_default_factory.py::test_option_default_factory_not_called_when_envvar_set",
+  "tests/test_feature_option_default_factory.py::test_option_default_factory_not_called_when_option_provided",
+  "tests/test_feature_option_default_factory.py::test_option_default_factory_precedence_over_default",
+  "tests/test_feature_option_default_factory.py::test_option_default_factory_with_type_conversion"
+]

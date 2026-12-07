@@ -1,0 +1,345 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_option_default_factory.py::test_option_default_factory_basic, tests/test_feature_option_default_factory.py::test_option_default_factory_boolean_flag_not_affected, tests/test_feature_option_default_factory.py::test_option_default_factory_called_each_invocation, tests/test_feature_option_default_factory.py::test_option_default_factory_not_called_for_help, tests/test_feature_option_default_factory.py::test_option_default_factory_not_called_when_envvar_set, tests/test_feature_option_default_factory.py::test_option_default_factory_not_called_when_option_provided, tests/test_feature_option_default_factory.py::test_option_default_factory_precedence_over_default, tests/test_feature_option_default_factory.py::test_option_default_factory_with_type_conversion
+t_factory.py:165: in test_option_default_factory_boolean_flag_not_affected
+    @click.option("--flag", is_flag=True, default_factory=factory)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'hidden'
+______________ test_option_default_factory_called_each_invocation ______________
+tests/test_feature_option_default_factory.py:38: in test_option_default_factory_called_each_invocation
+    @click.option("--value", default_factory=factory)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'hidden'
+_______________ test_option_default_factory_not_called_for_help ________________
+tests/test_feature_option_default_factory.py:105: in test_option_default_factory_not_called_for_help
+    @click.option("--value", default_factory=factory)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'hidden'
+____________ test_option_default_factory_not_called_when_envvar_set ____________
+tests/test_feature_option_default_factory.py:83: in test_option_default_factory_not_called_when_envvar_set
+    @click.option("--value", default_factory=factory, envvar="MY_VALUE")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'hidden'
+_________ test_option_default_factory_not_called_when_option_provided __________
+tests/test_feature_option_default_factory.py:61: in test_option_default_factory_not_called_when_option_provided
+    @click.option("--value", default_factory=factory)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'hidden'
+=========================== short test summary info ============================
+FAILED tests/test_feature_option_default_factory.py::test_option_default_factory_basic
+FAILED tests/test_feature_option_default_factory.py::test_option_default_factory_boolean_flag_not_affected
+FAILED tests/test_feature_option_default_factory.py::test_option_default_factory_called_each_invocation
+FAILED tests/test_feature_option_default_factory.py::test_option_default_factory_not_called_for_help
+FAILED tests/test_feature_option_default_factory.py::test_option_default_factory_not_called_when_envvar_set
+FAILED tests/test_feature_option_default_factory.py::test_option_default_factory_not_called_when_option_provided
+6 failed in 0.27s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `default_factory` parameter to `click.Option` that accepts a zero-argument callable. When the option is not provided on the command line and no environment variable is set, the callable is invoked to produce the default value. This allows dynamic defaults (e.g., timestamps, random values, UUIDs) without eager evaluation at decoration time.
+
+The `default_factory` parameter must be added to `Option.__init__`. The factory is called only when:
+- The option is not provided by the user
+- No environment variable provides a value
+- The default value is actually needed (i.e., `call=True` in `get_default`, not during help generation)
+
+The factory must be called each time a default is needed (no caching). If both `default` and `default_factory` are provided, `default` takes precedence (the factory is not used). The factory is not called for boolean flags when the flag is not set (they default to `False` via existing logic).
+
+Changes required:
+1. Add `default_factory: t.Callable[[], t.Any] | None = None` to `Option.__init__` and store as `self.default_factory`.
+2. Modify `Option.get_default` to invoke `self.default_factory()` when the resolved value is `UNSET`, `default_factory` is set, and `call=True`.
+3. Ensure the factory is not invoked during help text generation (`call=False`).
+
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Option.__init__
+    def __init__(
+        self,
+        param_decls: t.Sequence[str] | None = None,
+        *,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool = False,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = None,
+        count: bool = False,
+        multiple: bool = False,
+        allow_from_autoenv: bool = True,
+        type: t.Any = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = True,
+        default_factory: t.Callable[[], t.Any] | None = None,
+        **attrs: t.Any,
+    ) -> None:
+        super().__init__(
+            param_decls,
+            type=type,
+            help=help,
+            hidden=hidden,
+            **attrs,
+        )
+        self.show_default = show_default
+        self.prompt = prompt
+        self.confirmation_prompt = confirmation_prompt
+        self.hide_input = hide_input
+        self.is_flag = is_flag
+        self.flag_value = flag_value
+        self.count = count
+        self.multiple = multiple
+        self.allow_from_autoenv = allow_from_autoenv
+        self.show_choices = show_choices
+        self.show_envvar = show_envvar
+        self.default_factory = default_factory
+        self._validate(prompt, hidden)
+>>>>>>> END
+
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Option.get_default
+    def get_default(
+        self, ctx: Context, call: bool = True
+    ) -> t.Any | t.Callable[[], t.Any] | None:
+        """Return the default value for this option.
+
+        Several auto-derived defaults are resolved lazily here rather than eagerly in
+        :meth:`__init__`. This keeps :attr:`default` raw at construction time, so
+        ``self.default is UNSET`` reliably answers "did the user pass a default?" for
+        anything that needs to distinguish "absent" from a chosen value. The resolution
+        rules live in :meth:`_resolve_lazy_default`.
+
+        .. versionchanged:: 8.5.0
+            ``UNSET`` defaults for boolean and multi flags are now resolved here instead
+            of being coerced in :meth:`__init__`. Reading :attr:`default` directly
+            returns the user-supplied value (or ``UNSET`` if none was passed) rather
+            than the auto-derived one.
+
+        .. versionchanged:: 8.3.3
+            ``default=True`` is no longer substituted with ``flag_value`` for boolean
+            flags, fixing negative boolean flags like
+            ``flag_value=False, default=True``.
+        """
+        raw = super().get_default(ctx, call=False)
+        value = self._resolve_lazy_default(raw)
+        # Only invoke the value as a callable when the lazy resolver passed it through
+        # unchanged. If the resolver substituted ``True`` -> :attr:`flag_value`, the
+        # result is the programmer-supplied :attr:`flag_value` (often a class or enum),
+        # which must NOT be instantiated here.
+        if value is raw and call and callable(value):
+            value = value()
+        # If no default was resolved, check for a default factory.
+        if value is UNSET and self.default_factory is not None and call:
+            value = self.default_factory()
+        return value
+>>>>>>> END
+
+=== TEST FILE ===
+import pytest
+from click.testing import CliRunner
+
+
+def test_option_default_factory_basic():
+    import click
+
+    call_count = 0
+
+    def factory():
+        nonlocal call_count
+        call_count += 1
+        return "dynamic_default"
+
+    @click.command()
+    @click.option("--value", default_factory=factory)
+    def cmd(value):
+        click.echo(value)
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == "dynamic_default"
+    assert call_count == 1
+
+
+def test_option_default_factory_called_each_invocation():
+    import click
+
+    call_count = 0
+
+    def factory():
+        nonlocal call_count
+        call_count += 1
+        return str(call_count)
+
+    @click.command()
+    @click.option("--value", default_factory=factory)
+    def cmd(value):
+        click.echo(value)
+
+    runner = CliRunner()
+    result1 = runner.invoke(cmd, [])
+    result2 = runner.invoke(cmd, [])
+    assert result1.output.strip() == "1"
+    assert result2.output.strip() == "2"
+    assert call_count == 2
+
+
+def test_option_default_factory_not_called_when_option_provided():
+    import click
+
+    call_count = 0
+
+    def factory():
+        nonlocal call_count
+        call_count += 1
+        return "default"
+
+    @click.command()
+    @click.option("--value", default_factory=factory)
+    def cmd(value):
+        click.echo(value)
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--value", "provided"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "provided"
+    assert call_count == 0
+
+
+def test_option_default_factory_not_called_when_envvar_set():
+    import click
+
+    call_count = 0
+
+    def factory():
+        nonlocal call_count
+        call_count += 1
+        return "default"
+
+    @click.command()
+    @click.option("--value", default_factory=factory, envvar="MY_VALUE")
+    def cmd(value):
+        click.echo(value)
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, [], env={"MY_VALUE": "from_env"})
+    assert result.exit_code == 0
+    assert result.output.strip() == "from_env"
+    assert call_count == 0
+
+
+def test_option_default_factory_not_called_for_help():
+    import click
+
+    call_count = 0
+
+    def factory():
+        nonlocal call_count
+        call_count += 1
+        return "default"
+
+    @click.command()
+    @click.option("--value", default_factory=factory)
+    def cmd(value):
+        click.echo(value)
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--help"])
+    assert result.exit_code == 0
+    assert call_count == 0
+
+
+def test_option_default_factory_with_type_conversion():
+    import click
+
+    def factory():
+        return "42"
+
+    @click.command()
+    @click.option("--value", default_factory=factory, type=int)
+    def cmd(value):
+        click.echo(value)
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == "42"
+
+
+def test_option_default_factory_precedence_over_default():
+    import click
+
+    call_count = 0
+
+    def factory():
+        nonlocal call_count
+        call_count += 1
+        return "from_factory"
+
+    @click.command()
+    @click.option("--value", default="from_default", default_factory=factory)
+    def cmd(value):
+        click.echo(value)
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == "from_default"
+    assert call_count == 0
+
+
+def test_option_default_factory_boolean_flag_not_affected():
+    import click
+
+    call_count = 0
+
+    def factory():
+        nonlocal call_count
+        call_count += 1
+        return True
+
+    @click.command()
+    @click.option("--flag", is_flag=True, default_factory=factory)
+    def cmd(flag):
+        click.echo(str(flag))
+
+    runner = CliRunner()
+    # When flag not provided, boolean flags default to False via existing logic
+    result = runner.invoke(cmd, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == "False"
+    assert call_count == 0
+
+    # When flag provided, it's True
+    result = runner.invoke(cmd, ["--flag"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "True"
+    assert call_count == 0
+
+=== END ===
+

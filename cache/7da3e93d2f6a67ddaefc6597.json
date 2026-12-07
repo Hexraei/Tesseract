@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "tag": "solve:clarity:option_default_factory:1:1",
+ "text": "=== EDIT: src/click/core.py ===\n<<<<<<< FUNCTION Option.__init__\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        *,\n        show_default: bool | str = True,\n        prompt: bool | str = False,\n        confirmation_prompt: bool = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = None,\n        count: bool = False,\n        multiple: bool = False,\n        allow_from_autoenv: bool = True,\n        type: types.ParamType | t.Any = None,\n        help: str | None = None,\n        hidden: bool = False,\n        show_choices: bool = True,\n        show_envvar: bool = True,\n        **attrs: t.Any,\n    ) -> None:\n>>>>>>> END\n"
+}
