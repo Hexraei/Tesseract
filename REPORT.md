@@ -114,6 +114,24 @@ Every model answer is stored in `cache/` (fields `model`, `tag`, `text`), so eac
 - Mutation testing only covers lines the patch adds; a one-line patch has no mutants and is rejected.
 - Clarity and difficulty rest on 2 runs per model; a few 0.0 runs are solver edits that did not match the source, not unclear instructions.
 
+### Two more free solver models (partial)
+
+We also tried `mistral-large-4-1t-a52b` and `glm-5.3-flash` (NVIDIA NIM) as blind solvers, 3 runs each, same setup as above. `kimi-k3.1-pro` returned 503 (overloaded). The run was
+stopped at our time limit after 3 of 6 tasks; the other three were not run.
+
+| Task | mistral-large-4 (3 runs) | glm-5.3-flash (3 runs) |
+|---|---|---|
+| dynamic_shell_completion | 0.00 (3 of 3 empty answers) | 0.00 (3 of 3 empty answers) |
+| typed_context_object | 0.83 | 0.00 (3 of 3 empty answers) |
+| enum_param_type | 0.00 (3 of 3 empty answers) | 0.00 (3 of 3 empty answers) |
+| completion_item_hidden | not run (stopped at the deadline) | not run |
+| custom_help_sections | not run (stopped at the deadline) | not run |
+| runner_assert_exit_code_helper | not run (stopped at the deadline) | not run |
+
+Most of these zeros are empty answers, not wrong code: mistral often returned nothing, and glm used its whole 16,000-token budget on reasoning. Where mistral answered
+(`typed_context_object`) it scored 0.83, above nemotron's 0.25 there. These two models do not give a clean extra tier, so the difficulty tags above still use minimax and nemotron only.
+
+
 ## Cost per task
 
 All model calls used free tiers (NVIDIA NIM and Google AI Studio keys), so the money spent was $0. In free-tier calls, counted from the recorded

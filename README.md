@@ -129,6 +129,24 @@ Weak solver = minimax-m3.1-flash, strong solver = nemotron-3-ultra. Each gets on
 and edits a copy of click; the number is its mean reward over 3 runs under the Harbor rule (1.0 = all feature tests pass and nothing else breaks).
 Difficulty tag by the thresholds in `difficulty.py`: weak passes half the runs = easy; else strong passes half = medium; else hard.
 
+
+### Two more free solver models (partial)
+
+We also tried `mistral-large-4-1t-a52b` and `glm-5.3-flash` (NVIDIA NIM) as blind solvers, 3 runs each, same setup as above. `kimi-k3.1-pro` returned 503 (overloaded). The run was
+stopped at our time limit after 3 of 6 tasks; the other three were not run.
+
+| Task | mistral-large-4 (3 runs) | glm-5.3-flash (3 runs) |
+|---|---|---|
+| dynamic_shell_completion | 0.00 (3 of 3 empty answers) | 0.00 (3 of 3 empty answers) |
+| typed_context_object | 0.83 | 0.00 (3 of 3 empty answers) |
+| enum_param_type | 0.00 (3 of 3 empty answers) | 0.00 (3 of 3 empty answers) |
+| completion_item_hidden | not run (stopped at the deadline) | not run |
+| custom_help_sections | not run (stopped at the deadline) | not run |
+| runner_assert_exit_code_helper | not run (stopped at the deadline) | not run |
+
+Most of these zeros are empty answers, not wrong code: mistral often returned nothing, and glm used its whole 16,000-token budget on reasoning. Where mistral answered
+(`typed_context_object`) it scored 0.83, above nemotron's 0.25 there. These two models do not give a clean extra tier, so the difficulty tags above still use minimax and nemotron only.
+
 Caveats, in short:
 - Three runs per model is a small sample; the tags are rough. Spread: one medium, two easy, three hard.
 - The strong solver (nemotron-3-ultra) scores below the weak one on most tasks. The notes show why: it often writes edits across two files, and one block is not read or

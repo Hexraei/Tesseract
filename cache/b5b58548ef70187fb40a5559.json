@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "mistralai/mistral-large-4-1t-a52b",
+ "tag": "solve:extra:typed_context_object:2:0",
+ "text": "=== EDIT: src/click/core.py ===\n<<<<<<< ANCHOR BEFORE\n    def _default_map_has(self, name: str | None) -> bool:\n=======\n    def get_typed_obj(\n        self,\n        object_type: type[V],\n        default: t.Callable[[], V] | None = None,\n    ) -> V | None:\n        \"\"\"Return this context's object if it is an instance of `object_type`.\n\n        If it is not and `default` is given, call `default` to create a new\n        object, store it on this context, and return it. Otherwise, return\n        `None`. Unlike :meth:`find_object`, parent contexts are not searched.\n        \"\"\"\n        if isinstance(self.obj, object_type):\n            return self.obj\n\n        if default is not None:\n            self.obj = obj = default()\n            return obj\n\n        return None\n\n    def set_typed_obj(self, obj: V, object_type: type[V] | None = None) -> None:\n        \"\"\"Set this context's object, optionally verifying its type.\"\"\"\n        if object_type is not None and not isinstance(obj, object_type):\n            raise TypeError(\n                f\"Expected an instance of {object_type.__name__},\"\n                f\" got {type(obj).__name__}.\"\n            )\n\n        self.obj = obj\n\n>>>>>>> INSERT\n"
+}

@@ -1,11 +1,12 @@
 """python -m taskfactory run | validate | report | measure | tamper"""
 import argparse
 import json
+import os
 import signal
 import sys
 from pathlib import Path
 
-from . import checks, clarity, config, difficulty, generate, llm, localcheck, mutate, package, propose, repo, report, tamper
+from . import checks, clarity, config, difficulty, generate, llm, localcheck, mutate, package, propose, repo, report, solver, tamper
 from . import validate as val
 from .util import log, read_json, write_json
 
@@ -109,9 +110,19 @@ def measure(task_dirs):
                 "fail_to_pass": json.loads((t / "fail_to_pass.json").read_text())}
         p2p_all = json.loads((t / "pass_to_pass.json").read_text())
         p2p = [x for x in p2p_all if x in base_ok]
-        cl, df = clarity.run(clone, task, p2p), difficulty.run(clone, task, p2p)
         card_path = d.parent.parent / "reports" / f"{d.name}.json"
         c = read_json(card_path)
+        extra = [m for m in os.environ.get("TF_EXTRA_MODELS", "").split(",") if m]
+        if extra:    # extra solver models only: add them to the card, leave the clarity and difficulty entries as they are
+            runs = int(os.environ.get("TF_DIFFICULTY_RUNS", "3"))
+            for m in extra:
+                rs = [solver.attempt(clone, task, p2p, m, i, runs, label="extra") for i in range(runs)]
+                notes = [r["note"][:160] for r in rs if r["note"]]
+                c.setdefault("extra_solvers", {})[m] = {"rewards": [r["reward"] or 0.0 for r in rs], "notes": notes}
+            write_json(card_path, c)
+            log(f"extra solvers {d.name}: {c['extra_solvers']}")
+            continue
+        cl, df = clarity.run(clone, task, p2p), difficulty.run(clone, task, p2p)
         c["clarity"], c["difficulty"] = report.clarity_entry(cl), report.difficulty_entry(df)
         c["measure_excluded_tests"] = [x for x in p2p_all if x not in base_ok]   # did not pass on the unchanged base in this run
         write_json(card_path, c)
