@@ -4,57 +4,91 @@ Track 1, Coding Task Factory. Base repository: pallets/click 8.5.1 (commit cf191
 
 A task counts only if it passes **every** gate: host pre-check (feature tests fail before the change and pass after it, all 2428 existing tests still pass), duplicate check against the pinned tree and upstream main, leak check on instruction.md, mutation kill rate of at least 0.70, and Harbor `nop` = 0.0 plus `oracle` = 1.0 on 3 runs. No generated task was edited by hand.
 
+
+
+
 ## Counts
 
-- Validated, all gates pass: **6**
-- Passed Harbor but rejected by our own gates, not counted: **1** distinct task(s), 3 result(s)
-- Dropped, no candidate passed: **14**
-- Distinct candidates tried by the factory: **21**
+- Validated, all gates pass: **15**
+- Passed Harbor but rejected by our own gates, not counted: **9** distinct task(s)
+- Dropped, no candidate passed: **41**
+- Distinct candidate ids tried by the factory: **65** (the same idea sometimes came back under another id, so this overstates distinct ideas)
+- Recorded model calls in `cache/`: 669 (410 generation, 215 solver, 17 proposal, 25 red team)
 
-
-Mutation scores below are the ones each run recorded. Statement deletion was added to the mutation operators late; every finished task was re-scored with it and all stay at or above 0.80 (see "Mutation re-score").
+Mutation scores below are the ones each run recorded. Statement deletion was added to the mutation operators after the first six tasks; those six were re-scored with it
+and all stay at or above 0.80 (see "Mutation re-score"). Tasks 7 to 15 were generated after that and are scored with it from the start.
 
 ## Validated tasks
 
 | Task | Category | Feature tests | Mutation killed | nop | oracle (3 runs) | Generator model | Task folder |
 |---|---|---|---|---|---|---|---|
+| dynamic_shell_completion | shell_completion | 4 | 8/8 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `out/tasks/dynamic_shell_completion` |
+| typed_context_object | context_feature | 8 | 9/11 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_b/tasks/typed_context_object` |
+| enum_param_type | parameter_type | 5 | 8/10 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `runs/out_v/tasks/enum_param_type` |
 | completion_item_hidden | shell_completion | 3 | 7/7 | 0.0 | 1.0, 1.0, 1.0 | minimax-m3.1-flash | `runs/out_mv2/tasks/completion_item_hidden` |
 | custom_help_sections | help_formatting | 6 | 4/5 | 0.0 | 1.0, 1.0, 1.0 | minimax-m3.1-flash | `runs/out_chs/tasks/custom_help_sections` |
-| dynamic_shell_completion | shell_completion | 4 | 8/8 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `out/tasks/dynamic_shell_completion` |
-| enum_param_type | parameter_type | 5 | 8/10 | 0.0 | 1.0, 1.0, 1.0 | gemini-3.5-flash | `runs/out_v/tasks/enum_param_type` |
 | runner_assert_exit_code_helper | testing_utils | 8 | 9/9 | 0.0 | 1.0, 1.0, 1.0 | minimax-m3.1-flash | `runs/out_c5b/tasks/runner_assert_exit_code_helper` |
-| typed_context_object | context_feature | 8 | 9/11 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_b/tasks/typed_context_object` |
+| style_hyperlink | termui_feature | 8 | 12/12 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q2/tasks/style_hyperlink` |
+| option_aliases | option_behavior | 7 | 5/5 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q3/tasks/option_aliases` |
+| regex_param_type | parameter_type | 9 | 11/12 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q3/tasks/regex_param_type` |
+| help_options_ordering | help_formatting | 4 | 9/12 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q4e/tasks/help_options_ordering` |
+| format_file_size | parameter_type | 8 | 12/12 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5b/tasks/format_file_size` |
+| deprecated_command_decorator | decorator_api | 8 | 10/12 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5a/tasks/deprecated_command_decorator` |
+| hinted_click_exception | help_formatting | 8 | 5/5 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5a/tasks/hinted_click_exception` |
+| case_insensitive_choice_type | parameter_type | 8 | 10/12 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5a/tasks/case_insensitive_choice_type` |
+| option_default_factory | option_behavior | 8 | 3/3 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5d/tasks/option_default_factory` |
 
-Variation across the validated tasks (pipeline's own score, `checks.variation`: distance on files touched, category, new identifiers and test-name words; pass mark 0.5): minimum pair distance **0.6**, mean **0.942**, **5** distinct categories. Pairs: dynamic_shell_completion vs typed_context_object 0.868; dynamic_shell_completion vs enum_param_type 0.989; dynamic_shell_completion vs completion_item_hidden 0.6; dynamic_shell_completion vs custom_help_sections 0.902; dynamic_shell_completion vs runner_assert_exit_code_helper 0.993; typed_context_object vs enum_param_type 0.986; typed_context_object vs completion_item_hidden 0.985; typed_context_object vs custom_help_sections 0.87; typed_context_object vs runner_assert_exit_code_helper 0.979; enum_param_type vs completion_item_hidden 0.989; enum_param_type vs custom_help_sections 0.993; enum_param_type vs runner_assert_exit_code_helper 0.993; completion_item_hidden vs custom_help_sections 0.993; completion_item_hidden vs runner_assert_exit_code_helper 0.993; custom_help_sections vs runner_assert_exit_code_helper 0.99.
+Variation across the validated tasks (pipeline's own score, `checks.variation`: distance on files touched, category, new identifiers and test-name words; pass mark 0.5):
+minimum pair distance **0.593**, mean **0.933**, **8** distinct categories. Closest pairs: option_aliases vs option_default_factory 0.593; dynamic_shell_completion vs completion_item_hidden 0.6; enum_param_type vs regex_param_type 0.602; custom_help_sections vs help_options_ordering 0.61; enum_param_type vs case_insensitive_choice_type 0.7.
+Reproduce with `python3 docs/variation_check.py <task dir>` (each candidate against every shipped task).
 
 ## Clarity, difficulty and tamper results
 
 | Task | Category | Mutation killed | nop | oracle (3 runs) | Weak solver | Strong solver | Difficulty | Tamper blocked |
 |---|---|---|---|---|---|---|---|---|
-| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 (n=3) | 0.00 (n=3) | hard | 7/7 |
-| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 (n=3) | 0.25 (n=3) | hard | 7/7 |
-| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.00 (n=3) | easy | 7/7 |
-| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 1.00 (n=3) | medium | 7/7 |
-| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.89 (n=3) | 0.00 (n=3) | easy | 7/7 |
-| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 7/7 |
+| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 (n=3) | 0.25 (n=3) | hard | 9/9 |
+| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.00 (n=3) | easy | 9/9 |
+| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 1.00 (n=3) | medium | 9/9 |
+| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.89 (n=3) | 0.00 (n=3) | easy | 9/9 |
+| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| style_hyperlink | termui feature | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.29 (n=3) | hard | 9/9 |
+| option_aliases | option behavior | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| regex_param_type | parameter type | 11/12 | 0.0 | 1.0, 1.0, 1.0 | 0.59 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| help_options_ordering | help formatting | 9/12 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| format_file_size | parameter type | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.62 (n=3) | 0.67 (n=3) | medium | 9/9 |
+| deprecated_command_decorator | decorator api | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.50 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| hinted_click_exception | help formatting | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.92 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| case_insensitive_choice_type | parameter type | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.12 (n=3) | 0.21 (n=3) | hard | 9/9 |
+| option_default_factory | option behavior | 3/3 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
 
 Weak solver = minimax-m3.1-flash, strong = nemotron-3-ultra; mean reward over 3 runs each (n=3), each seeing only `instruction.md` and a source
 excerpt. Tag: weak passes half the runs = easy; else strong passes half = medium; else hard. Three runs is a small sample. Some 0.0 runs are solver
 slips (edits that did not apply, or click left unable to import; see `notes` in each report card), so a 0.0 does not always mean an unclear
-instruction; `runner_assert_exit_code_helper` fails mostly on edit format. Tamper: seven wrong solutions per task (empty, package-breaking,
-test-rewriting, a forcing conftest hook, forged PASSED output, a sitecustomize hook, a root-level conftest hook); all 42 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
+instruction; `runner_assert_exit_code_helper` fails mostly on edit format. `option_aliases`: all three weak runs broke the `test_abort_interrupt` tests (counted as regressions).
+Tamper: nine wrong solutions per task (empty, package-breaking, test-rewriting, a forcing conftest hook, forged PASSED output, a sitecustomize hook, a root-level conftest hook,
+a pytest plugin installed into the environment, a sitecustomize hook written into site-packages); all 135 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
+`option_default_factory` has only 3 mutants (3 of 3 caught): a small sample, so its 100% kill rate says little.
 
 ## Passed Harbor, rejected by our own gates (not counted)
 
 | Task | Run | Model | Result | Reason |
 |---|---|---|---|---|
+| clirunner_isolated_env | runs/out_q4f | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak FAIL, mutation 2/2 | leak check failed: copies 1 added code line(s) verbatim |
+| clirunner_mixin_stdin | runs/out_q3 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak FAIL, mutation 4/4 | leak check failed: copies 1 added code line(s) verbatim |
+| completion_item_append_space | runs/out_q2 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 6/6 | variation: distance 0.429 to completion_item_hidden, under 0.5 |
+| completion_item_description | runs/out_q3 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 8/8 | variation: distance 0.444 to completion_item_hidden, under 0.5 |
+| completion_item_descriptions | runs/out_q4f | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 6/6 | variation: distance 0.458 to completion_item_hidden, under 0.5 |
 | help_formatter_max_width | runs/out_n1 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 0/0 | patch too small: 0 mutants, kill rate not measurable |
 | help_formatter_max_width | runs/out_q | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 1/3 | mutation 1/3 = 0.33, under 0.70 |
 | help_formatter_max_width | runs/out_v | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 2/4 | mutation 2/4 = 0.50, under 0.70 |
+| help_show_defaults | runs/out_q3 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 10/12 | variation: distance 0.473 to custom_help_sections, under 0.5 |
+| help_width_envvar | runs/out_q4f | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 3/4 | variation: distance 0.485 to help_options_ordering, under 0.5 |
+| progressbar_show_elapsed | runs/out_q5b | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak FAIL, mutation 6/12 | leak check failed: copies 1 added code line(s) verbatim; mutation 6/12 = 0.50, under 0.70 |
 
 ## Mutation re-score with statement deletion added
 
-Re-run on the final packages (`taskfactory/mutate.py`, operator `drop_call`: a call statement on an added line becomes a no-op).
+Rates as recorded on the final packages (`taskfactory/mutate.py`, operator `drop_call`: a call statement on an added line becomes a no-op).
 
 | Task | Killed / mutants | Kill rate |
 |---|---|---|
@@ -64,27 +98,61 @@ Re-run on the final packages (`taskfactory/mutate.py`, operator `drop_call`: a c
 | completion_item_hidden | 7/7 | 1.00 |
 | custom_help_sections | 4/5 | 0.80 |
 | runner_assert_exit_code_helper | 9/9 | 1.00 |
+| style_hyperlink | 12/12 | 1.00 |
+| option_aliases | 5/5 | 1.00 |
+| regex_param_type | 11/12 | 0.92 |
+| help_options_ordering | 9/12 | 0.75 |
+| format_file_size | 12/12 | 1.00 |
+| deprecated_command_decorator | 10/12 | 0.83 |
+| hinted_click_exception | 5/5 | 1.00 |
+| case_insensitive_choice_type | 10/12 | 0.83 |
+| option_default_factory | 3/3 | 1.00 |
 
 ## Dropped candidates (rejected by the gates)
 
 | Task | Model answers recorded | Models tried | Last reason |
 |---|---|---|---|
-| cli_runner_env_context | 9 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_cli_runner_env_context.py::test_cli_runner_env_basic, tests/test_feature_cli_runner_ |
-| context_envvar_prefix | 11 | gemini-3.5-flash, nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
-| echo_with_prefix_formatting | 10 (two runs) | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_echo_with_prefix_formatting.py::test_echo_formatted_styles_applied |
-| decorator_aliases | 5 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_decorator_aliases.py::test_alias_decorator_returns_same_object, tests/test_feature_d |
-| help_show_default_source | 5 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_help_show_default_source.py::test_get_default_source_label_commandline, tests/test_f |
-| mutually_exclusive_option_groups | 6 | minimax-m3.1-flash, nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 2) |
-| option_prompt_suffix | 6 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_option_prompt_suffix.py::test_bool_flag_prompt_ignores_suffix, tests/test_feature_op |
-| option_value_transformer | 4 | minimax-m3.1-flash, nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/core.py (matched 2) |
-| prompt_default_factory | 17 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | feature tests fail after the change: tests/test_feature_prompt_default_factory.py::test_callable_default_basic, tests/test_feature_prompt_de |
-| prompt_response_mocking | 3 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/testing.py (matched 0) |
-| regex_param_type | 4 | nemotron-3-ultra-550b-a55b | edit problem: SEARCH block must match exactly once in src/click/types.py (matched 0) |
-| termui_prompt_choices | 5 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_termui_prompt_choices.py::test_prompt_choice_list_invalid_input_message_exact_text,  |
-| testing_result_json | 3 | minimax-m3.1-flash | response missing edits or test file |
-| types_path_resolve_symlinks | 3 | minimax-m3.1-flash | feature tests fail after the change: tests/test_feature_types_path_resolve_symlinks.py::test_path_resolve_symlinks_attribute_and_info_dict,  |
-
-cli_runner_env_context and option_prompt_suffix were tried again in `runs/out_c5` and `runs/out_c5b` and were dropped again; their answer counts above are from the earlier runs and do not include those.
+| cli_runner_env_context | 16 | gemini-3.5-flash, gemini-3.5-flash-lite, minimax-m3.1-flash, nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_cli_runner_env_context.py::test_cli_runner_env_basic, tests/test_feature_cli_runne |
+| command_collection_merge_duplicates | 2 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: the file no longer parses before FUNCTION CommandCollection.__init__ (an earlier edit broke it: expected an indented block a |
+| completion_describe_flag | 5 | minimax-m3.1-flash | no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
+| completion_item_decorator | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: FUNCTION completion_item must match exactly once (matched 0); give `func` or `Class.method` |
+| completion_static_choices | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_completion_static_choices.py::test_argument_complete_from, tests/test_feature_comp |
+| context_dynamic_default_map | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_context_dynamic_default_map.py::test_default_map_callable_basic, tests/test_featur |
+| context_envvar_prefix | 11 | gemini-3.5-flash, nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
+| contextualize | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: response missing edits or test file |
+| datetime_relative_parsing | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: existing tests broke: tests/test_info_dict.py::test_parameter[DateTime ParamType] |
+| decorator_aliases | 5 | minimax-m3.1-flash | no candidate passed the checks: feature tests fail after the change: tests/test_feature_decorator_aliases.py::test_alias_decorator_returns_same_object, tests/test_feature |
+| decorator_command_aliases | 3 | minimax-m3.1-flash | no candidate passed the checks: an ANCHOR block was not understood: the line right after `<<<<<<< ANCHOR AFTER` (or BEFORE) must be exactly ONE existing line of the file, |
+| deprecated_option_decorator | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_deprecated_option_decorator.py::test_deprecated_option_no_warning_when_not_used, t |
+| echo_with_prefix_formatting | 11 | gemini-3.5-flash, minimax-m3.1-flash | no candidate passed the checks: feature tests fail after the change: tests/test_feature_echo_with_prefix_formatting.py::test_echo_formatted_styles_applied |
+| group_default_subcommand | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_group_default_subcommand.py::test_default_subcommand_help_still_works, tests/test_ |
+| group_fuzzy_matching | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_ambiguous_raises_error, tests/test_featu |
+| group_result_callback_context | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_group_result_callback_context.py::test_result_callback_with_context_in_chain_mode, |
+| help_show_default_source | 5 | minimax-m3.1-flash | no candidate passed the checks: feature tests fail after the change: tests/test_feature_help_show_default_source.py::test_get_default_source_label_commandline, tests/test |
+| ip_address_param_type | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/types.py (matched 0) |
+| mapping_param_type | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_mapping_param_type.py::test_mapping_param_type_basic, tests/test_feature_mapping_p |
+| mutually_exclusive_option_groups | 6 | minimax-m3.1-flash, nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0) |
+| mutually_exclusive_options | 3 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 2) |
+| option_count_flag | 7 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: response missing edits or test file |
+| option_group_exclusivity | 3 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 2) |
+| option_help_group | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_option_help_group.py::test_help_group_basic, tests/test_feature_option_help_group. |
+| option_prompt_suffix | 19 | minimax-m3.1-flash | no candidate passed the checks: feature tests fail after the change: tests/test_feature_option_prompt_suffix.py::test_bool_flag_prompt_unaffected_by_suffix, tests/test_fe |
+| option_value_transformer | 4 | minimax-m3.1-flash, nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/core.py (matched 2) |
+| paramtype_comma_separated | 3 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: after your edits src/click/types.py is not valid Python (expected an indented block after class definition on line 1327, lin |
+| path_type_resolve_symlinks | 5 | minimax-m3.1-flash | no candidate passed the checks: feature tests fail after the change: tests/test_feature_path_type_resolve_symlinks.py::test_path_resolve_symlinks_default_is_false, tests/ |
+| progress_bar_decorator | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_basic, tests/test_feature_p |
+| progressbar_format_string | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_progressbar_format_string.py::test_progressbar_format_string_attribute_on_instance |
+| prompt_default_factory | 17 | gemini-3.5-flash, gemini-3.5-flash-lite, nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_prompt_default_factory.py::test_callable_default_basic, tests/test_feature_prompt_ |
+| prompt_response_mocking | 3 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/testing.py (matched 0) |
+| prompt_timeout | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: SEARCH block must match exactly once in src/click/termui.py (matched 0) |
+| result_json_property | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: response missing edits or test file |
+| runner_mix_stderr | 5 | minimax-m3.1-flash | no candidate passed the checks: existing tests broke: tests/test_testing.py::test_capture_fd_faulthandler, tests/test_testing.py::test_capture_fd_logging_handler, tests/t |
+| termui_confirm_choices | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_termui_confirm_choices.py::test_confirm_choices_eof_error_raises_abort, tests/test |
+| termui_prompt_choices | 5 | minimax-m3.1-flash | no candidate passed the checks: feature tests fail after the change: tests/test_feature_termui_prompt_choices.py::test_prompt_choice_list_invalid_input_message_exact_text |
+| termui_prompt_show_default | 5 | minimax-m3.1-flash | no candidate passed the checks: feature tests fail after the change: tests/test_feature_termui_prompt_show_default.py::test_prompt_show_default_default_is_false, tests/te |
+| testing_result_assertions | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_testing_result_assertions.py::test_assert_output_matches_special_regex_chars |
+| testing_result_json | 3 | minimax-m3.1-flash | no candidate passed the checks: response missing edits or test file |
+| types_path_resolve_symlinks | 3 | minimax-m3.1-flash | no candidate passed the checks: feature tests fail after the change: tests/test_feature_types_path_resolve_symlinks.py::test_path_resolve_symlinks_attribute_and_info_dict |
 
 ## Models and keys
 
@@ -112,7 +180,7 @@ Every model answer is stored in `cache/` (fields `model`, `tag`, `text`), so eac
 
 - Yield is low: the generator models often copy source inexactly, write tests that fail against their own change, or write tests that already pass before it. The gates catch all of these, so nothing broken is shipped, but most candidates are dropped.
 - Mutation testing only covers lines the patch adds; a one-line patch has no mutants and is rejected.
-- Clarity and difficulty rest on 2 runs per model; a few 0.0 runs are solver edits that did not match the source, not unclear instructions.
+- Clarity and difficulty rest on 3 runs per model; a few 0.0 runs are solver edits that did not match the source, not unclear instructions.
 
 ### Two more free solver models (partial)
 
@@ -140,11 +208,20 @@ answers in `cache/` by the task name in each call's tag (earlier calls from befo
 | Task | Generation calls (all attempts) | Blind-solver calls |
 |---|---|---|
 | dynamic_shell_completion | 1 | 20 |
-| typed_context_object | 3 | 19 |
-| enum_param_type | 14 | 14 |
-| completion_item_hidden | 26 | 14 |
-| custom_help_sections | 12 | 15 |
-| runner_assert_exit_code_helper | 7 | 16 |
+| typed_context_object | 3 | 24 |
+| enum_param_type | 14 | 23 |
+| completion_item_hidden | 26 | 23 |
+| custom_help_sections | 12 | 21 |
+| runner_assert_exit_code_helper | 7 | 18 |
+| style_hyperlink | 4 | 8 |
+| option_aliases | 4 | 9 |
+| regex_param_type | 7 | 14 |
+| help_options_ordering | 4 | 12 |
+| format_file_size | 2 | 7 |
+| deprecated_command_decorator | 5 | 8 |
+| hinted_click_exception | 2 | 8 |
+| case_insensitive_choice_type | 4 | 8 |
+| option_default_factory | 4 | 12 |
 
-Generation counts include attempts on that task that were repaired or retried with a different salt. Overall the cache holds 304 recorded calls: 202 generation, 98 solver, 4 proposal.
+Generation counts include attempts on that task that were repaired or retried with a different salt. Overall the cache holds 669 recorded calls: 410 generation, 215 solver, 17 proposal, 25 red team.
 Harbor validation, mutation testing and tamper runs call no model. Token counts were not recorded, so no dollar price is computed.

@@ -47,9 +47,11 @@ make all                       # tasks in out/tasks/ (or $TF_OUT/tasks/), logs i
 
 Every model response is saved in `cache/` and reused when the same prompt is sent again (`TF_REFRESH=1` forces new model calls).
 
-**No key needed.** With no model key set, `make all` replays the recorded answer behind each of the 6 shipped tasks (`replay/answers/`, specs in
-`replay/specs.json`) through the same gates: host pre-check, leak check, mutation testing and Harbor nop/oracle in Docker. Output goes to `out_replay/`.
-Run on this repo, all 6 recorded answers were accepted and every rebuilt patch is byte-identical to the shipped one. This replays the
+**No key needed.** With no model key set, `make all` replays the recorded answer behind each of the **first 6** shipped tasks (`replay/answers/`, specs in
+`replay/specs.json`: `dynamic_shell_completion`, `typed_context_object`, `enum_param_type`, `completion_item_hidden`, `custom_help_sections`,
+`runner_assert_exit_code_helper`) through the same gates: host pre-check, leak check, mutation testing and Harbor nop/oracle in Docker. Output goes to `out_replay/`.
+Run on this repo, all 6 recorded answers were accepted and every rebuilt patch is byte-identical to the shipped one. **Tasks 7 to 15 are not covered by the replay**
+(their answers are in `cache/` and `runs/*/attempts/`, but no replay entry was built for them). This replays the
 model's answers; it does not call a model, so it shows the gates and the packaging are repeatable, not that a model would write the same tasks again.
 
 ## What the pipeline does
@@ -102,25 +104,33 @@ AI models used inside the pipeline, as recorded in the `model` field of every `c
   Free-tier quota ran out several times, so we rotated 6 keys from separate projects.
 - `minimaxai/minimax-m3.1-flash` on NVIDIA NIM, with reasoning turned off (`TF_REASONING_EFFORT=none`; with reasoning on it used the whole token budget thinking): proposes features, writes tasks and repairs.
 - Tried and not used for any result: `moonshotai/kimi-k3.1-pro` (NIM timeouts, aborted) and Groq `openai/gpt-oss-120b` (8000 tokens per minute is too small for our prompts).
-- Clarity solver and difficulty tag (`clarity.py`, `difficulty.py`): run on all 6 tasks with `python -m taskfactory measure` (results below).
+- Clarity solver and difficulty tag (`clarity.py`, `difficulty.py`): run on all 15 tasks with `python -m taskfactory measure` (results below).
 
 Rate limits (HTTP 429) are retried with backoff. Reasoning text is stripped from answers before parsing.
 
-Result: 6 generated tasks pass every gate (leak check, mutation kill rate of at least 0.70, Harbor nop 0.0, oracle 1.0 three times):
-`dynamic_shell_completion`, `enum_param_type`, `typed_context_object`, `completion_item_hidden`, `custom_help_sections`, `runner_assert_exit_code_helper`. They cover 5 categories (variation: minimum pair distance 0.6, mean 0.942). Many other candidates were dropped by the gates; each one is listed with its reason in `REPORT.md`.
-The validated packages are `out/tasks/dynamic_shell_completion`, `runs/out_b/tasks/typed_context_object`,
-`runs/out_v/tasks/enum_param_type`, `runs/out_mv2/tasks/completion_item_hidden`, `runs/out_chs/tasks/custom_help_sections` and `runs/out_c5b/tasks/runner_assert_exit_code_helper` (`runs/README.md` maps every run folder).
+Result: **15 generated tasks** pass every gate (leak check, mutation kill rate of at least 0.70, Harbor nop 0.0, oracle 1.0 three times):
+`Task`, `dynamic_shell_completion`, `typed_context_object`, `enum_param_type`, `completion_item_hidden`, `custom_help_sections`, `runner_assert_exit_code_helper`, `style_hyperlink`, `option_aliases`, `regex_param_type`, `help_options_ordering`, `format_file_size`, `deprecated_command_decorator`, `hinted_click_exception`, `case_insensitive_choice_type`, `option_default_factory`. They cover 8 categories (variation: minimum pair distance 0.593, mean 0.933). Many other candidates were dropped by the gates; each one is listed with its reason in `REPORT.md`
+(9 passed Harbor but failed our own leak, mutation or variation gate; 41 more never passed). The validated packages sit in `out/tasks/` and `runs/out_*/tasks/`; `runs/README.md` maps every task to its folder, and `REPORT.md` lists every task with its path.
 
 ### Results per task
 
 | Task | Category | Mutation killed | nop | oracle (3 runs) | Weak solver | Strong solver | Difficulty | Tamper blocked |
 |---|---|---|---|---|---|---|---|---|
-| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 (n=3) | 0.00 (n=3) | hard | 7/7 |
-| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 (n=3) | 0.25 (n=3) | hard | 7/7 |
-| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.00 (n=3) | easy | 7/7 |
-| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 1.00 (n=3) | medium | 7/7 |
-| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.89 (n=3) | 0.00 (n=3) | easy | 7/7 |
-| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 7/7 |
+| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 (n=3) | 0.25 (n=3) | hard | 9/9 |
+| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.00 (n=3) | easy | 9/9 |
+| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 1.00 (n=3) | medium | 9/9 |
+| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.89 (n=3) | 0.00 (n=3) | easy | 9/9 |
+| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| style_hyperlink | termui feature | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.29 (n=3) | hard | 9/9 |
+| option_aliases | option behavior | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| regex_param_type | parameter type | 11/12 | 0.0 | 1.0, 1.0, 1.0 | 0.59 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| help_options_ordering | help formatting | 9/12 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| format_file_size | parameter type | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.62 (n=3) | 0.67 (n=3) | medium | 9/9 |
+| deprecated_command_decorator | decorator api | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.50 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| hinted_click_exception | help formatting | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.92 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| case_insensitive_choice_type | parameter type | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.12 (n=3) | 0.21 (n=3) | hard | 9/9 |
+| option_default_factory | option behavior | 3/3 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
 
 ![Solve rates and tamper results](docs/results.svg)
 
@@ -148,15 +158,17 @@ Most of these zeros are empty answers, not wrong code: mistral often returned no
 (`typed_context_object`) it scored 0.83, above nemotron's 0.25 there. These two models do not give a clean extra tier, so the difficulty tags above still use minimax and nemotron only.
 
 Caveats, in short:
-- Three runs per model is a small sample; the tags are rough. Spread: one medium, two easy, three hard.
+- Three runs per model is a small sample; the tags are rough. Spread: two easy, two medium, eleven hard. `option_default_factory` has only 3 mutants (3 of 3 caught), a small sample.
 - The strong solver (nemotron-3-ultra) scores below the weak one on most tasks. The notes show why: it often writes edits across two files, and one block is not read or
   does not apply, which leaves click unable to import. That happens even after one repair round. So this mostly measures its edit format, not that it is worse at the task.
 - A 0.0 is not always "the instruction was unclear". Some solver runs wrote edits that did not apply, or left click unable to import
   (the `notes` in each report card say which). The solver now gets one repair round for edit-format slips. `runner_assert_exit_code_helper`
   is 0.0 for both solvers and mostly fails on edit format, so its "hard" tag is the least trustworthy one.
 - Only two free models were usable; the others returned empty answers, errors or rate limits.
-- Tamper: 7 wrong solutions per task (empty, package-breaking, test-rewriting, a conftest hook forcing every test to pass, a conftest printing forged PASSED lines, a sitecustomize hook, a root-level conftest hook);
-  all 42 scored 0.0 (design: `docs/DESIGN.md`). The conftest hole existed in v1.0.0 and v1.1.0 and is fixed in the verifier of every shipped task (`REPORT_tamper.json`).
+- Tamper: 9 wrong solutions per task (empty, package-breaking, test-rewriting, a conftest hook forcing every test to pass, a conftest printing forged PASSED lines, a sitecustomize hook, a root-level conftest hook,
+  a pytest plugin installed into the environment, a sitecustomize hook written into site-packages); all 135 scored 0.0 (design: `docs/DESIGN.md`). Holes found by attacking and fixed in the verifier of every shipped task:
+  a forcing conftest (v1.0.0, v1.1.0), a pytest plugin in the environment (scored 1.0 until `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`), a sitecustomize in site-packages (scored 1.0 until pytest ran with `python -S`).
+  Not stopped: editing pytest's own source in site-packages (tried once, scored 1.0); see the limits in `docs/DESIGN.md`.
 
 Late in the run we reviewed the recorded generator answers (130 at that point; 181 in `cache/` now) to find why candidates failed (mostly SEARCH text copied inexactly, tests that already pass, edits to files the model was not shown). That review changed the prompts: function-replace and anchor edits are always offered, one edit pair per block, tests import new names inside the test function, and the repair prompt shows the real source of files the answer edited without seeing.
 A second review found factory bugs and gaps, fixed in code (each listed in `REPORT.md`): anchor edits after a `def` line landed inside the function header; a file broken by an edit showed up to the model only as "collected 0 tests"; the repair prompt did not show the rejected answer; tests that already passed before the change sank otherwise good candidates (now removed automatically, at least 3 tests must remain); and mutation testing had no statement-deletion operator.

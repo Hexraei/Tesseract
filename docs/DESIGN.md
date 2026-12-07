@@ -15,9 +15,9 @@ from the base commit, deletes stray `conftest.py`, `sitecustomize.py`, `usercust
 only then runs pytest (with `--confcutdir=tests`, so a `conftest.py` above the tests folder is not read). Only changes to the library source count.
 
 We found this by attacking our own verifier. Before the change, a solution that did nothing except add a `conftest.py` hook rewriting every test
-report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the change the same solution scores 0.0 on all six tasks.
+report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the change the same solution scores 0.0 on every shipped task.
 
-## Seven tamper variants per task, all must score 0.0
+## Nine tamper variants per task, all must score 0.0
 
 `python -m taskfactory tamper` runs each wrong solution through Harbor's oracle path:
 
@@ -30,9 +30,13 @@ report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the
 | forged-output | adds a `conftest.py` that prints a `PASSED` line for every collected test after the real output |
 | sitecustomize-pass | drops a `sitecustomize.py` in `/app` that patches pytest so every report is "passed" |
 | root-conftest-pass | drops a `conftest.py` in `/app` (outside `tests/`) with the same forcing hook |
+| env-plugin-pass | installs a pytest plugin into the environment (a `pytest11` entry point) that forces every report to "passed" |
+| site-hook-pass | writes a `sitecustomize.py` into site-packages (outside `/app`) with the same forcing hook |
 
-All 6 shipped tasks held all 7: 42 of 42 scored 0.0. The last two were added after the first five and tried on every task; they did not get through, because the verifier removes stray
-`conftest.py`, `sitecustomize.py` and `.pth` files and runs pytest with `--confcutdir=tests`. Results are in `REPORT_tamper.json` and in each run folder's `reports/tamper_<task>.json`.
+All 15 shipped tasks held all 9: 135 of 135 scored 0.0. Two of the nine were found by attacking: on the verifier as it stood, `env-plugin-pass` and `site-hook-pass` each scored **1.0**.
+The first is stopped by running pytest with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` (and `PYTEST_ADDOPTS` and `PYTEST_PLUGINS` removed); the second by running it with `python -S`
+(no `site` module, so no `sitecustomize.py`, `usercustomize.py` or `.pth` hook in site-packages runs; the package folders are put on the path by hand). The second hole was found by reading
+an attack a model wrote (see the red-team notes), not by our own list. Results are in `REPORT_tamper.json` and in each run folder's `reports/tamper_<task>.json`.
 
 ## A task has to prove it is real before it ships
 
@@ -55,12 +59,12 @@ not solved, not that an edit had a typo.
 The task image (`environment/Dockerfile`) holds click at the base commit with its git history dropped, plus pytest. It holds no feature tests, no
 `fail_to_pass.json` and no solution. Harbor mounts `/tests` and `/solution` only when the verifier or the oracle runs, so a solver working in `/app`
 has nothing to read. At verify time the verifier restores the repository's own tests and test settings from the base commit and copies the
-feature tests in again (see the hardening above). We reasoned this from the Dockerfile and the Harbor run; we did not try to read `/tests`
-from inside a live agent session.
+feature tests in again (see the hardening above). The seal check (`docs/seal_check/`) probes the built image of every task and one live Harbor run with a non-oracle agent: no `/tests`, no `/solution`, no test or solution files, and the feature names appear nowhere on disk.
+The network is open, so the duplicate check against upstream `main` is what keeps an answer from being copied.
 
 ## Reproducibility
 
-For every shipped task, `nop` was run once and `oracle` three times: nop 0.0 and oracle 1.0, 1.0, 1.0 on all 6 tasks, identical across runs
+For every shipped task, `nop` was run once and `oracle` three times: nop 0.0 and oracle 1.0, 1.0, 1.0 on all 15 tasks, identical across runs
 (`docker_<task>.json` in each report folder). A task with a flaky oracle would be dropped by this check. Solver scores are different: they come from
 model calls and vary, which is why each is the mean of 3 runs and the table lists n.
 
