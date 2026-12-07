@@ -74,7 +74,8 @@ def prune_tests(test_src, test_ids):
     lines = test_src.split("\n")
     drop = []
     for node in ast.walk(ast.parse(test_src)):
-        for d in getattr(node, "body", []):
+        body = getattr(node, "body", [])
+        for d in body if isinstance(body, list) else []:   # a Lambda or conditional expression has an expression as its body
             if isinstance(d, (ast.FunctionDef, ast.AsyncFunctionDef)) and d.name in names:
                 start = min([d.lineno] + [x.lineno for x in d.decorator_list])
                 drop.append((start - 1, d.end_lineno))
