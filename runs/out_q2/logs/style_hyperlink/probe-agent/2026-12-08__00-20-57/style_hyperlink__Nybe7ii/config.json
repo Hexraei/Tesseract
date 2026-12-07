@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "runs/out_q2/tasks/style_hyperlink"
+    },
+    "trial_name": "style_hyperlink__Nybe7ii",
+    "trials_dir": "runs/out_q2/logs/style_hyperlink/probe-agent/2026-12-08__00-20-57",
+    "agent": {
+        "import_path": "probe_agent:ProbeAgent"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "af679ac3-475c-4e8b-8ed9-462297cc3b7f"
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpx_ngct8r/style_hyperlink"
+    },
+    "trial_name": "style_hyperlink__NuSnNAx",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q2/logs/style_hyperlink/oracle-seal-probe/2026-12-08__00-17-54",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "42a345b6-550b-4bc5-9b1e-b26d00c6a228"
+}

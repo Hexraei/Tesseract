@@ -1,0 +1,23 @@
+# seal probe: runner_assert_exit_code_helper (image built from runs/out_c5b/tasks/runner_assert_exit_code_helper/environment, run with nothing mounted except this script)
+== user: root  cwd: /app
+== folders the verifier uses (tests, solution, logs):
+absent:  /tests
+absent:  /solution
+absent:  /logs
+absent:  /logs/verifier
+== files by name anywhere on the disk (fail_to_pass, pass_to_pass, test_feature, solution.patch, solve.sh, run_tests.py, reward):
+(end of name search)
+== text search for 'test_assert_success_check_stderr_detects_output', whole disk except /proc /sys:
+(end of text search)
+== text search for 'assert_success', whole disk except /proc /sys:
+(end of text search)
+== git history in /app:
+3daddda base
+* master
+count: 202
+in-pack: 0
+== environment variables that look like secrets: 1
+== network from inside the container (GitHub, PyPI):
+reachable 200 https://github.com/pallets/click
+blocked or failed HTTPError https://raw.githubusercontent.com/pallets/click/main/CHANGES.rst
+reachable 200 https://pypi.org/simple/click/

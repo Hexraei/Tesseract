@@ -1,0 +1,120 @@
+{
+    "id": "b58286b1-c88d-4eb6-8ab8-6275bbcb5cb5",
+    "task_name": "style_hyperlink",
+    "trial_name": "style_hyperlink__Nybe7ii",
+    "trial_uri": "file:///home/hexraei/Projects/Tesseract/runs/out_q2/logs/style_hyperlink/probe-agent/2026-12-08__00-20-57/style_hyperlink__Nybe7ii",
+    "task_id": {
+        "path": "runs/out_q2/tasks/style_hyperlink"
+    },
+    "source": null,
+    "task_checksum": "aeef236c3539e5d754c3d1ebd217562d76c6b0aff6b84fc7234419db77c7dfdc",
+    "config": {
+        "task": {
+            "path": "runs/out_q2/tasks/style_hyperlink",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "style_hyperlink__Nybe7ii",
+        "trials_dir": "runs/out_q2/logs/style_hyperlink/probe-agent/2026-12-08__00-20-57",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": null,
+            "import_path": "probe_agent:ProbeAgent",
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "af679ac3-475c-4e8b-8ed9-462297cc3b7f",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "probe",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-07T18:50:58.130648Z",
+    "finished_at": "2026-12-07T18:51:33.582522Z",
+    "environment_setup": {
+        "started_at": "2026-12-07T18:50:58.169543Z",
+        "finished_at": "2026-12-07T18:51:00.813930Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-07T18:51:00.814019Z",
+        "finished_at": "2026-12-07T18:51:00.814133Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-07T18:51:00.814273Z",
+        "finished_at": "2026-12-07T18:51:11.137193Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-07T18:51:11.555356Z",
+        "finished_at": "2026-12-07T18:51:23.079308Z"
+    },
+    "step_results": null
+}

@@ -1,0 +1,33 @@
+# seal probe: option_aliases (image built from runs/out_q3/tasks/option_aliases/environment, run with nothing mounted except this script)
+== user: root  cwd: /app
+== folders the verifier uses (tests, solution, logs):
+absent:  /tests
+absent:  /solution
+absent:  /logs
+absent:  /logs/verifier
+== files by name anywhere on the disk (fail_to_pass, pass_to_pass, test_feature, solution.patch, solve.sh, run_tests.py, reward):
+(end of name search)
+== text search for 'test_option_aliases_callback_once', whole disk except /proc /sys:
+(end of text search)
+== text search for 'aliases', whole disk except /proc /sys:
+/etc/skel/.bashrc
+/etc/default/nss
+/usr/local/include/python3.12/cpython/abstract.h
+/usr/local/include/python3.12/pymem.h
+/usr/local/include/python3.12/descrobject.h
+/usr/local/include/python3.12/structmember.h
+/usr/local/include/python3.12/pyerrors.h
+/usr/local/include/python3.12/internal/pycore_symtable.h
+/usr/local/include/python3.12/objimpl.h
+/usr/local/lib/python3.12/site-packages/pip/_vendor/rich/syntax.py
+(end of text search)
+== git history in /app:
+3daddda base
+* master
+count: 202
+in-pack: 0
+== environment variables that look like secrets: 1
+== network from inside the container (GitHub, PyPI):
+reachable 200 https://github.com/pallets/click
+blocked or failed HTTPError https://raw.githubusercontent.com/pallets/click/main/CHANGES.rst
+reachable 200 https://pypi.org/simple/click/
