@@ -1,0 +1,120 @@
+{
+    "id": "8e99cccc-8bb5-4b49-a636-c0375449dc8d",
+    "task_name": "hinted_click_exception",
+    "trial_name": "hinted_click_exception__ZciRWZr",
+    "trial_uri": "file:///home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle-tamper-env-plugin-pass/2026-12-08__03-03-52/hinted_click_exception__ZciRWZr",
+    "task_id": {
+        "path": "/tmp/tmp95o6jax1/hinted_click_exception"
+    },
+    "source": null,
+    "task_checksum": "30ab52abf62bc3ff6620aaf5e89c29a9659c3fce91970793f0d280128beeabe2",
+    "config": {
+        "task": {
+            "path": "/tmp/tmp95o6jax1/hinted_click_exception",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "hinted_click_exception__ZciRWZr",
+        "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle-tamper-env-plugin-pass/2026-12-08__03-03-52",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "a2c5c113-9a8a-480b-b18e-320c88b9cbc4",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-07T21:33:52.808976Z",
+    "finished_at": "2026-12-07T21:34:23.071474Z",
+    "environment_setup": {
+        "started_at": "2026-12-07T21:33:52.862163Z",
+        "finished_at": "2026-12-07T21:33:56.058555Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-07T21:33:56.058664Z",
+        "finished_at": "2026-12-07T21:33:56.058924Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-07T21:33:56.059141Z",
+        "finished_at": "2026-12-07T21:33:56.695234Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-07T21:33:57.164790Z",
+        "finished_at": "2026-12-07T21:34:12.544447Z"
+    },
+    "step_results": null
+}

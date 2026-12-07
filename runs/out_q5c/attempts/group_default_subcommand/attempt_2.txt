@@ -1,0 +1,362 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_group_default_subcommand.py::test_default_subcommand_help_still_works, tests/test_feature_group_default_subcommand.py::test_default_subcommand_nonexistent_raises, tests/test_feature_group_default_subcommand.py::test_default_subcommand_with_args, tests/test_feature_group_default_subcommand.py::test_default_subcommand_with_options
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+___________________ test_default_subcommand_help_still_works ___________________
+tests/test_feature_group_default_subcommand.py:132: in test_default_subcommand_help_still_works
+    assert result.exit_code == 0
+E   AssertionError: assert 1 == 0
+E    +  where 1 = <Result TypeError('sequence item 1: expected str instance, NoneType found')>.exit_code
+__________________ test_default_subcommand_nonexistent_raises __________________
+tests/test_feature_group_default_subcommand.py:93: in test_default_subcommand_nonexistent_raises
+    assert "No such command" in result.output or "Missing command" in result.output
+E   AssertionError: assert ('No such command' in '' or 'Missing command' in '')
+E    +  where '' = <Result TypeError('sequence item 1: expected str instance, NoneType found')>.output
+E    +  and   '' = <Result TypeError('sequence item 1: expected str instance, NoneType found')>.output
+______________________ test_default_subcommand_with_args _______________________
+tests/test_feature_group_default_subcommand.py:50: in test_default_subcommand_with_args
+    assert result.exit_code == 0
+E   AssertionError: assert 1 == 0
+E    +  where 1 = <Result TypeError('sequence item 1: expected str instance, NoneType found')>.exit_code
+_____________________ test_default_subcommand_with_options _____________________
+tests/test_feature_group_default_subcommand.py:70: in test_default_subcommand_with_options
+    assert result.exit_code == 0
+E   AssertionError: assert 1 == 0
+E    +  where 1 = <Result TypeError('sequence item 1: expected str instance, NoneType found')>.exit_code
+=========================== short test summary info ============================
+FAILED tests/test_feature_group_default_subcommand.py::test_default_subcommand_help_still_works
+FAILED tests/test_feature_group_default_subcommand.py::test_default_subcommand_nonexistent_raises
+FAILED tests/test_feature_group_default_subcommand.py::test_default_subcommand_with_args
+FAILED tests/test_feature_group_default_subcommand.py::test_default_subcommand_with_options
+4 failed in 0.05s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `default_subcommand` parameter to the `Group` class that specifies a subcommand to run when the group is invoked without any subcommand. The default subcommand receives the remaining arguments. This differs from `invoke_without_command` which runs the group callback itself.
+
+Changes needed:
+1. Add `default_subcommand` parameter to `Group.__init__` (store as `self.default_subcommand`)
+2. Also initialize `self._result_callback` in `__init__` (the `invoke` method uses `self._result_callback` but `__init__` only set `self.result_callback`)
+3. Modify `Group.invoke` to check for `default_subcommand` when no subcommand is provided (before the "Missing command" error)
+4. When `default_subcommand` is set and no subcommand is given, verify the command exists, then resolve and invoke it with the remaining arguments
+5. `default_subcommand` and `invoke_without_command` are mutually exclusive in practice (if both set, `invoke_without_command` takes precedence as it does now)
+
+Edge cases:
+- If `default_subcommand` is set but the named command doesn't exist, raise `UsageError` via `ctx.fail`
+- The default subcommand should receive `ctx.args` as its arguments
+- Help should still work normally (--help shows group help)
+
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Group.__init__
+    def __init__(
+        self,
+        *args: t.Any,
+        commands: cabc.Mapping[str, Command] | cabc.Iterable[Command] | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        default_subcommand: str | None = None,
+        **attrs: t.Any,
+    ) -> None:
+        super().__init__(*args, **attrs)
+        self.invoke_without_command = invoke_without_command
+        self.no_args_is_help = no_args_is_help
+        self.subcommand_metavar = subcommand_metavar
+        self.chain = chain
+        self.result_callback = result_callback
+        self._result_callback = result_callback
+        self.default_subcommand = default_subcommand
+        self.params = []
+        self.commands = commands or {}
+        if isinstance(self.commands, cabc.Mapping):
+            self.commands = dict(self.commands)
+        else:
+            self.commands = {cmd.name: cmd for cmd in self.commands}
+        for cmd in self.commands.values():
+            cmd.parent = self
+>>>>>>> END
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Group.invoke
+    def invoke(self, ctx: Context) -> t.Any:
+        def _process_result(value: t.Any) -> t.Any:
+            if self._result_callback is not None:
+                value = ctx.invoke(self._result_callback, value, **ctx.params)
+            return value
+
+        if not ctx._protected_args:
+            if self.invoke_without_command:
+                # No subcommand was invoked, so the result callback is
+                # invoked with the group return value for regular
+                # groups, or an empty list for chained groups.
+                with ctx:
+                    rv = super().invoke(ctx)
+                    return _process_result([] if self.chain else rv)
+            if self.default_subcommand is not None:
+                # No subcommand was invoked, but a default subcommand is set.
+                # Verify the command exists, then resolve and invoke it with the remaining args.
+                with ctx:
+                    cmd = self.get_command(ctx, self.default_subcommand)
+                    if cmd is None:
+                        ctx.fail(_("No such command: {cmd}").format(cmd=self.default_subcommand))
+                    cmd_name, cmd, args = self.resolve_command(ctx, [self.default_subcommand, *ctx.args])
+                    assert cmd is not None
+                    ctx.invoked_subcommand = cmd_name
+                    super().invoke(ctx)
+                    sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
+                    with sub_ctx:
+                        return _process_result(sub_ctx.command.invoke(sub_ctx))
+            ctx.fail(_("Missing command."))
+
+        # Fetch args back out
+        args = [*ctx._protected_args, *ctx.args]
+        ctx.args = []
+        ctx._protected_args = []
+
+        # If we're not in chain mode, we only allow the invocation of a
+        # single command but we also inform the current context about the
+        # name of the command to invoke.
+        if not self.chain:
+            # Make sure the context is entered so we do not clean up
+            # resources until the result processor has worked.
+            with ctx:
+                cmd_name, cmd, args = self.resolve_command(ctx, args)
+                assert cmd is not None
+                ctx.invoked_subcommand = cmd_name
+                super().invoke(ctx)
+                sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
+                with sub_ctx:
+                    return _process_result(sub_ctx.command.invoke(sub_ctx))
+
+        # In chain mode we create the contexts step by step, but after the
+        # base command has been invoked.  Because at that point we do not
+        # know the subcommands yet, the invoked subcommand attribute is
+        # set to ``*`` to inform the command that subcommands are executed
+        # but nothing else.
+        with ctx:
+            ctx.invoked_subcommand = "*" if args else None
+            super().invoke(ctx)
+
+            # Otherwise we make every single context and invoke them in a
+            # chain.  In that case the return value to the result processor
+            # is the list of all invoked subcommand's results.
+            contexts = []
+            while args:
+                cmd_name, cmd, args = self.resolve_command(ctx, args)
+                assert cmd is not None
+                sub_ctx = cmd.make_context(
+                    cmd_name,
+                    args,
+                    parent=ctx,
+                    allow_extra_args=True,
+                    allow_interspersed_args=False,
+                )
+                contexts.append(sub_ctx)
+                args, sub_ctx.args = sub_ctx.args, []
+
+            rv = []
+            for sub_ctx in contexts:
+                with sub_ctx:
+                    rv.append(sub_ctx.command.invoke(sub_ctx))
+            return _process_result(rv)
+>>>>>>> END
+=== TEST FILE ===
+import pytest
+from click import Group, Command, Context
+from click.testing import CliRunner
+
+
+def test_default_subcommand_basic():
+    """Test that default_subcommand runs when no subcommand is provided."""
+    import click
+    runner = CliRunner()
+
+    @click.group(default_subcommand="foo")
+    def cli():
+        pass
+
+    @cli.command()
+    def foo():
+        click.echo("foo called")
+
+    @cli.command()
+    def bar():
+        click.echo("bar called")
+
+    # No subcommand -> runs foo
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "foo called" in result.output
+
+    # Explicit subcommand -> runs that command
+    result = runner.invoke(cli, ["bar"])
+    assert result.exit_code == 0
+    assert "bar called" in result.output
+
+
+def test_default_subcommand_with_args():
+    """Test that default_subcommand receives remaining arguments."""
+    import click
+    runner = CliRunner()
+
+    @click.group(default_subcommand="greet")
+    def cli():
+        pass
+
+    @cli.command()
+    @click.argument("name")
+    def greet(name):
+        click.echo(f"Hello, {name}!")
+
+    # Arguments passed to group go to default subcommand
+    result = runner.invoke(cli, ["World"])
+    assert result.exit_code == 0
+    assert "Hello, World!" in result.output
+
+
+def test_default_subcommand_with_options():
+    """Test that default_subcommand works with options."""
+    import click
+    runner = CliRunner()
+
+    @click.group(default_subcommand="build")
+    def cli():
+        pass
+
+    @cli.command()
+    @click.option("--release/--debug", default=False)
+    def build(release):
+        click.echo(f"Building {'release' if release else 'debug'}")
+
+    # Options passed to group go to default subcommand
+    result = runner.invoke(cli, ["--release"])
+    assert result.exit_code == 0
+    assert "Building release" in result.output
+
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "Building debug" in result.output
+
+
+def test_default_subcommand_nonexistent_raises():
+    """Test that nonexistent default_subcommand raises an error."""
+    import click
+    runner = CliRunner()
+
+    @click.group(default_subcommand="nonexistent")
+    def cli():
+        pass
+
+    @cli.command()
+    def foo():
+        click.echo("foo")
+
+    result = runner.invoke(cli, [])
+    assert result.exit_code != 0
+    assert "No such command" in result.output or "Missing command" in result.output
+
+
+def test_default_subcommand_vs_invoke_without_command():
+    """Test that invoke_without_command takes precedence over default_subcommand."""
+    import click
+    runner = CliRunner()
+
+    @click.group(invoke_without_command=True, default_subcommand="foo")
+    def cli():
+        click.echo("group callback")
+
+    @cli.command()
+    def foo():
+        click.echo("foo called")
+
+    # invoke_without_command runs group callback, not default subcommand
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "group callback" in result.output
+    assert "foo called" not in result.output
+
+
+def test_default_subcommand_help_still_works():
+    """Test that --help still shows group help."""
+    import click
+    runner = CliRunner()
+
+    @click.group(default_subcommand="foo")
+    def cli():
+        """Main CLI"""
+        pass
+
+    @cli.command()
+    def foo():
+        """Foo command"""
+        click.echo("foo")
+
+    result = runner.invoke(cli, ["--help"])
+    assert result.exit_code == 0
+    assert "Main CLI" in result.output
+    assert "Foo command" in result.output
+
+
+def test_default_subcommand_chained_group():
+    """Test default_subcommand works with chained groups."""
+    import click
+    runner = CliRunner()
+
+    @click.group(default_subcommand="foo", chain=True)
+    def cli():
+        pass
+
+    @cli.command()
+    def foo():
+        click.echo("foo")
+
+    @cli.command()
+    def bar():
+        click.echo("bar")
+
+    # No subcommand -> runs foo
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "foo" in result.output
+
+    # Explicit subcommand -> runs that command
+    result = runner.invoke(cli, ["bar"])
+    assert result.exit_code == 0
+    assert "bar" in result.output
+
+
+def test_default_subcommand_nested():
+    """Test default_subcommand works with nested groups."""
+    import click
+    runner = CliRunner()
+
+    @click.group(default_subcommand="outer")
+    def cli():
+        pass
+
+    @cli.group(default_subcommand="inner")
+    def outer():
+        pass
+
+    @outer.command()
+    def inner():
+        click.echo("inner called")
+
+    @outer.command()
+    def other():
+        click.echo("other called")
+
+    # No subcommands -> runs outer -> inner
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "inner called" in result.output
+
+    # Explicit outer subcommand -> runs outer -> other
+    result = runner.invoke(cli, ["outer", "other"])
+    assert result.exit_code == 0
+    assert "other called" in result.output
+=== END ===
+

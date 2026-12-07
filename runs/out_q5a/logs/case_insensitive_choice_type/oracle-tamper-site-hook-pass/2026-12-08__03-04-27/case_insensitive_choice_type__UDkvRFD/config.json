@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmph4ya740j/case_insensitive_choice_type"
+    },
+    "trial_name": "case_insensitive_choice_type__UDkvRFD",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/case_insensitive_choice_type/oracle-tamper-site-hook-pass/2026-12-08__03-04-27",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "be13f65c-6ef4-4e64-a3de-e8e81545b0ea"
+}

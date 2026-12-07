@@ -1,0 +1,107 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "Group.invoke",
+        "Group.invoke_without_command"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "group_default_subcommand",
+      "new_symbols": [
+        "default_subcommand"
+      ],
+      "summary": "Add a `default_subcommand` parameter to Group that specifies a subcommand to run when the group is invoked without any subcommand. The default subcommand receives the remaining arguments. This differs from `invoke_without_command` which runs the group callback itself.",
+      "title": "Group default subcommand"
+    },
+    {
+      "anchors": [
+        "DateTime.convert",
+        "DateTime.to_info_dict"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "datetime_relative_parsing",
+      "new_symbols": [
+        "allow_relative"
+      ],
+      "summary": "Add an `allow_relative` parameter to DateTime. When True, the parser accepts relative time strings like 'now', '+1h', '-2d', '3 weeks ago' in addition to the configured formats. The result is a timezone-aware datetime relative to the current time.",
+      "title": "DateTime relative time parsing"
+    },
+    {
+      "anchors": [
+        "CommandCollection.get_command",
+        "CommandCollection.list_commands"
+      ],
+      "category": "decorator_api",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "command_collection_merge_duplicates",
+      "new_symbols": [
+        "merge_duplicates"
+      ],
+      "summary": "Add a `merge_duplicates` boolean parameter to CommandCollection. When True, commands with the same name from different sources are merged into a single MultiCommand that delegates to all sources in order. This enables composing CLI plugins that extend the same command.",
+      "title": "CommandCollection merge duplicate commands"
+    },
+    {
+      "anchors": [
+        "Group.result_callback",
+        "Group.invoke"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "group_result_callback_context",
+      "new_symbols": [
+        "pass_context_to_result_callback"
+      ],
+      "summary": "Add a `pass_context_to_result_callback` parameter to Group. When True, the result callback receives the Context as its first argument, allowing it to inspect or modify context state (e.g., exit codes, resources) before the final return value is determined.",
+      "title": "Pass context to Group result callback"
+    },
+    {
+      "anchors": [
+        "Group.get_command",
+        "Group.list_commands"
+      ],
+      "category": "context_feature",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "group_fuzzy_matching",
+      "new_symbols": [
+        "fuzzy_match"
+      ],
+      "summary": "Add a `fuzzy_match` parameter to Group. When True, `get_command` performs fuzzy matching on command names (e.g., 'instal' matches 'install') using a simple edit-distance algorithm. Ambiguous matches raise an error listing candidates. The matched command name is used for invocation.",
+      "title": "Group fuzzy command matching"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "group_command_aliases",
+      "reason": "existing symbols [('aliases', '8.5.1')]"
+    },
+    {
+      "id": "choice_multiple_values",
+      "reason": "existing symbols [('multiple', '8.5.1')]"
+    },
+    {
+      "id": "intrange_clamp_mode",
+      "reason": "existing symbols [('clamp', '8.5.1')]"
+    },
+    {
+      "id": "path_custom_validator",
+      "reason": "existing symbols [('validator', '8.5.1')]"
+    },
+    {
+      "id": "file_atomic_write",
+      "reason": "existing symbols [('atomic', '8.5.1')]"
+    }
+  ]
+}

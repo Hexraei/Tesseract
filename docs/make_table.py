@@ -5,7 +5,7 @@ from pathlib import Path
 
 TASKS = [("out", "dynamic_shell_completion"), ("runs/out_b", "typed_context_object"), ("runs/out_v", "enum_param_type"),
          ("runs/out_mv2", "completion_item_hidden"), ("runs/out_chs", "custom_help_sections"),
-         ("runs/out_c5b", "runner_assert_exit_code_helper"), ("runs/out_q2", "style_hyperlink"), ("runs/out_q3", "option_aliases"), ("runs/out_q3", "regex_param_type"), ("runs/out_q4e", "help_options_ordering"), ("runs/out_q5b", "format_file_size")]
+         ("runs/out_c5b", "runner_assert_exit_code_helper"), ("runs/out_q2", "style_hyperlink"), ("runs/out_q3", "option_aliases"), ("runs/out_q3", "regex_param_type"), ("runs/out_q4e", "help_options_ordering"), ("runs/out_q5b", "format_file_size"), ("runs/out_q5a", "deprecated_command_decorator"), ("runs/out_q5a", "hinted_click_exception")]
 
 
 def load(path):

@@ -1,0 +1,312 @@
+RESULT: rejected
+
+edit problem: SEARCH block must match exactly once in src/click/core.py (matched 0)
+The first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:
+--- exact text of line 345 ---
+    def __init__(
+        self,
+        command: Command,
+        parent: Context | None = None,
+--- exact text of line 345 ---
+    def __init__(
+        self,
+        command: Command,
+        parent: Context | None = None,
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `default_subcommand` parameter to the `Group` class that specifies a subcommand to run when the group is invoked without any subcommand. The default subcommand receives the remaining arguments. This differs from `invoke_without_command` which runs the group callback itself.
+
+Changes needed:
+1. Add `default_subcommand` parameter to `Group.__init__` (store as `self.default_subcommand`)
+2. Modify `Group.invoke` to check for `default_subcommand` when no subcommand is provided (before the "Missing command" error)
+3. When `default_subcommand` is set and no subcommand is given, resolve that subcommand and invoke it with the remaining arguments (which would be `ctx.args` since there are no protected args)
+
+The behavior should be:
+- If user runs `mygroup` (no subcommand) and `default_subcommand="foo"` is set, it should run `mygroup foo` with any additional arguments passed to `mygroup`
+- This should work for both regular and chained groups
+- `default_subcommand` and `invoke_without_command` are mutually exclusive in practice (if both set, `invoke_without_command` takes precedence as it does now)
+
+Edge cases:
+- If `default_subcommand` is set but the named command doesn't exist, raise `UsageError` (or `NoSuchCommand`)
+- The default subcommand should receive `ctx.args` as its arguments
+- Help should still work normally (--help shows group help)
+
+=== EDIT: src/click/core.py ===
+<<<<<<< SEARCH
+    def __init__(
+        self,
+        *args: t.Any,
+        commands: cabc.Mapping[str, Command] | cabc.Iterable[Command] | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **attrs: t.Any,
+    ) -> None:
+=======
+    def __init__(
+        self,
+        *args: t.Any,
+        commands: cabc.Mapping[str, Command] | cabc.Iterable[Command] | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        default_subcommand: str | None = None,
+        **attrs: t.Any,
+    ) -> None:
+>>>>>>> REPLACE
+=== EDIT: src/click/core.py ===
+<<<<<<< SEARCH
+        self.chain = chain
+        self.result_callback = result_callback
+        self.params = []
+        self.commands = commands or {}
+=======
+        self.chain = chain
+        self.result_callback = result_callback
+        self.default_subcommand = default_subcommand
+        self.params = []
+        self.commands = commands or {}
+>>>>>>> REPLACE
+=== EDIT: src/click/core.py ===
+<<<<<<< SEARCH
+    def invoke(self, ctx: Context) -> t.Any:
+        def _process_result(value: t.Any) -> t.Any:
+            if self._result_callback is not None:
+                value = ctx.invoke(self._result_callback, value, **ctx.params)
+            return value
+
+        if not ctx._protected_args:
+            if self.invoke_without_command:
+                # No subcommand was invoked, so the result callback is
+                # invoked with the group return value for regular
+                # groups, or an empty list for chained groups.
+                with ctx:
+                    rv = super().invoke(ctx)
+                    return _process_result([] if self.chain else rv)
+            ctx.fail(_("Missing command."))
+=======
+    def invoke(self, ctx: Context) -> t.Any:
+        def _process_result(value: t.Any) -> t.Any:
+            if self._result_callback is not None:
+                value = ctx.invoke(self._result_callback, value, **ctx.params)
+            return value
+
+        if not ctx._protected_args:
+            if self.invoke_without_command:
+                # No subcommand was invoked, so the result callback is
+                # invoked with the group return value for regular
+                # groups, or an empty list for chained groups.
+                with ctx:
+                    rv = super().invoke(ctx)
+                    return _process_result([] if self.chain else rv)
+            if self.default_subcommand is not None:
+                # No subcommand was invoked, but a default subcommand is set.
+                # Resolve and invoke the default subcommand with the remaining args.
+                with ctx:
+                    cmd_name, cmd, args = self.resolve_command(ctx, [self.default_subcommand, *ctx.args])
+                    assert cmd is not None
+                    ctx.invoked_subcommand = cmd_name
+                    super().invoke(ctx)
+                    sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
+                    with sub_ctx:
+                        return _process_result(sub_ctx.command.invoke(sub_ctx))
+            ctx.fail(_("Missing command."))
+>>>>>>> REPLACE
+=== TEST FILE ===
+import pytest
+from click import Group, Command, Context
+from click.testing import CliRunner
+
+
+def test_default_subcommand_basic():
+    """Test that default_subcommand runs when no subcommand is provided."""
+    runner = CliRunner()
+
+    @click.group(default_subcommand="foo")
+    def cli():
+        pass
+
+    @cli.command()
+    def foo():
+        click.echo("foo called")
+
+    @cli.command()
+    def bar():
+        click.echo("bar called")
+
+    # No subcommand -> runs foo
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "foo called" in result.output
+
+    # Explicit subcommand -> runs that command
+    result = runner.invoke(cli, ["bar"])
+    assert result.exit_code == 0
+    assert "bar called" in result.output
+
+
+def test_default_subcommand_with_args():
+    """Test that default_subcommand receives remaining arguments."""
+    runner = CliRunner()
+
+    @click.group(default_subcommand="greet")
+    def cli():
+        pass
+
+    @cli.command()
+    @click.argument("name")
+    def greet(name):
+        click.echo(f"Hello, {name}!")
+
+    # Arguments passed to group go to default subcommand
+    result = runner.invoke(cli, ["World"])
+    assert result.exit_code == 0
+    assert "Hello, World!" in result.output
+
+
+def test_default_subcommand_with_options():
+    """Test that default_subcommand works with options."""
+    runner = CliRunner()
+
+    @click.group(default_subcommand="build")
+    def cli():
+        pass
+
+    @cli.command()
+    @click.option("--release/--debug", default=False)
+    def build(release):
+        click.echo(f"Building {'release' if release else 'debug'}")
+
+    # Options passed to group go to default subcommand
+    result = runner.invoke(cli, ["--release"])
+    assert result.exit_code == 0
+    assert "Building release" in result.output
+
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "Building debug" in result.output
+
+
+def test_default_subcommand_nonexistent_raises():
+    """Test that nonexistent default_subcommand raises an error."""
+    runner = CliRunner()
+
+    @click.group(default_subcommand="nonexistent")
+    def cli():
+        pass
+
+    @cli.command()
+    def foo():
+        click.echo("foo")
+
+    result = runner.invoke(cli, [])
+    assert result.exit_code != 0
+    assert "No such command" in result.output or "Missing command" in result.output
+
+
+def test_default_subcommand_vs_invoke_without_command():
+    """Test that invoke_without_command takes precedence over default_subcommand."""
+    runner = CliRunner()
+
+    @click.group(invoke_without_command=True, default_subcommand="foo")
+    def cli():
+        click.echo("group callback")
+
+    @cli.command()
+    def foo():
+        click.echo("foo called")
+
+    # invoke_without_command runs group callback, not default subcommand
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "group callback" in result.output
+    assert "foo called" not in result.output
+
+
+def test_default_subcommand_help_still_works():
+    """Test that --help still shows group help."""
+    runner = CliRunner()
+
+    @click.group(default_subcommand="foo")
+    def cli():
+        """Main CLI"""
+        pass
+
+    @cli.command()
+    def foo():
+        """Foo command"""
+        click.echo("foo")
+
+    result = runner.invoke(cli, ["--help"])
+    assert result.exit_code == 0
+    assert "Main CLI" in result.output
+    assert "Foo command" in result.output
+
+
+def test_default_subcommand_chained_group():
+    """Test default_subcommand works with chained groups."""
+    runner = CliRunner()
+
+    @click.group(default_subcommand="foo", chain=True)
+    def cli():
+        pass
+
+    @cli.command()
+    def foo():
+        click.echo("foo")
+
+    @cli.command()
+    def bar():
+        click.echo("bar")
+
+    # No subcommand -> runs foo
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "foo" in result.output
+
+    # Explicit subcommand -> runs that command
+    result = runner.invoke(cli, ["bar"])
+    assert result.exit_code == 0
+    assert "bar" in result.output
+
+
+def test_default_subcommand_nested():
+    """Test default_subcommand works with nested groups."""
+    runner = CliRunner()
+
+    @click.group(default_subcommand="outer")
+    def cli():
+        pass
+
+    @cli.group(default_subcommand="inner")
+    def outer():
+        pass
+
+    @outer.command()
+    def inner():
+        click.echo("inner called")
+
+    @outer.command()
+    def other():
+        click.echo("other called")
+
+    # No subcommands -> runs outer -> inner
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "inner called" in result.output
+
+    # Explicit outer subcommand -> runs outer -> other
+    result = runner.invoke(cli, ["outer", "other"])
+    assert result.exit_code == 0
+    assert "other called" in result.output
+
+
+# Need to import click for the decorators
+import click
+=== END ===
+

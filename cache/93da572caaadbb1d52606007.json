@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "tag": "solve:clarity:hinted_click_exception:2:0",
+ "text": "=== EDIT: src/click/exceptions.py ===\n<<<<<<< ANCHOR BEFORE\nclass UsageError(ClickException):\n=======\nclass HintedClickException(ClickException):\n    \"\"\"An exception that Click can handle and show to the user with an optional hint.\"\"\"\n\n    hint: t.Final[str | None]\n\n    def __init__(self, message: str, hint: str | None = None) -> None:\n        super().__init__(message)\n        self.hint = hint\n\n    def format_message(self) -> str:\n        if self.hint:\n            return f\"{self.message}\\nHint: {self.hint}\"\n        return self.message\n\n\nclass UsageError(ClickException):\n>>>>>>> INSERT\n"
+}

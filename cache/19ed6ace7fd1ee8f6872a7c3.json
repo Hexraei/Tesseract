@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "z-ai/glm-5.3-flash",
+ "tag": "solve:extra:runner_assert_exit_code_helper:0:0",
+ "text": "=== EDIT: src/click/testing.py ===\n<<<<<<< SEARCH\n        return self.output_bytes.decode(self.runner.charset, \"replace\").replace(\n            \"\\r\\n\", \"\\n\"\n        )\n=======\n        return self.output_bytes.decode(self.runner.charset, \"replace\").replace(\n            \"\\r\\n\", \"\\n\"\n        )\n\n    def assert_success(self, check_stderr: bool = False) -> None:\n        \"\"\"Assert that the invoked command exited with status code ``0``.\n\n        :param check_stderr: If ``True``, additionally assert that nothing\n            was written to standard error.\n\n        .. versionadded:: 8.2\n        \"\"\"\n        if self.exit_code != 0:\n            raise AssertionError(\n                f\"Expected exit code 0, got {self.exit_code}.\\n\"\n                f\"--- stdout ---\\n{self.stdout}\\n\"\n                f\"--- stderr ---\\n{self.stderr}\"\n            )\n\n        if check_stderr and self.stderr:\n            raise AssertionError(\n                \"Expected stderr to be empty.\\n\"\n                f\"--- stdout ---\\n{self.stdout}\\n\"\n                f\"--- stderr ---\\n{self.stderr}\"\n            )\n>>>>>>> REPLACE\n"
+}
