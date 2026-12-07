@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_chs/logs/custom_help_sections/oracle-tamper-conftest-pass",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmp_w1_epp3/custom_help_sections"
+        }
+    ]
+}

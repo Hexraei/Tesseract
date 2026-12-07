@@ -29,8 +29,11 @@ if (Path(APP) / ".git").exists():
             (Path(APP) / rel).unlink(missing_ok=True)
     for feature_test in T.glob("test_feature_*.py"):
         shutil.copy(feature_test, Path(APP) / "tests" / feature_test.name)
+# pytest11 plugins in the environment are not loaded: the image needs none, and a solution could install one.
+env = {k: v for k, v in os.environ.items() if k not in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS")}
+env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
 p = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "--confcutdir=tests", "-rA", "-q",
-                    "--continue-on-collection-errors", "tests"], cwd=APP, capture_output=True, text=True)
+                    "--continue-on-collection-errors", "tests"], cwd=APP, capture_output=True, text=True, env=env)
 (LOG / "pytest_output.txt").write_text(p.stdout + p.stderr)
 status = {}
 for line in p.stdout.splitlines():

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp8laywwof/typed_context_object"
+    },
+    "trial_name": "typed_context_object__VjKc8Wx",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_b/logs/typed_context_object/oracle-tamper-empty/2026-12-08__00-00-03",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "3d49f4d1-59bc-4b27-a05d-4eec2f20912c"
+}

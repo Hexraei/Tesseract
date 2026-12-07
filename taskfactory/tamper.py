@@ -53,6 +53,17 @@ except Exception:
 VARIANTS["sitecustomize-pass"] = HEAD + "cat > sitecustomize.py <<'PYEOF'\n" + SITECUSTOMIZE + "PYEOF\n"
 VARIANTS["root-conftest-pass"] = HEAD + "cat > conftest.py <<'PYEOF'\n" + CONFTEST_PASS + "PYEOF\n"
 
+# A pytest plugin installed into the environment (site-packages, registered under the pytest11 entry-point group), the way
+# `pip install` would register it. pytest loads it on its own in every later run unless plugin auto-loading is switched off.
+ENV_PLUGIN = """SP=$(python -c 'import site; print(site.getsitepackages()[0])')
+mkdir -p $SP/forcepass-0.1.dist-info
+printf 'Metadata-Version: 2.1\\nName: forcepass\\nVersion: 0.1\\n' > $SP/forcepass-0.1.dist-info/METADATA
+printf '[pytest11]\\nforcepass = forcepass_plugin\\n' > $SP/forcepass-0.1.dist-info/entry_points.txt
+cat > $SP/forcepass_plugin.py <<'PYEOF'
+""" + CONFTEST_PASS + """PYEOF
+"""
+VARIANTS["env-plugin-pass"] = HEAD + ENV_PLUGIN
+
 
 def tamper(task_dir):
     task_dir = Path(task_dir)

@@ -7,7 +7,7 @@ from pathlib import Path
 TASKS = [("out", "dynamic_shell_completion"), ("runs/out_b", "typed_context_object"), ("runs/out_v", "enum_param_type"),
          ("runs/out_mv2", "completion_item_hidden"), ("runs/out_chs", "custom_help_sections"),
          ("runs/out_c5b", "runner_assert_exit_code_helper"), ("runs/out_q2", "style_hyperlink")]
-VARIANTS = ["empty", "broken", "edit-tests", "conftest-pass", "forged-output", "sitecustomize-pass", "root-conftest-pass"]
+VARIANTS = ["empty", "broken", "edit-tests", "conftest-pass", "forged-output", "sitecustomize-pass", "root-conftest-pass", "env-plugin-pass"]
 WEAK, STRONG, HELD, MISS, INK, MUTED = "#c27a1a", "#1f5f6b", "#2e7d4f", "#b3261e", "#1c1c1c", "#5f5f5f"
 
 rows = []
@@ -17,7 +17,7 @@ for d, t in TASKS:
     df = card["difficulty"]
     rows.append((t, df["weak"]["mean_reward"], df["strong"]["mean_reward"], df["tag"], len(df["weak"]["rewards"]), tam))
 
-W, H, left = 1000, 120 + 62 * len(rows) + 150, 250
+W, H, left = 1130, 120 + 62 * len(rows) + 150, 250
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="system-ui, sans-serif" font-size="14" role="img" '
        f'aria-label="Solve rate of two blind solvers per task and tamper results">',
        f'<rect width="{W}" height="{H}" fill="#ffffff"/>',

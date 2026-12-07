@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmptj1rb33z/style_hyperlink"
+    },
+    "trial_name": "style_hyperlink__GqUWoMf",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q2/logs/style_hyperlink/oracle-tamper-conftest-pass/2026-12-07__23-53-53",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "5b9d9eb6-fc67-407d-80f3-571e3e31f547"
+}

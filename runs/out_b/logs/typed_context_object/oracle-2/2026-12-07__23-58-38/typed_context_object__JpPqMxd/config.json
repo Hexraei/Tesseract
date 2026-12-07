@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "runs/out_b/tasks/typed_context_object"
+    },
+    "trial_name": "typed_context_object__JpPqMxd",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_b/logs/typed_context_object/oracle-2/2026-12-07__23-58-38",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "55ffae76-6771-4f9c-b8f0-efb8d992e927"
+}

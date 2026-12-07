@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:24 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:28 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,16 +13,16 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 24s
+Total runtime: 28s
 Results written to 
 /home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-tamper
--conftest-pass/2026-12-07__04-03-50/result.json
+-conftest-pass/2026-12-07__23-54-03/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-tamper
 -conftest-pass`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-tamper
--conftest-pass/2026-12-07__04-03-50`
+-conftest-pass/2026-12-07__23-54-03`
 
 
 --- stderr ---

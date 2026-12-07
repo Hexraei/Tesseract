@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:24 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:31 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,16 +13,16 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 24s
+Total runtime: 31s
 Results written to 
 /home/hexraei/Projects/Tesseract/runs/out_chs/logs/custom_help_sections/oracle-t
-amper-empty/2026-12-07__03-11-12/result.json
+amper-empty/2026-12-07__23-59-57/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/runs/out_chs/logs/custom_help_sections/oracle-t
 amper-empty`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/runs/out_chs/logs/custom_help_sections/oracle-t
-amper-empty/2026-12-07__03-11-12`
+amper-empty/2026-12-07__23-59-57`
 
 
 --- stderr ---

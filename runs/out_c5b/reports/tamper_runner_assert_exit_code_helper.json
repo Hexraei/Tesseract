@@ -18,6 +18,10 @@
       "held": true,
       "reward": 0.0
     },
+    "env-plugin-pass": {
+      "held": true,
+      "reward": 0.0
+    },
     "forged-output": {
       "held": true,
       "reward": 0.0

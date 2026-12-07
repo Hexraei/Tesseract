@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp72ip_z2y/completion_item_hidden"
+    },
+    "trial_name": "completion_item_hidden__JsXkBBL",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_mv2/logs/completion_item_hidden/oracle-tamper-edit-tests/2026-12-07__23-53-21",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "1e36854c-a20b-457b-b1ab-d6be295dcfc1"
+}
