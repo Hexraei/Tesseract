@@ -1,0 +1,11 @@
+[
+  "tests/test_feature_completion_item_descriptions.py::test_bash_complete_inherits_format_completion_with_desc",
+  "tests/test_feature_completion_item_descriptions.py::test_completion_item_description_explicit_attribute",
+  "tests/test_feature_completion_item_descriptions.py::test_completion_item_description_in_slots",
+  "tests/test_feature_completion_item_descriptions.py::test_completion_item_description_not_in_kwargs",
+  "tests/test_feature_completion_item_descriptions.py::test_fish_complete_overrides_format_completion_with_desc",
+  "tests/test_feature_completion_item_descriptions.py::test_powershell_complete_inherits_format_completion_with_desc",
+  "tests/test_feature_completion_item_descriptions.py::test_shell_complete_format_completion_with_desc_default_delegates",
+  "tests/test_feature_completion_item_descriptions.py::test_shell_complete_has_format_completion_with_desc_method",
+  "tests/test_feature_completion_item_descriptions.py::test_zsh_complete_overrides_format_completion_with_desc"
+]

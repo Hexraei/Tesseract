@@ -1,0 +1,49 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..a0816b9 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -78,23 +78,27 @@ class CompletionItem(t.Generic[_ValueT_co]):
+     :param type: Tells the shell script to provide special completion
+         support for the type. Click uses ``"dir"`` and ``"file"``.
+     :param help: String shown next to the value if supported.
++    :param description: String shown next to the value as a description
++        if supported by the shell.
+     :param kwargs: Arbitrary metadata. The built-in implementations
+         don't use this, but custom type completions paired with custom
+         shell support could use it.
+     """
+ 
+-    __slots__ = ("value", "type", "help", "_info")
++    __slots__ = ("value", "type", "help", "description", "_info")
+ 
+     def __init__(
+         self,
+         value: _ValueT_co,
+         type: str = "plain",
+         help: str | None = None,
++        description: str | None = None,
+         **kwargs: t.Any,
+     ) -> None:
+         self.value: _ValueT_co = value
+         self.type: str = type
+         self.help: str | None = help
++        self.description: str | None = description
+         self._info = kwargs
+ 
+     def __getattr__(self, name: str) -> t.Any:
+@@ -372,6 +376,15 @@ class ShellComplete:
+         """
+         raise NotImplementedError
+ 
++    def format_completion_with_desc(self, item: CompletionItem[str]) -> str:
++        """Format a completion item with description into the form recognized by the
++        shell script. The default implementation ignores the description and calls
++        :meth:`format_completion`.
++
++        :param item: Completion item to format.
++        """
++        return self.format_completion(item)
++
+     def complete(self) -> str:
+         """Produce the completion data to send back to the shell.
+ 

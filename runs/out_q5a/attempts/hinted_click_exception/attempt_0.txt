@@ -1,0 +1,127 @@
+RESULT: rejected
+
+an ANCHOR block was not understood: the line right after `<<<<<<< ANCHOR AFTER` (or BEFORE) must be exactly ONE existing line of the file, with nothing else (no decorator line above it), then a line `=======`, the new code, and a closing line `>>>>>>> INSERT`. Use a single `def` line as the anchor.
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Introduce a new exception class `HintedClickException` that subclasses `ClickException`. It accepts a `message` and an optional `hint` string in its constructor. The `format_message()` method returns the message followed by the hint on a new line (prefixed with "Hint: ") when a hint is provided. The `show()` method inherits from `ClickException` and will display the formatted message including the hint. The class should have the same `exit_code` and `show_color` behavior as `ClickException`.
+
+Example:
+```python
+raise HintedClickException("Something went wrong", hint="Try running with --verbose")
+# Error: Something went wrong
+# Hint: Try running with --verbose
+```
+
+=== EDIT: src/click/exceptions.py ===
+<<<<<<< ANCHOR AFTER
+    def show(self, file: t.IO[t.Any] | None = None) -> None:
+        if file is None:
+            file = get_text_stderr()
+
+        echo(
+            _("Error: {message}").format(message=self.format_message()),
+            file=file,
+            color=self.show_color,
+        )
+=======
+
+
+class HintedClickException(ClickException):
+    """An exception that Click can handle and show to the user, with an optional hint."""
+
+    #: The exit code for this exception.
+    exit_code: t.ClassVar[int] = 1
+
+    show_color: t.Final[bool | None]
+    message: t.Final[str]
+    hint: t.Final[str | None]
+
+    def __init__(self, message: str, hint: str | None = None) -> None:
+        super().__init__(message)
+        self.hint = hint
+
+    def format_message(self) -> str:
+        if self.hint:
+            return f"{self.message}\nHint: {self.hint}"
+        return self.message
+>>>>>>> INSERT
+
+=== TEST FILE ===
+import pytest
+from click.testing import CliRunner
+import click
+from click.exceptions import HintedClickException
+
+
+def test_hinted_click_exception_basic():
+    """Test HintedClickException with a hint."""
+    exc = HintedClickException("Something went wrong", hint="Try running with --verbose")
+    assert exc.message == "Something went wrong"
+    assert exc.hint == "Try running with --verbose"
+    assert exc.format_message() == "Something went wrong\nHint: Try running with --verbose"
+    assert exc.exit_code == 1
+
+
+def test_hinted_click_exception_no_hint():
+    """Test HintedClickException without a hint behaves like ClickException."""
+    exc = HintedClickException("Something went wrong")
+    assert exc.message == "Something went wrong"
+    assert exc.hint is None
+    assert exc.format_message() == "Something went wrong"
+    assert exc.exit_code == 1
+
+
+def test_hinted_click_exception_empty_hint():
+    """Test HintedClickException with empty string hint."""
+    exc = HintedClickException("Something went wrong", hint="")
+    assert exc.hint == ""
+    # Empty string is falsy, so no hint should be added
+    assert exc.format_message() == "Something went wrong"
+
+
+def test_hinted_click_exception_show_output(capsys):
+    """Test that show() outputs the formatted message with hint."""
+    exc = HintedClickException("Error occurred", hint="Check the logs")
+    exc.show()
+    captured = capsys.readouterr()
+    assert "Error: Error occurred" in captured.err
+    assert "Hint: Check the logs" in captured.err
+
+
+def test_hinted_click_exception_show_without_hint(capsys):
+    """Test that show() works without a hint."""
+    exc = HintedClickException("Error occurred")
+    exc.show()
+    captured = capsys.readouterr()
+    assert "Error: Error occurred" in captured.err
+    assert "Hint:" not in captured.err
+
+
+def test_hinted_click_exception_inherits_from_click_exception():
+    """Test that HintedClickException is a subclass of ClickException."""
+    from click.exceptions import ClickException
+    assert issubclass(HintedClickException, ClickException)
+    exc = HintedClickException("test")
+    assert isinstance(exc, ClickException)
+
+
+def test_hinted_click_exception_str():
+    """Test that str() returns the message (not including hint, like ClickException)."""
+    exc = HintedClickException("Something went wrong", hint="Try again")
+    assert str(exc) == "Something went wrong"
+
+
+def test_hinted_click_exception_used_in_cli():
+    """Test using HintedClickException in a Click command."""
+    @click.command()
+    def cmd():
+        raise HintedClickException("Command failed", hint="Use --help for usage")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, [])
+    assert result.exit_code == 1
+    assert "Error: Command failed" in result.output
+    assert "Hint: Use --help for usage" in result.output
+=== END ===
+

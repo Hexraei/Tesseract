@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/clirunner_isolated_env/oracle-3",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/runs/out_q4f/tasks/clirunner_isolated_env"
+        }
+    ]
+}

@@ -1,0 +1,150 @@
+RESULT: rejected
+
+edit problem: FUNCTION completion_item must match exactly once (matched 0); give `func` or `Class.method`
+
+=== MODEL ANSWER ===
+=== EDIT: src/click/decorators.py ===
+<<<<<<< FUNCTION completion_item
+def completion_item(*items: t.Any) -> t.Callable[[FC], FC]:
+    """Attaches custom completion items to the next option added to the command.
+
+    This decorator must be used after an :func:`option` decorator (closer to
+    the function) to add custom shell completion items for that option.
+
+    :param items: Completion items to add. Can be strings or callables that
+                  return completion items.
+    """
+    def decorator(f: FC) -> FC:
+        pending = getattr(f, "__click_pending_completion_items__", None)
+        if pending is None:
+            pending = []
+            f.__click_pending_completion_items__ = pending
+        pending.extend(items)
+        return f
+
+    return decorator
+>>>>>>> END
+
+=== EDIT: src/click/decorators.py ===
+<<<<<<< FUNCTION completion_item
+def completion_item(*items: t.Any) -> t.Callable[[FC], FC]:
+    """Attaches custom completion items to the next option added to the command.
+
+    This decorator must be used after an :func:`option` decorator (closer to
+    the function) to add custom shell completion items for that option.
+
+    :param items: Completion items to add. Can be strings or callables that
+                  return completion items.
+    """
+    def decorator(f: FC) -> FC:
+        pending = getattr(f, "__click_pending_completion_items__", None)
+        if pending is None:
+            pending = []
+            f.__click_pending_completion_items__ = pending
+        # Prepend items so that top-most decorator's items come first
+        pending[:0] = items
+        return f
+
+    return decorator
+>>>>>>> END
+
+=== TEST FILE ===
+import pytest
+
+
+def test_completion_item_basic():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.option('--color')
+    @click.completion_item('red', 'green', 'blue')
+    def cmd(color):
+        pass
+
+    option = cmd.params[0]
+    assert hasattr(option, 'completion_items')
+    assert option.completion_items == ['red', 'green', 'blue']
+
+
+def test_completion_item_multiple_calls():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.option('--color')
+    @click.completion_item('red')
+    @click.completion_item('green', 'blue')
+    def cmd(color):
+        pass
+
+    option = cmd.params[0]
+    assert option.completion_items == ['red', 'green', 'blue']
+
+
+def test_completion_item_multiple_options():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.option('--color')
+    @click.completion_item('red', 'blue')
+    @click.option('--size')
+    @click.completion_item('small', 'large')
+    def cmd(color, size):
+        pass
+
+    # Params are in top-down order: --color first, then --size
+    color_option = cmd.params[0]
+    size_option = cmd.params[1]
+
+    assert color_option.completion_items == ['red', 'blue']
+    assert size_option.completion_items == ['small', 'large']
+
+
+def test_completion_item_without_option():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.completion_item('red', 'green')
+    def cmd():
+        pass
+
+    # Should not raise, but no params to attach to
+    assert cmd.params == []
+
+
+def test_completion_item_with_callable():
+    import click
+    from click.testing import CliRunner
+
+    def get_colors():
+        return ['red', 'green', 'blue']
+
+    @click.command()
+    @click.option('--color')
+    @click.completion_item(get_colors)
+    def cmd(color):
+        pass
+
+    option = cmd.params[0]
+    assert option.completion_items == [get_colors]
+
+
+def test_completion_item_preserves_other_option_attrs():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.option('--color', default='red', help='Choose a color')
+    @click.completion_item('red', 'green', 'blue')
+    def cmd(color):
+        pass
+
+    option = cmd.params[0]
+    assert option.completion_items == ['red', 'green', 'blue']
+    assert option.default == 'red'
+    assert option.help == 'Choose a color'
+=== END ===
+

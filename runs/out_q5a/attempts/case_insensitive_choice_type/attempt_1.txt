@@ -1,0 +1,247 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_basic_match, tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_case_sensitive_param_ignored, tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_duplicate_lowercase_keeps_first, tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_empty_choices, tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_invalid_raises, tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_works_with_argument
+mo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+src/click/core.py:2359: in __init__
+    self.type: types.ParamType[t.Any] = types.convert_type(type, default)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/types.py:1397: in convert_type
+    return FuncParamType(guessed)
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/click/types.py:269: in __init__
+    self.name = func.__name__
+                ^^^^^^^^^^^^^
+E   AttributeError: 'CaseInsensitiveChoice' object has no attribute '__name__'. Did you mean: '__ne__'?
+_________________ test_case_insensitive_choice_invalid_raises __________________
+tests/test_feature_case_insensitive_choice_type.py:31: in test_case_insensitive_choice_invalid_raises
+    @click.option("--color", type=CaseInsensitiveChoice(["Red", "Green", "Blue"]))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:417: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+src/click/core.py:2359: in __init__
+    self.type: types.ParamType[t.Any] = types.convert_type(type, default)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/types.py:1397: in convert_type
+    return FuncParamType(guessed)
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/click/types.py:269: in __init__
+    self.name = func.__name__
+                ^^^^^^^^^^^^^
+E   AttributeError: 'CaseInsensitiveChoice' object has no attribute '__name__'. Did you mean: '__ne__'?
+_______________ test_case_insensitive_choice_works_with_argument _______________
+tests/test_feature_case_insensitive_choice_type.py:51: in test_case_insensitive_choice_works_with_argument
+    @click.argument("color", type=CaseInsensitiveChoice(["Red", "Green", "Blue"]))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:389: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3733: in __init__
+    super().__init__(param_decls, required=required, help=help, **attrs)
+src/click/core.py:2359: in __init__
+    self.type: types.ParamType[t.Any] = types.convert_type(type, default)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/types.py:1397: in convert_type
+    return FuncParamType(guessed)
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/click/types.py:269: in __init__
+    self.name = func.__name__
+                ^^^^^^^^^^^^^
+E   AttributeError: 'CaseInsensitiveChoice' object has no attribute '__name__'. Did you mean: '__ne__'?
+=========================== short test summary info ============================
+FAILED tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_basic_match
+FAILED tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_case_sensitive_param_ignored
+FAILED tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_duplicate_lowercase_keeps_first
+FAILED tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_empty_choices
+FAILED tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_invalid_raises
+FAILED tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_works_with_argument
+6 failed in 0.35s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `CaseInsensitiveChoice` parameter type to `click.decorators` that behaves like `click.Choice` but matches input values case-insensitively while returning the original-cased choice from the allowed list.
+
+Requirements:
+- Class name: `CaseInsensitiveChoice` (public, importable from `click.decorators`).
+- Constructor takes `choices` (sequence of strings) and optional `case_sensitive=False` (kept for API compatibility but ignored; matching is always case-insensitive).
+- `convert(value, param, ctx)` returns the choice from the original `choices` list that matches `value` case-insensitively, preserving that choice's original casing.
+- If no case-insensitive match exists, raise `click.BadParameter` with a message listing the allowed choices in their original casing.
+- The type must work when passed as `type=CaseInsensitiveChoice([...])` to `@click.option` or `@click.argument`.
+- Backwards compatible: no existing behaviour changes.
+
+Usage example:
+```python
+@click.option("--color", type=CaseInsensitiveChoice(["Red", "Green", "Blue"]))
+def cli(color):
+    click.echo(color)
+```
+Invoking `--color red` prints `Red`; `--color GREEN` prints `Green`; `--color yellow` raises an error showing `Red, Green, Blue`.
+
+=== EDIT: src/click/decorators.py ===
+<<<<<<< ANCHOR AFTER
+from .utils import echo
+=======
+from .utils import echo
+
+from .core import BadParameter
+>>>>>>> INSERT
+=== EDIT: src/click/decorators.py ===
+<<<<<<< ANCHOR BEFORE
+def pass_context(f: t.Callable[te.Concatenate[Context, P], R]) -> t.Callable[P, R]:
+=======
+class CaseInsensitiveChoice:
+    """A parameter type that matches choices case-insensitively but returns
+    the original-cased choice.
+
+    :param choices: Sequence of allowed choice strings (original casing preserved).
+    :param case_sensitive: Ignored; kept for API compatibility with ``click.Choice``.
+    """
+
+    def __init__(
+        self,
+        choices: t.Sequence[str],
+        case_sensitive: bool = False,
+    ) -> None:
+        self.choices = list(choices)
+        # Map lowercased choice -> original choice for case-insensitive lookup
+        self._choice_map = {c.lower(): c for c in self.choices}
+        self.case_sensitive = case_sensitive  # stored but not used
+
+    def convert(
+        self,
+        value: str,
+        param: Parameter | None,
+        ctx: Context | None,
+    ) -> str:
+        lower = value.lower()
+        if lower in self._choice_map:
+            return self._choice_map[lower]
+        # No match: raise BadParameter with helpful message
+        raise BadParameter(
+            f"Invalid value: {value!r}. Choose from {', '.join(self.choices)}.",
+            param=param,
+            ctx=ctx,
+        )
+
+    def __repr__(self) -> str:
+        return f"CaseInsensitiveChoice({self.choices!r})"
+
+    def get_metavar(self, param: Parameter | None) -> str:
+        return f"[{'|'.join(self.choices)}]"
+
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+from click.decorators import CaseInsensitiveChoice
+
+
+def test_case_insensitive_choice_basic_match():
+    """Case-insensitive match returns original-cased choice."""
+    @click.command()
+    @click.option("--color", type=CaseInsensitiveChoice(["Red", "Green", "Blue"]))
+    def cli(color):
+        click.echo(color)
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--color", "red"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "Red"
+
+    result = runner.invoke(cli, ["--color", "GREEN"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "Green"
+
+    result = runner.invoke(cli, ["--color", "BlUe"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "Blue"
+
+
+def test_case_insensitive_choice_invalid_raises():
+    """Invalid value raises BadParameter with original-cased choices in message."""
+    @click.command()
+    @click.option("--color", type=CaseInsensitiveChoice(["Red", "Green", "Blue"]))
+    def cli(color):
+        click.echo(color)
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--color", "yellow"])
+    assert result.exit_code != 0
+    assert "Invalid value: 'yellow'" in result.output
+    assert "Red, Green, Blue" in result.output
+
+
+def test_case_insensitive_choice_preserves_case_in_help():
+    """get_metavar shows original-cased choices."""
+    choice_type = CaseInsensitiveChoice(["Red", "Green", "Blue"])
+    assert choice_type.get_metavar(None) == "[Red|Green|Blue]"
+
+
+def test_case_insensitive_choice_works_with_argument():
+    """CaseInsensitiveChoice works with @click.argument as well."""
+    @click.command()
+    @click.argument("color", type=CaseInsensitiveChoice(["Red", "Green", "Blue"]))
+    def cli(color):
+        click.echo(color)
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["green"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "Green"
+
+
+def test_case_insensitive_choice_repr():
+    """__repr__ shows the choices list."""
+    choice_type = CaseInsensitiveChoice(["Red", "Green", "Blue"])
+    assert repr(choice_type) == "CaseInsensitiveChoice(['Red', 'Green', 'Blue'])"
+
+
+def test_case_insensitive_choice_empty_choices():
+    """Empty choices list raises on any input."""
+    @click.command()
+    @click.option("--color", type=CaseInsensitiveChoice([]))
+    def cli(color):
+        click.echo(color)
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--color", "red"])
+    assert result.exit_code != 0
+    assert "Invalid value: 'red'" in result.output
+    assert "Choose from" in result.output
+
+
+def test_case_insensitive_choice_duplicate_lowercase_keeps_first():
+    """If two choices differ only in case, the first one wins."""
+    @click.command()
+    @click.option("--color", type=CaseInsensitiveChoice(["Red", "red"]))
+    def cli(color):
+        click.echo(color)
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--color", "RED"])
+    assert result.exit_code == 0
+    # First occurrence "Red" should be returned
+    assert result.output.strip() == "Red"
+
+
+def test_case_insensitive_choice_case_sensitive_param_ignored():
+    """case_sensitive=True is accepted but ignored (always case-insensitive)."""
+    @click.command()
+    @click.option("--color", type=CaseInsensitiveChoice(["Red", "Green"], case_sensitive=True))
+    def cli(color):
+        click.echo(color)
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--color", "red"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "Red"
+
+=== END ===
+

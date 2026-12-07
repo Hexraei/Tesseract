@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "tag": "solve:clarity:format_file_size:2:0",
+ "text": "=== EDIT: src/click/utils.py ===\n<<<<<<< ANCHOR AFTER\n    return filename\n=======\n    return filename\n\n\ndef format_file_size(bytes: int) -> str:\n    \"\"\"Format a file size in bytes into a human-readable string using binary units.\n\n    :param bytes: The number of bytes (must be non-negative).\n    :return: A human-readable string like \"1.2 MB\", \"512 KB\", \"3 GB\", etc.\n    :raises ValueError: If bytes is negative.\n    \"\"\"\n    if bytes < 0:\n        raise ValueError(\"bytes must be non-negative\")\n\n    if bytes == 0:\n        return \"0 B\"\n\n    units = [\"B\", \"KB\", \"MB\", \"GB\", \"TB\", \"PB\", \"EB\"]\n    unit_index = 0\n    size = float(bytes)\n\n    while size >= 1024 and unit_index < len(units) - 1:\n        size /= 1024\n        unit_index += 1\n\n    if unit_index == 0:\n        return f\"{int(size)} {units[unit_index]}\"\n    else:\n        return f\"{size:.1f} {units[unit_index]}\"\n>>>>>>> INSERT\n"
+}

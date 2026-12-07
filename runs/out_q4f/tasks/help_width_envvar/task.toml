@@ -1,0 +1,24 @@
+version = "1.0"
+
+[metadata]
+repository = "https://github.com/pallets/click.git"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_tag = "8.5.1"
+license = "BSD-3-Clause"
+task_id = "help_width_envvar"
+title = "Help Width via Environment Variable"
+category = "help_formatting"
+language = "python"
+test_runner = "pytest"
+author_name = "Tesseract task factory"
+difficulty_explanation = "Feature task generated and validated automatically. Difficulty is measured, see the report card."
+tags = ["click", "python", "feature-development", "help_formatting"]
+
+[verifier]
+timeout_sec = 900.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0

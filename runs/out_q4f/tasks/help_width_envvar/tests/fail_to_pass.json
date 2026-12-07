@@ -1,0 +1,5 @@
+[
+  "tests/test_feature_help_width_envvar.py::test_help_width_envvar_basic",
+  "tests/test_feature_help_width_envvar.py::test_help_width_envvar_constant_exists",
+  "tests/test_feature_help_width_envvar.py::test_help_width_envvar_epilog_wrapping"
+]

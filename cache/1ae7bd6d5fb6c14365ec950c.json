@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "mistralai/mistral-large-4-1t-a52b",
+ "tag": "probe",
+ "text": "```python\ndef add(a, b):\n    return a + b\n```\n"
+}

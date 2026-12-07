@@ -1,0 +1,10 @@
+[
+  "tests/test_feature_hinted_click_exception.py::test_hinted_click_exception_basic",
+  "tests/test_feature_hinted_click_exception.py::test_hinted_click_exception_empty_hint",
+  "tests/test_feature_hinted_click_exception.py::test_hinted_click_exception_inherits_from_click_exception",
+  "tests/test_feature_hinted_click_exception.py::test_hinted_click_exception_no_hint",
+  "tests/test_feature_hinted_click_exception.py::test_hinted_click_exception_show_output",
+  "tests/test_feature_hinted_click_exception.py::test_hinted_click_exception_show_without_hint",
+  "tests/test_feature_hinted_click_exception.py::test_hinted_click_exception_str",
+  "tests/test_feature_hinted_click_exception.py::test_hinted_click_exception_used_in_cli"
+]

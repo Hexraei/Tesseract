@@ -1,0 +1,10 @@
+[
+  "tests/test_feature_format_file_size.py::test_format_file_size_bytes",
+  "tests/test_feature_format_file_size.py::test_format_file_size_exact_boundaries",
+  "tests/test_feature_format_file_size.py::test_format_file_size_gigabytes_and_larger",
+  "tests/test_feature_format_file_size.py::test_format_file_size_kilobytes",
+  "tests/test_feature_format_file_size.py::test_format_file_size_megabytes",
+  "tests/test_feature_format_file_size.py::test_format_file_size_negative_raises",
+  "tests/test_feature_format_file_size.py::test_format_file_size_very_large",
+  "tests/test_feature_format_file_size.py::test_format_file_size_zero"
+]

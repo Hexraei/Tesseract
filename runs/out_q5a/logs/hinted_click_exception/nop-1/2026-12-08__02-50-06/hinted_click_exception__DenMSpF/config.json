@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q5a/tasks/hinted_click_exception"
+    },
+    "trial_name": "hinted_click_exception__DenMSpF",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/nop-1/2026-12-08__02-50-06",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "8858f342-0f6c-4865-be1d-5eebd2aebd1b"
+}

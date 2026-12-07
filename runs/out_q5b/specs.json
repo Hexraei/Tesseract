@@ -1,0 +1,59 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "format_filename"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/utils.py"
+      ],
+      "id": "format_file_size",
+      "new_symbols": [
+        "format_file_size"
+      ],
+      "summary": "Add a new utility function `format_file_size(bytes: int) -> str` that converts a byte count into a human-readable string (e.g., '1.2 MB'). Useful for command output and parameter type formatters.",
+      "title": "Human-readable file size formatting"
+    },
+    {
+      "anchors": [
+        "push_context",
+        "pop_context"
+      ],
+      "category": "context_feature",
+      "files": [
+        "src/click/globals.py"
+      ],
+      "id": "contextualize",
+      "new_symbols": [
+        "contextualize"
+      ],
+      "summary": "Introduce a context manager `contextualize(**meta)` that pushes a new context with the given meta dictionary and automatically pops it on exit, simplifying temporary context modifications.",
+      "title": "Context manager for temporary context meta"
+    },
+    {
+      "anchors": [
+        "ProgressBar.format_progress_line",
+        "ProgressBar.format_eta"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/_termui_impl.py"
+      ],
+      "id": "progressbar_show_elapsed",
+      "new_symbols": [
+        "ProgressBar.show_elapsed",
+        "ProgressBar.format_elapsed"
+      ],
+      "summary": "Add a `show_elapsed` boolean parameter to ProgressBar and a `format_elapsed` method to display elapsed time alongside ETA and progress.",
+      "title": "Progress bar elapsed time display"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "get_text_stream",
+      "reason": "existing symbols [('get_text_stream', '8.5.1')]"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "nop": {
+    "exit": 0,
+    "log": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/progressbar_show_elapsed/nop-1",
+    "reward": 0.0,
+    "seconds": 35
+  },
+  "nop_ok": true,
+  "oracle_ok": true,
+  "oracle_runs": [
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/progressbar_show_elapsed/oracle-1",
+      "reward": 1.0,
+      "seconds": 36
+    },
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/progressbar_show_elapsed/oracle-2",
+      "reward": 1.0,
+      "seconds": 31
+    },
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/progressbar_show_elapsed/oracle-3",
+      "reward": 1.0,
+      "seconds": 35
+    }
+  ],
+  "oracle_stable": true,
+  "ran": true
+}

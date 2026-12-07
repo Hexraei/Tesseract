@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "z-ai/glm-5.3-flash",
+ "tag": "probe",
+ "text": "```python\ndef add(a, b):\n    return a + b\n```\n"
+}

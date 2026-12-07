@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q4f/tasks/clirunner_isolated_env"
+    },
+    "trial_name": "clirunner_isolated_env__J75bpgw",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/clirunner_isolated_env/nop-1/2026-12-08__01-58-45",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "3687b3d5-543e-4523-bd59-686b9637d89f"
+}

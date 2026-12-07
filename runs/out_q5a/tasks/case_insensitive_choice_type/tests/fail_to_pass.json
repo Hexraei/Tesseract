@@ -1,0 +1,10 @@
+[
+  "tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_basic_match",
+  "tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_case_sensitive_param_ignored",
+  "tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_duplicate_lowercase_keeps_first",
+  "tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_empty_choices",
+  "tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_invalid_raises",
+  "tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_preserves_case_in_help",
+  "tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_repr",
+  "tests/test_feature_case_insensitive_choice_type.py::test_case_insensitive_choice_works_with_argument"
+]

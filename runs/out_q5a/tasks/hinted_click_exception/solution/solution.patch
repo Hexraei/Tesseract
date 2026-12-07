@@ -1,0 +1,31 @@
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..8a1a583 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -65,6 +65,26 @@ class ClickException(Exception):
+         )
+ 
+ 
++class HintedClickException(ClickException):
++    """An exception that Click can handle and show to the user, with an optional hint."""
++
++    #: The exit code for this exception.
++    exit_code: t.ClassVar[int] = 1
++
++    show_color: t.Final[bool | None]
++    message: t.Final[str]
++    hint: t.Final[str | None]
++
++    def __init__(self, message: str, hint: str | None = None) -> None:
++        super().__init__(message)
++        self.hint = hint
++
++    def format_message(self) -> str:
++        if self.hint:
++            return f"{self.message}\nHint: {self.hint}"
++        return self.message
++
++
+ class UsageError(ClickException):
+     """An internal exception that signals a usage error.  This typically
+     aborts any further handling.

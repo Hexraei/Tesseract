@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q4f/tasks/clirunner_isolated_env"
+    },
+    "trial_name": "clirunner_isolated_env__vpUMVvU",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/clirunner_isolated_env/oracle-3/2026-12-08__02-00-21",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2f7b6a03-cb51-4588-a44c-ae6e39321ca0"
+}

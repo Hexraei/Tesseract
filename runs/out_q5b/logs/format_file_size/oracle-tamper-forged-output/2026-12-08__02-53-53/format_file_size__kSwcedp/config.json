@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpeaxjvs_q/format_file_size"
+    },
+    "trial_name": "format_file_size__kSwcedp",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/format_file_size/oracle-tamper-forged-output/2026-12-08__02-53-53",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "1ec8bcc9-91e7-4f36-895c-d8d342149a7b"
+}

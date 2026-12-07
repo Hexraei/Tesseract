@@ -1,0 +1,32 @@
+{
+  "nop": {
+    "exit": 0,
+    "log": "/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/help_width_envvar/nop-1",
+    "reward": 0.0,
+    "seconds": 30
+  },
+  "nop_ok": true,
+  "oracle_ok": true,
+  "oracle_runs": [
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/help_width_envvar/oracle-1",
+      "reward": 1.0,
+      "seconds": 31
+    },
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/help_width_envvar/oracle-2",
+      "reward": 1.0,
+      "seconds": 31
+    },
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/help_width_envvar/oracle-3",
+      "reward": 1.0,
+      "seconds": 31
+    }
+  ],
+  "oracle_stable": true,
+  "ran": true
+}

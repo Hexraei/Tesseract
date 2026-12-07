@@ -1,0 +1,195 @@
+RESULT: accepted
+
+
+
+=== MODEL ANSWER ===
+=== EDIT: src/click/globals.py ===
+<<<<<<< ANCHOR AFTER
+from threading import local
+=======
+from threading import local
+from contextlib import contextmanager
+>>>>>>> INSERT
+
+=== EDIT: src/click/globals.py ===
+<<<<<<< ANCHOR BEFORE
+def resolve_color_default(color: bool | None = None) -> bool | None:
+=======
+@contextmanager
+def contextualize(**meta: t.Any) -> t.Iterator[None]:
+    """Pushes a new context with the given meta dictionary and pops it on exit.
+
+    This context manager creates a child context that inherits from the current
+    context, updates its meta with the provided keyword arguments, and pushes
+    it onto the context stack. On exit, the context is popped, restoring the
+    previous context.
+
+    Example:
+        with contextualize(debug=True, user_id=123):
+            # Current context has updated meta
+            ctx = get_current_context()
+            assert ctx.meta["debug"] is True
+            assert ctx.meta["user_id"] == 123
+        # Original context restored
+    """
+    ctx = get_current_context()
+    new_meta = ctx.meta.copy()
+    new_meta.update(meta)
+    new_ctx = type(ctx)(ctx.command, parent=ctx, **new_meta)
+    push_context(new_ctx)
+    try:
+        yield
+    finally:
+        pop_context()
+
+
+>>>>>>> INSERT
+
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+
+
+def test_contextualize_basic():
+    """Test that contextualize pushes a new context with meta."""
+    from click.globals import contextualize, get_current_context
+
+    runner = CliRunner()
+
+    @click.command()
+    def cmd():
+        ctx = get_current_context()
+        original_meta = ctx.meta.copy()
+        
+        with contextualize(debug=True, user_id=42):
+            ctx = get_current_context()
+            assert ctx.meta.get("debug") is True
+            assert ctx.meta.get("user_id") == 42
+        
+        ctx = get_current_context()
+        assert ctx.meta == original_meta
+
+    runner.invoke(cmd, [])
+
+
+def test_contextualize_nested():
+    """Test nested contextualize calls."""
+    from click.globals import contextualize, get_current_context
+
+    runner = CliRunner()
+
+    @click.command()
+    def cmd():
+        ctx = get_current_context()
+        original_meta = ctx.meta.copy()
+        
+        with contextualize(level=1):
+            ctx = get_current_context()
+            assert ctx.meta.get("level") == 1
+            
+            with contextualize(level=2, extra="nested"):
+                ctx = get_current_context()
+                assert ctx.meta.get("level") == 2
+                assert ctx.meta.get("extra") == "nested"
+            
+            ctx = get_current_context()
+            assert ctx.meta.get("level") == 1
+            assert "extra" not in ctx.meta
+        
+        ctx = get_current_context()
+        assert ctx.meta == original_meta
+
+    runner.invoke(cmd, [])
+
+
+def test_contextualize_inherits_parent_meta():
+    """Test that contextualize inherits and merges parent meta."""
+    from click.globals import contextualize, get_current_context
+
+    runner = CliRunner()
+
+    @click.command()
+    def cmd():
+        ctx = get_current_context()
+        ctx.meta["base"] = "value"
+        
+        with contextualize(override="new"):
+            ctx = get_current_context()
+            assert ctx.meta.get("base") == "value"
+            assert ctx.meta.get("override") == "new"
+        
+        ctx = get_current_context()
+        assert ctx.meta.get("base") == "value"
+        assert "override" not in ctx.meta
+
+    runner.invoke(cmd, [])
+
+
+def test_contextualize_exception_safety():
+    """Test that context is popped even when exception occurs."""
+    from click.globals import contextualize, get_current_context
+
+    runner = CliRunner()
+
+    @click.command()
+    def cmd():
+        ctx = get_current_context()
+        original_meta = ctx.meta.copy()
+        
+        try:
+            with contextualize(temp=True):
+                ctx = get_current_context()
+                assert ctx.meta.get("temp") is True
+                raise ValueError("test error")
+        except ValueError:
+            pass
+        
+        ctx = get_current_context()
+        assert ctx.meta == original_meta
+
+    runner.invoke(cmd, [])
+
+
+def test_contextualize_empty_meta():
+    """Test contextualize with no arguments."""
+    from click.globals import contextualize, get_current_context
+
+    runner = CliRunner()
+
+    @click.command()
+    def cmd():
+        ctx = get_current_context()
+        original_meta = ctx.meta.copy()
+        
+        with contextualize():
+            ctx = get_current_context()
+            assert ctx.meta == original_meta
+        
+        ctx = get_current_context()
+        assert ctx.meta == original_meta
+
+    runner.invoke(cmd, [])
+
+
+def test_contextualize_overrides_existing_key():
+    """Test that contextualize can override existing meta keys."""
+    from click.globals import contextualize, get_current_context
+
+    runner = CliRunner()
+
+    @click.command()
+    def cmd():
+        ctx = get_current_context()
+        ctx.meta["key"] = "original"
+        
+        with contextualize(key="overridden"):
+            ctx = get_current_context()
+            assert ctx.meta.get("key") == "overridden"
+        
+        ctx = get_current_context()
+        assert ctx.meta.get("key") == "original"
+
+    runner.invoke(cmd, [])
+=== END ===
+

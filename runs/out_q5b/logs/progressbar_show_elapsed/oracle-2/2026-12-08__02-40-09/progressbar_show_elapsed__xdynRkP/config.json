@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q5b/tasks/progressbar_show_elapsed"
+    },
+    "trial_name": "progressbar_show_elapsed__xdynRkP",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/progressbar_show_elapsed/oracle-2/2026-12-08__02-40-09",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "db9a9fdb-213e-48e8-a7a2-0b3e54f13afc"
+}

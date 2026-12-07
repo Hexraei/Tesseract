@@ -19,5 +19,6 @@ The command line and console log of each run are in `../run_logs/`.
 | option_aliases | `runs/out_q3/tasks/option_aliases` |
 | regex_param_type | `runs/out_q3/tasks/regex_param_type` |
 | help_options_ordering | `runs/out_q4e/tasks/help_options_ordering` |
+| format_file_size | `runs/out_q5b/tasks/format_file_size` |
 
 Every other folder here is a run whose candidates were dropped, or passed Harbor but failed one of our own gates; `../REPORT.md` lists each candidate with its reason.

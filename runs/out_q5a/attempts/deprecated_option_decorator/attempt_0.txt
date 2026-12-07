@@ -1,0 +1,264 @@
+RESULT: rejected
+
+an ANCHOR block was not understood: the line right after `<<<<<<< ANCHOR AFTER` (or BEFORE) must be exactly ONE existing line of the file, with nothing else (no decorator line above it), then a line `=======`, the new code, and a closing line `>>>>>>> INSERT`. Use a single `def` line as the anchor.
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `deprecated_option` decorator to Click that creates an option which prints a deprecation warning to stderr when the option is used, but otherwise behaves like a normal option.
+
+The decorator should:
+- Accept the same parameters as `click.option` (parameter declarations and keyword arguments)
+- Support an additional `deprecated_message` keyword argument to customize the warning message
+- When the option is provided on the command line, print a warning to stderr (default: "Warning: option '<name>' is deprecated.")
+- Still parse and provide the option value normally to the command
+- Not print a warning when the option is not used
+
+The decorator should be usable like:
+```python
+@click.command()
+@click.deprecated_option('--old-flag', is_flag=True)
+@click.deprecated_option('--old-option', deprecated_message="Custom warning!")
+def cli(old_flag, old_option):
+    pass
+```
+
+=== EDIT: src/click/decorators.py ===
+<<<<<<< ANCHOR AFTER
+def option(
+    *param_decls: str, cls: type[Option] | None = None, **attrs: t.Any
+) -> t.Callable[[FC], FC]:
+    """Attaches an option to the command.  All positional arguments are
+    passed as parameter declarations to :class:`Option`; all keyword
+    arguments are forwarded unchanged (except ``cls``).
+    This is equivalent to creating an :class:`Option` instance manually
+    and attaching it to the :attr:`Command.params` list.
+
+    For the default option class, refer to :class:`Option` and
+    :class:`Parameter` for descriptions of parameters.
+
+    :param cls: the option class to instantiate.  This defaults to
+                :class:`Option`.
+    :param param_decls: Passed as positional arguments to the constructor of
+        ``cls``.
+    :param attrs: Passed as keyword arguments to the constructor of ``cls``.
+    """
+    if cls is None:
+        cls = Option
+
+    def decorator(f: FC) -> FC:
+        _param_memo(f, cls(param_decls, **attrs))
+        return f
+
+    return decorator
+=======
+
+class DeprecatedOption(Option):
+    """An option that prints a deprecation warning when used."""
+
+    def __init__(
+        self,
+        param_decls: tuple[str, ...],
+        *,
+        deprecated_message: str | None = None,
+        **attrs: t.Any,
+    ) -> None:
+        self.deprecated_message = deprecated_message
+        super().__init__(param_decls, **attrs)
+
+    def handle_parse_result(
+        self, ctx: Context, opts: dict[str, t.Any], args: list[str]
+    ) -> tuple[t.Any, list[str]]:
+        # Check if this option was explicitly provided on the command line
+        for param_decl in self.opts + self.secondary_opts:
+            if param_decl in opts:
+                if self.deprecated_message:
+                    echo(self.deprecated_message, err=True)
+                else:
+                    echo(f"Warning: option '{self.name}' is deprecated.", err=True)
+                break
+        return super().handle_parse_result(ctx, opts, args)
+
+
+def deprecated_option(
+    *param_decls: str,
+    cls: type[Option] | None = None,
+    **attrs: t.Any,
+) -> t.Callable[[FC], FC]:
+    """Attaches a deprecated option to the command. When the option is used,
+    a deprecation warning is printed to stderr.
+
+    All positional arguments are passed as parameter declarations to
+    :class:`Option`; all keyword arguments are forwarded unchanged
+    (except ``cls`` and ``deprecated_message``).
+
+    :param cls: the option class to instantiate.  This defaults to
+                :class:`DeprecatedOption`.
+    :param param_decls: Passed as positional arguments to the constructor of
+        ``cls``.
+    :param attrs: Passed as keyword arguments to the constructor of ``cls``.
+        Supports an additional ``deprecated_message`` parameter to customize
+        the warning message.
+    """
+    if cls is None:
+        cls = DeprecatedOption
+
+    def decorator(f: FC) -> FC:
+        _param_memo(f, cls(param_decls, **attrs))
+        return f
+
+    return decorator
+>>>>>>> INSERT
+
+=== TEST FILE ===
+import pytest
+from click.testing import CliRunner
+import click
+
+
+def test_deprecated_option_basic_warning():
+    """Test that deprecated_option prints a warning when used."""
+    from click.decorators import deprecated_option
+
+    @click.command()
+    @deprecated_option('--old-flag', is_flag=True)
+    def cli(old_flag):
+        click.echo(f"flag={old_flag}")
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--old-flag'])
+    assert result.exit_code == 0
+    assert "Warning: option 'old-flag' is deprecated." in result.output
+    assert "flag=True" in result.output
+
+
+def test_deprecated_option_no_warning_when_not_used():
+    """Test that no warning is printed when the deprecated option is not used."""
+    from click.decorators import deprecated_option
+
+    @click.command()
+    @deprecated_option('--old-flag', is_flag=True)
+    def cli(old_flag):
+        click.echo(f"flag={old_flag}")
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "Warning" not in result.output
+    assert "flag=False" in result.output
+
+
+def test_deprecated_option_with_value():
+    """Test that deprecated option with a value works and prints warning."""
+    from click.decorators import deprecated_option
+
+    @click.command()
+    @deprecated_option('--old-option', type=str)
+    def cli(old_option):
+        click.echo(f"value={old_option}")
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--old-option', 'test-value'])
+    assert result.exit_code == 0
+    assert "Warning: option 'old-option' is deprecated." in result.output
+    assert "value=test-value" in result.output
+
+
+def test_deprecated_option_custom_message():
+    """Test that custom deprecated_message is used."""
+    from click.decorators import deprecated_option
+
+    @click.command()
+    @deprecated_option('--old', deprecated_message="Custom: --old is deprecated!")
+    def cli(old):
+        click.echo(f"old={old}")
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--old', 'value'])
+    assert result.exit_code == 0
+    assert "Custom: --old is deprecated!" in result.output
+    assert "Warning: option" not in result.output  # default message not shown
+    assert "old=value" in result.output
+
+
+def test_deprecated_option_short_and_long():
+    """Test deprecated option with both short and long forms."""
+    from click.decorators import deprecated_option
+
+    @click.command()
+    @deprecated_option('-o', '--old', is_flag=True)
+    def cli(old):
+        click.echo(f"old={old}")
+
+    runner = CliRunner()
+    # Test long form
+    result = runner.invoke(cli, ['--old'])
+    assert result.exit_code == 0
+    assert "Warning: option 'old' is deprecated." in result.output
+
+    # Test short form
+    result = runner.invoke(cli, ['-o'])
+    assert result.exit_code == 0
+    assert "Warning: option 'old' is deprecated." in result.output
+
+
+def test_deprecated_option_multiple_deprecated():
+    """Test multiple deprecated options on same command."""
+    from click.decorators import deprecated_option
+
+    @click.command()
+    @deprecated_option('--old-a', is_flag=True)
+    @deprecated_option('--old-b', is_flag=True)
+    def cli(old_a, old_b):
+        click.echo(f"a={old_a} b={old_b}")
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--old-a', '--old-b'])
+    assert result.exit_code == 0
+    # Both warnings should appear
+    assert result.output.count("Warning: option") == 2
+    assert "a=True" in result.output
+    assert "b=True" in result.output
+
+
+def test_deprecated_option_with_default():
+    """Test deprecated option with default value doesn't warn when default used."""
+    from click.decorators import deprecated_option
+
+    @click.command()
+    @deprecated_option('--old', default='default-value')
+    def cli(old):
+        click.echo(f"old={old}")
+
+    runner = CliRunner()
+    # Not providing the option should not warn
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "Warning" not in result.output
+    assert "old=default-value" in result.output
+
+    # Providing the option should warn
+    result = runner.invoke(cli, ['--old', 'provided'])
+    assert result.exit_code == 0
+    assert "Warning: option 'old' is deprecated." in result.output
+    assert "old=provided" in result.output
+
+
+def test_deprecated_option_works_with_other_options():
+    """Test deprecated option works alongside normal options."""
+    from click.decorators import deprecated_option
+
+    @click.command()
+    @click.option('--new', type=str)
+    @deprecated_option('--old', type=str)
+    def cli(new, old):
+        click.echo(f"new={new} old={old}")
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--new', 'new-value', '--old', 'old-value'])
+    assert result.exit_code == 0
+    assert "Warning: option 'old' is deprecated." in result.output
+    assert "new=new-value" in result.output
+    assert "old=old-value" in result.output
+
+=== END ===
+

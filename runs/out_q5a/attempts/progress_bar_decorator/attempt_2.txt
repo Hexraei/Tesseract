@@ -1,0 +1,290 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_basic, tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_empty_iterable, tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_passes_kwargs_to_progressbar, tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_preserves_metadata, tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_with_generator, tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_with_parameters, tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_without_parentheses, tests/test_feature_progress_bar_decorator.py::test_progress_bar_on_click_command
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+______________________ test_progress_bar_decorator_basic _______________________
+tests/test_feature_progress_bar_decorator.py:7: in test_progress_bar_decorator_basic
+    @click.progress_bar
+     ^^^^^^^^^^^^^^^^^^
+src/click/__init__.py:144: in __getattr__
+    raise AttributeError(name)
+E   AttributeError: progress_bar. Did you mean: 'progressbar'?
+__________________ test_progress_bar_decorator_empty_iterable __________________
+tests/test_feature_progress_bar_decorator.py:82: in test_progress_bar_decorator_empty_iterable
+    @click.progress_bar(length=0)
+     ^^^^^^^^^^^^^^^^^^
+src/click/__init__.py:144: in __getattr__
+    raise AttributeError(name)
+E   AttributeError: progress_bar. Did you mean: 'progressbar'?
+___________ test_progress_bar_decorator_passes_kwargs_to_progressbar ___________
+tests/test_feature_progress_bar_decorator.py:93: in test_progress_bar_decorator_passes_kwargs_to_progressbar
+    @click.progress_bar(fill_char="=", empty_char="-", width=20)
+     ^^^^^^^^^^^^^^^^^^
+src/click/__init__.py:144: in __getattr__
+    raise AttributeError(name)
+E   AttributeError: progress_bar. Did you mean: 'progressbar'?
+________________ test_progress_bar_decorator_preserves_metadata ________________
+tests/test_feature_progress_bar_decorator.py:43: in test_progress_bar_decorator_preserves_metadata
+    @click.progress_bar(length=3)
+     ^^^^^^^^^^^^^^^^^^
+src/click/__init__.py:144: in __getattr__
+    raise AttributeError(name)
+E   AttributeError: progress_bar. Did you mean: 'progressbar'?
+__________________ test_progress_bar_decorator_with_generator __________________
+tests/test_feature_progress_bar_decorator.py:70: in test_progress_bar_decorator_with_generator
+    @click.progress_bar(length=4)
+     ^^^^^^^^^^^^^^^^^^
+src/click/__init__.py:144: in __getattr__
+    raise AttributeError(name)
+E   AttributeError: progress_bar. Did you mean: 'progressbar'?
+_________________ test_progress_bar_decorator_with_parameters __________________
+tests/test_feature_progress_bar_decorator.py:18: in test_progress_bar_decorator_with_parameters
+    @click.progress_bar(length=5, label="Test", show_eta=False)
+     ^^^^^^^^^^^^^^^^^^
+src/click/__init__.py:144: in __getattr__
+    raise AttributeError(name)
+E   AttributeError: progress_bar. Did you mean: 'progressbar'?
+=========================== short test summary info ============================
+FAILED tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_basic
+FAILED tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_empty_iterable
+FAILED tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_passes_kwargs_to_progressbar
+FAILED tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_preserves_metadata
+FAILED tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_with_generator
+FAILED tests/test_feature_progress_bar_decorator.py::test_progress_bar_decorator_with_parameters
+6 failed in 0.06s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `progress_bar` decorator to `click.decorators` that wraps a function returning an iterable with a click progress bar.
+
+**Behaviour:**
+- The decorator can be used as `@progress_bar` or `@progress_bar(length=100, label="Processing", ...)`.
+- All keyword arguments are forwarded to `click.termui.progressbar`.
+- The decorated function must return an iterable (list, generator, range, etc.).
+- Calling the decorated function returns a `ProgressBar` instance that wraps the original iterable.
+- The `ProgressBar` is iterable and yields the original items while displaying progress.
+- Function metadata (`__name__`, `__doc__`, etc.) is preserved via `functools.wraps`.
+- Works on plain functions and on `@click.command` callbacks (tested with `standalone_mode=False`).
+
+**Public name and signature:**
+```python
+def progress_bar(
+    f: FC | None = None,
+    *,
+    length: int | None = None,
+    label: str | None = None,
+    show_eta: bool = True,
+    show_percent: bool | None = None,
+    show_pos: bool = False,
+    item_show_func: t.Callable[[t.Any], str] | None = None,
+    fill_char: str = "#",
+    empty_char: str = " ",
+    bar_template: str | None = None,
+    info_sep: str = "  ",
+    width: int = 36,
+    file: t.IO[t.Any] | None = None,
+    color: bool | None = None,
+) -> t.Callable[[FC], FC] | FC:
+```
+
+**Edge cases tested:**
+- Empty iterable (`length=0`).
+- Generator functions.
+- All `progressbar` keyword arguments are passed through and reflected on the returned `ProgressBar`.
+- Decorator used with and without parentheses.
+
+**Usage example:**
+```python
+@click.command()
+@click.progress_bar(length=100, label="Processing")
+def process_items():
+    return range(100)
+
+# In a script or test with standalone_mode=False:
+bar = process_items()
+for item in bar:
+    ...  # progress bar updates automatically
+```
+
+=== EDIT: src/click/decorators.py ===
+<<<<<<< ANCHOR AFTER
+from functools import update_wrapper
+=======
+from functools import wraps
+>>>>>>> INSERT
+=== EDIT: src/click/decorators.py ===
+<<<<<<< ANCHOR BEFORE
+def help_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
+=======
+def progress_bar(
+    f: FC | None = None,
+    *,
+    length: int | None = None,
+    label: str | None = None,
+    show_eta: bool = True,
+    show_percent: bool | None = None,
+    show_pos: bool = False,
+    item_show_func: t.Callable[[t.Any], str] | None = None,
+    fill_char: str = "#",
+    empty_char: str = " ",
+    bar_template: str | None = None,
+    info_sep: str = "  ",
+    width: int = 36,
+    file: t.IO[t.Any] | None = None,
+    color: bool | None = None,
+) -> t.Callable[[FC], FC] | FC:
+    """Decorator that wraps a function returning an iterable with a progress bar.
+
+    The decorated function should return an iterable. The decorator returns a new
+    function that, when called, returns a progress bar iterator wrapping the
+    original iterable.
+
+    All keyword arguments are passed to :func:`click.termui.progressbar`.
+
+    Example:
+        @click.command()
+        @click.progress_bar(length=100, label="Processing")
+        def process_items():
+            return range(100)
+
+        # When invoked, the command returns a progress bar that can be iterated:
+        # with process_items() as bar:
+        #     for item in bar:
+        #         ...
+    """
+    from .termui import progressbar as _progressbar
+
+    def decorator(func: FC) -> FC:
+        @wraps(func)
+        def wrapper(*args: t.Any, **kwargs: t.Any) -> t.Any:
+            iterable = func(*args, **kwargs)
+            return _progressbar(
+                iterable,
+                length=length,
+                label=label,
+                show_eta=show_eta,
+                show_percent=show_percent,
+                show_pos=show_pos,
+                item_show_func=item_show_func,
+                fill_char=fill_char,
+                empty_char=empty_char,
+                bar_template=bar_template,
+                info_sep=info_sep,
+                width=width,
+                file=file,
+                color=color,
+            )
+        return t.cast(FC, wrapper)
+
+    if f is not None:
+        return decorator(f)
+    return decorator
+
+
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+
+
+def test_progress_bar_decorator_basic():
+    import click
+
+    @click.progress_bar
+    def get_items():
+        return [1, 2, 3]
+
+    bar = get_items()
+    assert list(bar) == [1, 2, 3]
+
+
+def test_progress_bar_decorator_with_parameters():
+    import click
+
+    @click.progress_bar(length=5, label="Test", show_eta=False)
+    def get_items():
+        return range(5)
+
+    bar = get_items()
+    assert bar.length == 5
+    assert bar.label == "Test"
+    assert bar.show_eta is False
+    assert list(bar) == list(range(5))
+
+
+def test_progress_bar_decorator_without_parentheses():
+    import click
+
+    @click.progress_bar()
+    def get_items():
+        return ["a", "b"]
+
+    bar = get_items()
+    assert list(bar) == ["a", "b"]
+
+
+def test_progress_bar_decorator_preserves_metadata():
+    import click
+
+    @click.progress_bar(length=3)
+    def my_func():
+        """Docstring."""
+        return range(3)
+
+    assert my_func.__name__ == "my_func"
+    assert my_func.__doc__ == "Docstring."
+
+
+def test_progress_bar_on_click_command():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.progress_bar(length=3, label="Items")
+    def cmd():
+        return ["x", "y", "z"]
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, [], standalone_mode=False)
+    bar = result.return_value
+    assert list(bar) == ["x", "y", "z"]
+
+
+def test_progress_bar_decorator_with_generator():
+    import click
+
+    @click.progress_bar(length=4)
+    def gen_func():
+        for i in range(4):
+            yield i
+
+    bar = gen_func()
+    assert list(bar) == [0, 1, 2, 3]
+
+
+def test_progress_bar_decorator_empty_iterable():
+    import click
+
+    @click.progress_bar(length=0)
+    def empty():
+        return []
+
+    bar = empty()
+    assert list(bar) == []
+
+
+def test_progress_bar_decorator_passes_kwargs_to_progressbar():
+    import click
+
+    @click.progress_bar(fill_char="=", empty_char="-", width=20)
+    def get_items():
+        return [1, 2]
+
+    bar = get_items()
+    assert bar.fill_char == "="
+    assert bar.empty_char == "-"
+    assert bar.width == 20
+    assert list(bar) == [1, 2]
+=== END ===
+

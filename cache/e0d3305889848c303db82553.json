@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "minimaxai/minimax-m3.1-flash",
+ "tag": "solve:weak:format_file_size:1:0",
+ "text": "=== EDIT: src/click/utils.py ===\n<<<<<<< ANCHOR AFTER\n    return filename\n=======\ndef format_file_size(bytes: int) -> str:\n    \"\"\"Format a number of bytes as a human-readable string using binary\n    (1024-based) units.\n\n    Values below 1 KB are shown as whole bytes, larger values are shown with\n    one decimal place using the largest unit that keeps the number at or\n    above 1.\n\n    :param bytes: The number of bytes to format. Must not be negative.\n    :raises ValueError: If ``bytes`` is negative.\n    \"\"\"\n    if bytes < 0:\n        raise ValueError(\"bytes must not be negative\")\n\n    units = (\"B\", \"KB\", \"MB\", \"GB\", \"TB\", \"PB\", \"EB\")\n    value = float(bytes)\n    unit = units[0]\n\n    for unit in units[1:]:\n        if value < 1024:\n            break\n        value /= 1024\n    else:\n        unit = units[-1]\n\n    if unit == \"B\":\n        return f\"{int(value)} {unit}\"\n\n    return f\"{value:.1f} {unit}\"\n>>>>>>> INSERT\n"
+}

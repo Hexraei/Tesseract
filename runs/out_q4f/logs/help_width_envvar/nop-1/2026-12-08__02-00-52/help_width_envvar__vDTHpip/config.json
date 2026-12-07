@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q4f/tasks/help_width_envvar"
+    },
+    "trial_name": "help_width_envvar__vDTHpip",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/help_width_envvar/nop-1/2026-12-08__02-00-52",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "94c02f59-3171-445b-b616-ca222814a5b2"
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q5a/tasks/hinted_click_exception"
+    },
+    "trial_name": "hinted_click_exception__yfTYxBn",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle-3/2026-12-08__02-51-40",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "d4dbf48d-7009-428b-b810-cae9ece0bc7f"
+}

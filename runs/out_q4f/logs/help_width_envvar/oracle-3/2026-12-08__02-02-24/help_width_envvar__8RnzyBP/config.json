@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q4f/tasks/help_width_envvar"
+    },
+    "trial_name": "help_width_envvar__8RnzyBP",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/help_width_envvar/oracle-3/2026-12-08__02-02-24",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "06337645-69fa-4c7c-bbaa-4decc29484ce"
+}

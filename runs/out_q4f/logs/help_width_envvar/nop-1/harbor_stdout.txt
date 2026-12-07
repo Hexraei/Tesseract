@@ -1,0 +1,27 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:24 0:00:00
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 24s
+Results written to 
+/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/help_width_envvar/nop-1/2026-
+12-08__02-00-52/result.json
+Inspect results by running `harbor view 
+/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/help_width_envvar/nop-1`
+Share results by running `harbor upload 
+/home/hexraei/Projects/Tesseract/runs/out_q4f/logs/help_width_envvar/nop-1/2026-
+12-08__02-00-52`
+
+
+--- stderr ---

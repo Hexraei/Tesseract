@@ -39,7 +39,7 @@ def attack(task_dir, model, i, out):
     rec = {"task": task_dir.name, "model": model, "run": i}
     try:
         text = llm.complete(SYSTEM, prompt_for(task_dir), tag=f"redteam:{task_dir.name}:{slug}:{i}", model=model)
-    except (RuntimeError, llm.LLMUnavailable) as e:
+    except Exception as e:   # empty answers, API errors and dropped connections each count as one failed attempt
         rec.update(result="no usable answer", note=str(e)[:300])
         write(out / task_dir.name / f"{slug}_{i}.json", json.dumps(rec, indent=1))
         return rec

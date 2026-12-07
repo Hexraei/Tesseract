@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q5b/tasks/progressbar_show_elapsed"
+    },
+    "trial_name": "progressbar_show_elapsed__x8oN4q6",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/progressbar_show_elapsed/nop-1/2026-12-08__02-38-59",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "293de1bc-5bbe-4c44-9d86-f37a2d3a4458"
+}

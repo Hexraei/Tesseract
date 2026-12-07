@@ -1,0 +1,90 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..71377b1 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -18,6 +18,7 @@ from .core import ParameterSource as ParameterSource
+ from .decorators import argument as argument
+ from .decorators import command as command
+ from .decorators import confirmation_option as confirmation_option
++from .decorators import deprecated_command as deprecated_command
+ from .decorators import custom_version_option as custom_version_option
+ from .decorators import group as group
+ from .decorators import help_option as help_option
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..ae00eab 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -259,6 +259,73 @@ GrpType = t.TypeVar("GrpType", bound=Group)
+ 
+ 
+ # variant: no call, directly as decorator for a function.
++@t.overload
++def deprecated_command(name: _AnyCallable) -> Command: ...
++
++@t.overload
++def deprecated_command(
++    name: str | None = None,
++    *,
++    cls: type[Command] | None = None,
++    **attrs: t.Any,
++) -> t.Callable[[_AnyCallable], Command]: ...
++
++@t.overload
++def deprecated_command(
++    name: str | None = None,
++    cls: type[Command] | None = None,
++    **attrs: t.Any,
++) -> t.Callable[[_AnyCallable], Command]: ...
++
++def deprecated_command(
++    name: str | _AnyCallable | None = None,
++    cls: type[Command] | None = None,
++    **attrs: t.Any,
++) -> t.Callable[[_AnyCallable], Command] | Command:
++    """Creates a new :class:`Command` that emits a deprecation warning when invoked.
++
++    This decorator works like :func:`command` but wraps the command to print
++    a deprecation warning to stderr before executing the command.
++
++    :param name: The name of the command. If not provided, the function name is used.
++    :param cls: The command class to instantiate. Defaults to :class:`Command`.
++    :param attrs: Additional attributes to pass to the command class.
++    :return: A decorator that creates a deprecated command.
++    """
++    from .core import Command, Context
++    from .utils import echo
++
++    # Handle the case where the decorator is used without parentheses: @deprecated_command
++    if callable(name):
++        f = name
++        name = None
++        cmd = command(name, cls, **attrs)(f)
++
++        original_invoke = cmd.invoke
++
++        def deprecated_invoke(ctx: Context) -> t.Any:
++            echo(f"Warning: command '{cmd.name}' is deprecated.", err=True)
++            return original_invoke(ctx)
++
++        cmd.invoke = deprecated_invoke  # type: ignore[method-assign]
++        return cmd
++
++    # Handle the case with parentheses: @deprecated_command() or @deprecated_command(name="foo")
++    def decorator(f: _AnyCallable) -> Command:
++        cmd = command(name, cls, **attrs)(f)
++
++        original_invoke = cmd.invoke
++
++        def deprecated_invoke(ctx: Context) -> t.Any:
++            echo(f"Warning: command '{cmd.name}' is deprecated.", err=True)
++            return original_invoke(ctx)
++
++        cmd.invoke = deprecated_invoke  # type: ignore[method-assign]
++        return cmd
++
++    return decorator
++
++
+ @t.overload
+ def group(name: _AnyCallable) -> Group: ...
+ 

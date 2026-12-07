@@ -1,0 +1,101 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "command"
+      ],
+      "category": "decorator_api",
+      "files": [
+        "src/click/decorators.py"
+      ],
+      "id": "deprecated_command_decorator",
+      "new_symbols": [
+        "deprecated_command"
+      ],
+      "summary": "Add a `deprecated_command` decorator that wraps a command to emit a deprecation warning to stderr when invoked, while preserving all command functionality.",
+      "title": "Deprecated command decorator"
+    },
+    {
+      "anchors": [
+        "ClickException"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/exceptions.py"
+      ],
+      "id": "hinted_click_exception",
+      "new_symbols": [
+        "HintedClickException"
+      ],
+      "summary": "Introduce `HintedClickException` subclass of `ClickException` that accepts a `hint` argument and includes it in the formatted error message after the main message.",
+      "title": "Hinted click exception with extra message"
+    },
+    {
+      "anchors": [
+        "option"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/decorators.py"
+      ],
+      "id": "deprecated_option_decorator",
+      "new_symbols": [
+        "deprecated_option"
+      ],
+      "summary": "Add a `deprecated_option` decorator that creates an option which prints a deprecation warning when the option is used, but otherwise behaves like a normal option.",
+      "title": "Deprecated option decorator"
+    },
+    {
+      "anchors": [
+        "option"
+      ],
+      "category": "shell_completion",
+      "files": [
+        "src/click/decorators.py"
+      ],
+      "id": "completion_item_decorator",
+      "new_symbols": [
+        "completion_item"
+      ],
+      "summary": "Add a `completion_item` decorator that attaches custom completion items to an option, which are then used by the shell completion system.",
+      "title": "Completion item decorator for custom shell completions"
+    },
+    {
+      "anchors": [
+        "command"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/decorators.py"
+      ],
+      "id": "progress_bar_decorator",
+      "new_symbols": [
+        "progress_bar"
+      ],
+      "summary": "Provide a `progress_bar` decorator that wraps a command function returning an iterable, displaying a progress bar during iteration.",
+      "title": "Progress bar decorator for command iteration"
+    },
+    {
+      "anchors": [
+        "option"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/decorators.py"
+      ],
+      "id": "case_insensitive_choice_type",
+      "new_symbols": [
+        "CaseInsensitiveChoice"
+      ],
+      "summary": "Define a `CaseInsensitiveChoice` parameter type in decorators.py that matches choice values case-insensitively while preserving the original case in the value.",
+      "title": "Case-insensitive choice parameter type"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "custom_exit_code_exception",
+      "reason": "existing symbols [('ClickException', '8.5.1')]"
+    }
+  ]
+}

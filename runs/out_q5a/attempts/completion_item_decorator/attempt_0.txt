@@ -1,0 +1,206 @@
+RESULT: rejected
+
+edit problem: after your edits src/click/decorators.py is not valid Python (invalid syntax, line 378). The file around that line now reads:
+  372: 
+  373:     def decorator(f: FC) -> FC:
+  374:         _param_memo(f, cls(param_decls, **attrs))
+  375:         return f
+  376: 
+  377:     return decorator
+  378: =======
+  379: def option(
+  380:     *param_decls: str, cls: type[Option] | None = None, **attrs: t.Any
+  381: ) -> t.Callable[[FC], FC]:
+  382:     """Attaches an option to the command.  All positional arguments are
+  383:     passed as parameter declarations to :class:`Option`; all keyword
+  384:     arguments are forwarded unchanged (except ``cls``).
+
+=== MODEL ANSWER ===
+=== EDIT: src/click/decorators.py ===
+<<<<<<< FUNCTION option
+def option(
+    *param_decls: str, cls: type[Option] | None = None, **attrs: t.Any
+) -> t.Callable[[FC], FC]:
+    """Attaches an option to the command.  All positional arguments are
+    passed as parameter declarations to :class:`Option`; all keyword
+    arguments are forwarded unchanged (except ``cls``).
+    This is equivalent to creating an :class:`Option` instance manually
+    and attaching it to the :attr:`Command.params` list.
+
+    For the default option class, refer to :class:`Option` and
+    :class:`Parameter` for descriptions of parameters.
+
+    :param cls: the option class to instantiate.  This defaults to
+                :class:`Option`.
+    :param param_decls: Passed as positional arguments to the constructor of
+        ``cls``.
+    :param attrs: Passed as keyword arguments to the constructor of ``cls``.
+    """
+    if cls is None:
+        cls = Option
+
+    def decorator(f: FC) -> FC:
+        _param_memo(f, cls(param_decls, **attrs))
+        return f
+
+    return decorator
+=======
+def option(
+    *param_decls: str, cls: type[Option] | None = None, **attrs: t.Any
+) -> t.Callable[[FC], FC]:
+    """Attaches an option to the command.  All positional arguments are
+    passed as parameter declarations to :class:`Option`; all keyword
+    arguments are forwarded unchanged (except ``cls``).
+    This is equivalent to creating an :class:`Option` instance manually
+    and attaching it to the :attr:`Command.params` list.
+
+    For the default option class, refer to :class:`Option` and
+    :class:`Parameter` for descriptions of parameters.
+
+    :param cls: the option class to instantiate.  This defaults to
+                :class:`Option`.
+    :param param_decls: Passed as positional arguments to the constructor of
+        ``cls``.
+    :param attrs: Passed as keyword arguments to the constructor of ``cls``.
+    """
+    if cls is None:
+        cls = Option
+
+    def decorator(f: FC) -> FC:
+        param = cls(param_decls, **attrs)
+        pending = getattr(f, "__click_pending_completion_items__", None)
+        if pending is not None:
+            param.completion_items = pending
+            delattr(f, "__click_pending_completion_items__")
+        _param_memo(f, param)
+        return f
+
+    return decorator
+>>>>>>> END
+
+=== EDIT: src/click/decorators.py ===
+<<<<<<< ANCHOR BEFORE
+def confirmation_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
+=======
+def completion_item(*items: t.Any) -> t.Callable[[FC], FC]:
+    """Attaches custom completion items to the next option added to the command.
+
+    This decorator must be used after an :func:`option` decorator (closer to
+    the function) to add custom shell completion items for that option.
+
+    :param items: Completion items to add. Can be strings or callables that
+                  return completion items.
+    """
+    def decorator(f: FC) -> FC:
+        pending = getattr(f, "__click_pending_completion_items__", None)
+        if pending is None:
+            pending = []
+            f.__click_pending_completion_items__ = pending
+        pending.extend(items)
+        return f
+
+    return decorator
+
+
+>>>>>>> INSERT
+
+=== TEST FILE ===
+import pytest
+
+
+def test_completion_item_basic():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.option('--color')
+    @click.completion_item('red', 'green', 'blue')
+    def cmd(color):
+        pass
+
+    option = cmd.params[0]
+    assert hasattr(option, 'completion_items')
+    assert option.completion_items == ['red', 'green', 'blue']
+
+
+def test_completion_item_multiple_calls():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.option('--color')
+    @click.completion_item('red')
+    @click.completion_item('green', 'blue')
+    def cmd(color):
+        pass
+
+    option = cmd.params[0]
+    assert option.completion_items == ['red', 'green', 'blue']
+
+
+def test_completion_item_multiple_options():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.option('--color')
+    @click.completion_item('red', 'blue')
+    @click.option('--size')
+    @click.completion_item('small', 'large')
+    def cmd(color, size):
+        pass
+
+    # Params are in order of application (bottom-up): --size first, then --color
+    size_option = cmd.params[0]
+    color_option = cmd.params[1]
+
+    assert size_option.completion_items == ['small', 'large']
+    assert color_option.completion_items == ['red', 'blue']
+
+
+def test_completion_item_without_option():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.completion_item('red', 'green')
+    def cmd():
+        pass
+
+    # Should not raise, but no params to attach to
+    assert cmd.params == []
+
+
+def test_completion_item_with_callable():
+    import click
+    from click.testing import CliRunner
+
+    def get_colors():
+        return ['red', 'green', 'blue']
+
+    @click.command()
+    @click.option('--color')
+    @click.completion_item(get_colors)
+    def cmd(color):
+        pass
+
+    option = cmd.params[0]
+    assert option.completion_items == [get_colors]
+
+
+def test_completion_item_preserves_other_option_attrs():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.option('--color', default='red', help='Choose a color')
+    @click.completion_item('red', 'green', 'blue')
+    def cmd(color):
+        pass
+
+    option = cmd.params[0]
+    assert option.completion_items == ['red', 'green', 'blue']
+    assert option.default == 'red'
+    assert option.help == 'Choose a color'
+=== END ===
+

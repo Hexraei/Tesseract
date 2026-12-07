@@ -1,0 +1,8 @@
+[
+  "tests/test_feature_clirunner_isolated_env.py::test_isolated_environment_deletes_variables",
+  "tests/test_feature_clirunner_isolated_env.py::test_isolated_environment_does_not_affect_other_vars",
+  "tests/test_feature_clirunner_isolated_env.py::test_isolated_environment_nested",
+  "tests/test_feature_clirunner_isolated_env.py::test_isolated_environment_restores_on_exception",
+  "tests/test_feature_clirunner_isolated_env.py::test_isolated_environment_sets_variables",
+  "tests/test_feature_clirunner_isolated_env.py::test_isolated_environment_uses_make_env"
+]

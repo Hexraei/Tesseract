@@ -1,0 +1,38 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..12b8b06 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -469,6 +469,33 @@ def format_filename(
+     return filename
+ 
+ 
++def format_file_size(size: int) -> str:
++    """Format a file size in bytes as a human-readable string.
++
++    Uses binary (1024-based) units: B, KB, MB, GB, TB, PB, EB.
++
++    :param size: The file size in bytes. Must be non-negative.
++    :return: A human-readable string like "1.2 MB" or "512 KB".
++    :raises ValueError: If ``size`` is negative.
++    """
++    if size < 0:
++        raise ValueError("File size must be non-negative")
++
++    units = ["B", "KB", "MB", "GB", "TB", "PB", "EB"]
++    if size == 0:
++        return "0 B"
++
++    unit_index = 0
++    size_float = float(size)
++    while size_float >= 1024 and unit_index < len(units) - 1:
++        size_float /= 1024
++        unit_index += 1
++
++    if unit_index == 0:
++        return f"{int(size_float)} {units[unit_index]}"
++    return f"{size_float:.1f} {units[unit_index]}"
++
++
+ def get_app_dir(app_name: str, roaming: bool = True, force_posix: bool = False) -> str:
+     r"""Returns the config folder for the application.  The default behavior
+     is to return whatever is most appropriate for the operating system.

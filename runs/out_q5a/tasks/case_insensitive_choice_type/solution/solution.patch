@@ -1,0 +1,67 @@
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..237ce89 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -13,6 +13,10 @@ from .core import Option
+ from .core import Parameter
+ from .globals import get_current_context
+ from .utils import echo
++from .utils import echo
++
++from .core import BadParameter
++from .types import ParamType
+ 
+ if t.TYPE_CHECKING:
+     import typing_extensions as te
+@@ -25,6 +29,51 @@ _AnyCallable = t.Callable[..., t.Any]
+ FC = t.TypeVar("FC", bound="_AnyCallable | Command")
+ 
+ 
++class CaseInsensitiveChoice(ParamType):
++    """A parameter type that matches choices case-insensitively but returns
++    the original-cased choice.
++
++    :param choices: Sequence of allowed choice strings (original casing preserved).
++    :param case_sensitive: Ignored; kept for API compatibility with ``click.Choice``.
++    """
++
++    def __init__(
++        self,
++        choices: t.Sequence[str],
++        case_sensitive: bool = False,
++    ) -> None:
++        self.choices = list(choices)
++        # Map lowercased choice -> original choice for case-insensitive lookup.
++        # Keep the first occurrence when multiple choices have the same lowercase form.
++        self._choice_map: dict[str, str] = {}
++        for c in self.choices:
++            lower = c.lower()
++            if lower not in self._choice_map:
++                self._choice_map[lower] = c
++        self.case_sensitive = case_sensitive  # stored but not used
++
++    def convert(
++        self,
++        value: str,
++        param: Parameter | None,
++        ctx: Context | None,
++    ) -> str:
++        lower = value.lower()
++        if lower in self._choice_map:
++            return self._choice_map[lower]
++        # No match: raise BadParameter with helpful message
++        raise BadParameter(
++            f"Invalid value: {value!r}. Choose from {', '.join(self.choices)}.",
++            param=param,
++            ctx=ctx,
++        )
++
++    def __repr__(self) -> str:
++        return f"CaseInsensitiveChoice({self.choices!r})"
++
++    def get_metavar(self, param: Parameter | None) -> str:
++        return f"[{'|'.join(self.choices)}]"
++
+ def pass_context(f: t.Callable[te.Concatenate[Context, P], R]) -> t.Callable[P, R]:
+     """Marks a callback as wanting to receive the current context
+     object as first argument.

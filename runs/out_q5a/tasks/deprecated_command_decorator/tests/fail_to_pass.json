@@ -1,0 +1,10 @@
+[
+  "tests/test_feature_deprecated_command_decorator.py::test_deprecated_command_basic",
+  "tests/test_feature_deprecated_command_decorator.py::test_deprecated_command_invoke_preserves_return_value",
+  "tests/test_feature_deprecated_command_decorator.py::test_deprecated_command_preserves_metadata",
+  "tests/test_feature_deprecated_command_decorator.py::test_deprecated_command_warning_goes_to_stderr",
+  "tests/test_feature_deprecated_command_decorator.py::test_deprecated_command_with_arguments_and_options",
+  "tests/test_feature_deprecated_command_decorator.py::test_deprecated_command_with_custom_class",
+  "tests/test_feature_deprecated_command_decorator.py::test_deprecated_command_with_explicit_name",
+  "tests/test_feature_deprecated_command_decorator.py::test_deprecated_command_with_parentheses"
+]

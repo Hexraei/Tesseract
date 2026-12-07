@@ -1,0 +1,49 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..cf9d28b 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -394,6 +394,44 @@ class CliRunner:
+             rv.update(overrides)
+         return rv
+ 
++    @contextlib.contextmanager
++    def isolated_environment(
++        self, env: cabc.Mapping[str, str | None] | None = None
++    ) -> cabc.Generator[None]:
++        """A context manager that temporarily replaces ``os.environ`` with a
++        clean copy, optionally seeded with the given environment variables.
++
++        This is useful for tests that need to verify CLI behavior under specific
++        environment conditions without manual save/restore.
++
++        :param env: the environment overrides as dictionary. Values set to
++                    ``None`` will be removed from the environment.
++
++        .. versionadded:: 8.3
++        """
++        env = self.make_env(env)
++        old_env = {}
++        try:
++            for key, value in env.items():
++                old_env[key] = os.environ.get(key)
++                if value is None:
++                    try:
++                        del os.environ[key]
++                    except Exception:
++                        pass
++                else:
++                    os.environ[key] = value
++            yield
++        finally:
++            for key, value in old_env.items():
++                if value is None:
++                    try:
++                        del os.environ[key]
++                    except Exception:
++                        pass
++                else:
++                    os.environ[key] = value
++
+     @contextlib.contextmanager
+     def isolation(
+         self,

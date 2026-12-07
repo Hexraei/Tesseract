@@ -1,0 +1,9 @@
+[
+  "tests/test_feature_progressbar_show_elapsed.py::test_elapsed_displayed_in_progress_line",
+  "tests/test_feature_progressbar_show_elapsed.py::test_elapsed_format_method",
+  "tests/test_feature_progressbar_show_elapsed.py::test_elapsed_not_displayed_when_false",
+  "tests/test_feature_progressbar_show_elapsed.py::test_elapsed_not_shown_before_start",
+  "tests/test_feature_progressbar_show_elapsed.py::test_elapsed_shown_when_finished",
+  "tests/test_feature_progressbar_show_elapsed.py::test_format_elapsed_method_exists",
+  "tests/test_feature_progressbar_show_elapsed.py::test_show_elapsed_parameter_accepted"
+]

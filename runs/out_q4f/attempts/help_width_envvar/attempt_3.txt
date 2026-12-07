@@ -1,0 +1,180 @@
+RESULT: accepted
+
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add support for the `CLICK_HELP_WIDTH` environment variable to configure the terminal width used for help text wrapping. The `Context.make_formatter` method should read this environment variable when creating a `HelpFormatter`, falling back to the detected terminal width if the variable is not set, invalid, or not a positive integer. Introduce a module-level constant `CONTEXT_SETTINGS_HELP_WIDTH_ENVVAR` with the value `"CLICK_HELP_WIDTH"`. This change must not alter `HelpFormatter`'s public API and must affect all help output (usage, options, epilog, etc.).
+
+=== EDIT: src/click/core.py ===
+<<<<<<< ANCHOR AFTER
+from .utils import make_str
+=======
+from .utils import make_str
+
+# Environment variable name for configuring the help text width.
+CONTEXT_SETTINGS_HELP_WIDTH_ENVVAR = "CLICK_HELP_WIDTH"
+>>>>>>> INSERT
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Context.make_formatter
+    def make_formatter(self) -> HelpFormatter:
+        """Creates the :class:`~click.HelpFormatter` for the help and
+        usage output.
+
+        To quickly customize the formatter class used without overriding
+        this method, set the :attr:`formatter_class` attribute.
+
+        .. versionchanged:: 8.0
+            Added the :attr:`formatter_class` attribute.
+        .. versionchanged:: 8.2
+            Reads the :envvar:`CLICK_HELP_WIDTH` environment variable to
+            determine the terminal width for help text wrapping.
+        """
+        width = self.terminal_width
+        env_width = os.environ.get(CONTEXT_SETTINGS_HELP_WIDTH_ENVVAR)
+        if env_width is not None:
+            try:
+                parsed_width = int(env_width)
+                if parsed_width > 0:
+                    width = parsed_width
+            except ValueError:
+                pass
+        return self.formatter_class(
+            width=width, max_width=self.max_content_width
+        )
+>>>>>>> END
+=== TEST FILE ===
+import os
+import pytest
+from click.testing import CliRunner
+import click
+
+
+def test_help_width_envvar_basic(monkeypatch):
+    """CLICK_HELP_WIDTH sets the help text width."""
+    monkeypatch.setenv("CLICK_HELP_WIDTH", "40")
+
+    @click.command()
+    @click.option("--long-option-name", help="This is a very long help text that should wrap at the specified width of forty characters.")
+    def cmd(long_option_name):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--help"])
+    assert result.exit_code == 0
+    # The help text should wrap at ~40 columns
+    lines = result.output.splitlines()
+    # Find the option help line
+    for line in lines:
+        if "long-option-name" in line and "very long help text" in line:
+            # The wrapped lines should not exceed ~40 chars (allowing some margin for indentation)
+            assert all(len(l) <= 50 for l in lines if l.strip())
+            break
+
+
+def test_help_width_envvar_invalid_fallback(monkeypatch):
+    """Invalid CLICK_HELP_WIDTH falls back to terminal detection."""
+    monkeypatch.setenv("CLICK_HELP_WIDTH", "not-a-number")
+
+    @click.command()
+    @click.option("--opt", help="Short help.")
+    def cmd(opt):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--help"])
+    assert result.exit_code == 0
+    assert "Short help." in result.output
+
+
+def test_help_width_envvar_zero_fallback(monkeypatch):
+    """CLICK_HELP_WIDTH=0 falls back to terminal detection (treated as invalid)."""
+    monkeypatch.setenv("CLICK_HELP_WIDTH", "0")
+
+    @click.command()
+    @click.option("--opt", help="Short help.")
+    def cmd(opt):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--help"])
+    assert result.exit_code == 0
+    assert "Short help." in result.output
+
+
+def test_help_width_envvar_not_set_uses_terminal(monkeypatch):
+    """Without CLICK_HELP_WIDTH, terminal detection is used."""
+    monkeypatch.delenv("CLICK_HELP_WIDTH", raising=False)
+
+    @click.command()
+    @click.option("--opt", help="Short help.")
+    def cmd(opt):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--help"])
+    assert result.exit_code == 0
+    assert "Short help." in result.output
+
+
+def test_help_width_envvar_affects_usage_line(monkeypatch):
+    """CLICK_HELP_WIDTH affects usage line wrapping."""
+    monkeypatch.setenv("CLICK_HELP_WIDTH", "30")
+
+    @click.command()
+    @click.argument("arg1")
+    @click.argument("arg2")
+    @click.argument("arg3")
+    def cmd(arg1, arg2, arg3):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--help"])
+    assert result.exit_code == 0
+    # Usage line should wrap at narrow width
+    assert "Usage:" in result.output
+
+
+def test_help_width_envvar_constant_exists():
+    """CONTEXT_SETTINGS_HELP_WIDTH_ENVVAR constant is exposed."""
+    from click.core import CONTEXT_SETTINGS_HELP_WIDTH_ENVVAR
+    assert CONTEXT_SETTINGS_HELP_WIDTH_ENVVAR == "CLICK_HELP_WIDTH"
+
+
+def test_help_width_envvar_nested_command(monkeypatch):
+    """CLICK_HELP_WIDTH works for subcommand help."""
+    monkeypatch.setenv("CLICK_HELP_WIDTH", "45")
+
+    @click.group()
+    def cli():
+        pass
+
+    @cli.command()
+    @click.option("--sub-opt", help="Subcommand option with a long help text that should wrap.")
+    def sub(sub_opt):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["sub", "--help"])
+    assert result.exit_code == 0
+    assert "Subcommand option" in result.output
+
+
+def test_help_width_envvar_epilog_wrapping(monkeypatch):
+    """CLICK_HELP_WIDTH affects epilog text wrapping."""
+    monkeypatch.setenv("CLICK_HELP_WIDTH", "35")
+
+    @click.command(epilog="This is a long epilog text that should wrap at the specified width setting.")
+    def cmd():
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--help"])
+    assert result.exit_code == 0
+    assert "epilog text" in result.output
+    # Check that lines are reasonably short
+    for line in result.output.splitlines():
+        if "epilog" in line.lower() or "width" in line.lower() or "setting" in line.lower():
+            assert len(line) <= 50  # generous margin for indentation
+=== END ===
+

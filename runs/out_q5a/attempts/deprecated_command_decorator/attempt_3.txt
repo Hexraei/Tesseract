@@ -1,0 +1,224 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_deprecated_command_decorator.py::test_deprecated_command_warning_goes_to_stderr
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_deprecated_command_warning_goes_to_stderr ________________
+tests/test_feature_deprecated_command_decorator.py:85: in test_deprecated_command_warning_goes_to_stderr
+    runner = CliRunner(mix_stderr=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: CliRunner.__init__() got an unexpected keyword argument 'mix_stderr'
+=========================== short test summary info ============================
+FAILED tests/test_feature_deprecated_command_decorator.py::test_deprecated_command_warning_goes_to_stderr
+1 failed in 0.03s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `deprecated_command` decorator to `click.decorators` that works like `command` but emits a deprecation warning to stderr when the command is invoked. The decorator must:
+- Support all the same calling conventions as `command`: `@deprecated_command`, `@deprecated_command()`, `@deprecated_command("name")`, `@deprecated_command(name="name", cls=CustomCommand, **attrs)`.
+- Print a warning of the form `Warning: command '<name>' is deprecated.` to stderr (using `echo(..., err=True)`) before executing the command.
+- Preserve all command functionality (arguments, options, help, invoke behavior, metadata).
+- Be exported from `click.decorators` and available as `click.deprecated_command`.
+
+=== EDIT: src/click/decorators.py ===
+<<<<<<< ANCHOR BEFORE
+def group(name: _AnyCallable) -> Group: ...
+=======
+@t.overload
+def deprecated_command(name: _AnyCallable) -> Command: ...
+
+@t.overload
+def deprecated_command(
+    name: str | None = None,
+    *,
+    cls: type[Command] | None = None,
+    **attrs: t.Any,
+) -> t.Callable[[_AnyCallable], Command]: ...
+
+@t.overload
+def deprecated_command(
+    name: str | None = None,
+    cls: type[Command] | None = None,
+    **attrs: t.Any,
+) -> t.Callable[[_AnyCallable], Command]: ...
+
+def deprecated_command(
+    name: str | _AnyCallable | None = None,
+    cls: type[Command] | None = None,
+    **attrs: t.Any,
+) -> t.Callable[[_AnyCallable], Command] | Command:
+    """Creates a new :class:`Command` that emits a deprecation warning when invoked.
+
+    This decorator works like :func:`command` but wraps the command to print
+    a deprecation warning to stderr before executing the command.
+
+    :param name: The name of the command. If not provided, the function name is used.
+    :param cls: The command class to instantiate. Defaults to :class:`Command`.
+    :param attrs: Additional attributes to pass to the command class.
+    :return: A decorator that creates a deprecated command.
+    """
+    from .core import Command, Context
+    from .utils import echo
+
+    # Handle the case where the decorator is used without parentheses: @deprecated_command
+    if callable(name):
+        f = name
+        name = None
+        cmd = command(name, cls, **attrs)(f)
+
+        original_invoke = cmd.invoke
+
+        def deprecated_invoke(ctx: Context) -> t.Any:
+            echo(f"Warning: command '{cmd.name}' is deprecated.", err=True)
+            return original_invoke(ctx)
+
+        cmd.invoke = deprecated_invoke  # type: ignore[method-assign]
+        return cmd
+
+    # Handle the case with parentheses: @deprecated_command() or @deprecated_command(name="foo")
+    def decorator(f: _AnyCallable) -> Command:
+        cmd = command(name, cls, **attrs)(f)
+
+        original_invoke = cmd.invoke
+
+        def deprecated_invoke(ctx: Context) -> t.Any:
+            echo(f"Warning: command '{cmd.name}' is deprecated.", err=True)
+            return original_invoke(ctx)
+
+        cmd.invoke = deprecated_invoke  # type: ignore[method-assign]
+        return cmd
+
+    return decorator
+
+
+>>>>>>> INSERT
+=== EDIT: src/click/__init__.py ===
+<<<<<<< ANCHOR AFTER
+from .decorators import confirmation_option as confirmation_option
+=======
+from .decorators import deprecated_command as deprecated_command
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+from click.testing import CliRunner
+import click
+
+
+def test_deprecated_command_basic():
+    """Test basic deprecated_command decorator without parentheses."""
+    @click.deprecated_command
+    def hello():
+        click.echo("Hello!")
+
+    runner = CliRunner()
+    result = runner.invoke(hello, [])
+    assert result.exit_code == 0
+    assert "Warning: command 'hello' is deprecated." in result.output
+    assert "Hello!" in result.output
+
+
+def test_deprecated_command_with_parentheses():
+    """Test deprecated_command with empty parentheses."""
+    @click.deprecated_command()
+    def hello():
+        click.echo("Hello!")
+
+    runner = CliRunner()
+    result = runner.invoke(hello, [])
+    assert result.exit_code == 0
+    assert "Warning: command 'hello' is deprecated." in result.output
+    assert "Hello!" in result.output
+
+
+def test_deprecated_command_with_explicit_name():
+    """Test deprecated_command with explicit name argument."""
+    @click.deprecated_command("greet")
+    def hello():
+        click.echo("Hello!")
+
+    runner = CliRunner()
+    result = runner.invoke(hello, [])
+    assert result.exit_code == 0
+    assert "Warning: command 'greet' is deprecated." in result.output
+    assert "Hello!" in result.output
+
+
+def test_deprecated_command_with_arguments_and_options():
+    """Test deprecated_command preserves arguments and options."""
+    @click.deprecated_command()
+    @click.argument("name")
+    @click.option("--count", default=1)
+    def hello(name, count):
+        for _ in range(count):
+            click.echo(f"Hello, {name}!")
+
+    runner = CliRunner()
+    result = runner.invoke(hello, ["World", "--count", "3"])
+    assert result.exit_code == 0
+    assert "Warning: command 'hello' is deprecated." in result.output
+    assert result.output.count("Hello, World!") == 3
+
+
+def test_deprecated_command_preserves_metadata():
+    """Test that deprecated_command preserves command metadata like name and help."""
+    @click.deprecated_command("greet", help="Say hello")
+    def hello():
+        """Say hello."""
+        click.echo("Hello!")
+
+    assert hello.name == "greet"
+    assert hello.help == "Say hello"
+
+    runner = CliRunner()
+    result = runner.invoke(hello, ["--help"])
+    assert result.exit_code == 0
+    assert "Say hello" in result.output
+    # Help invocation should not trigger deprecation warning
+    assert "Warning: command 'greet' is deprecated." not in result.output
+
+
+def test_deprecated_command_warning_goes_to_stderr():
+    """Test that deprecation warning is written to stderr, not stdout."""
+    @click.deprecated_command
+    def hello():
+        click.echo("Hello!")
+
+    runner = CliRunner(mix_stderr=False)
+    result = runner.invoke(hello, [])
+    assert result.exit_code == 0
+    assert "Warning: command 'hello' is deprecated." in result.stderr
+    assert "Hello!" in result.stdout
+
+
+def test_deprecated_command_with_custom_class():
+    """Test deprecated_command works with custom command class."""
+    class CustomCommand(click.Command):
+        pass
+
+    @click.deprecated_command(cls=CustomCommand)
+    def hello():
+        click.echo("Hello!")
+
+    assert isinstance(hello, CustomCommand)
+    runner = CliRunner()
+    result = runner.invoke(hello, [])
+    assert result.exit_code == 0
+    assert "Warning: command 'hello' is deprecated." in result.output
+    assert "Hello!" in result.output
+
+
+def test_deprecated_command_invoke_preserves_return_value():
+    """Test that deprecated_command preserves the command's return value."""
+    @click.deprecated_command()
+    def hello():
+        return "return-value"
+
+    runner = CliRunner()
+    result = runner.invoke(hello, [], standalone_mode=False)
+    assert result.exit_code == 0
+    assert "Warning: command 'hello' is deprecated." in result.output
+    assert result.return_value == "return-value"
+
+=== END ===
+
