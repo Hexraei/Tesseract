@@ -1,0 +1,308 @@
+RESULT: rejected
+
+existing tests broke: tests/test_info_dict.py::test_parameter[DateTime ParamType]
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add an `allow_relative` parameter to the `DateTime` parameter type in `click.types`.
+
+When `allow_relative=True`, the parser should accept relative time strings in addition to the configured formats:
+- `"now"` - current time
+- `"+1h"`, `"-2d"`, `"+30m"`, `"+1w"` - relative offsets (seconds `s`, minutes `m`, hours `h`, days `d`, weeks `w`)
+- `"3 weeks ago"`, `"2 days ago"`, `"1 hour ago"`, `"30 minutes ago"` - natural language past offsets
+
+The result of relative time parsing must be a timezone-aware `datetime` (UTC) relative to the current time.
+
+The `allow_relative` parameter defaults to `False` for backwards compatibility.
+
+The `to_info_dict` method must include `allow_relative` in its output.
+
+Changes:
+1. Add `allow_relative: bool = False` parameter to `DateTime.__init__`
+2. Add `_parse_relative_time` helper method to parse relative time strings
+3. Modify `DateTime.convert` to call `_parse_relative_time` when `allow_relative=True` and value is a string
+4. Modify `DateTime.to_info_dict` to include `allow_relative` in the returned dict
+
+Example usage:
+```python
+@click.option("--time", type=click.DateTime(allow_relative=True))
+def cmd(time):
+    ...
+```
+
+With this, `--time now`, `--time +1h`, `--time -2d`, `--time "3 weeks ago"` all work.
+
+=== EDIT: src/click/types.py ===
+<<<<<<< FUNCTION DateTime.__init__
+    def __init__(self, formats: cabc.Sequence[str] | None = None, allow_relative: bool = False) -> None:
+        self.formats = formats or [
+            "%Y-%m-%d",
+            "%Y-%m-%dT%H:%M:%S",
+            "%Y-%m-%d %H:%M:%S",
+        ]
+        self.allow_relative = allow_relative
+>>>>>>> END
+=== EDIT: src/click/types.py ===
+<<<<<<< SEARCH
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> datetime:
+        if isinstance(value, datetime):
+            return value
+
+        for format in self.formats:
+            converted = self._try_to_convert_date(value, format)
+
+            if converted is not None:
+                return converted
+
+        formats_str = ", ".join(map(repr, self.formats))
+        self.fail(
+            ngettext(
+                "{value!r} does not match the format {format}.",
+                "{value!r} does not match the formats {formats}.",
+                len(self.formats),
+            ).format(value=value, format=formats_str, formats=formats_str),
+            param,
+            ctx,
+        )
+=======
+    def _parse_relative_time(self, value: str) -> datetime | None:
+        """Parse relative time strings like 'now', '+1h', '-2d', '3 weeks ago'."""
+        import re
+        from datetime import datetime, timedelta, timezone
+
+        value = value.strip().lower()
+
+        if value == "now":
+            return datetime.now(timezone.utc)
+
+        # Match +1h, -2d, +30m, etc.
+        match = re.match(r"^([+-])(\d+)([smhdw])$", value)
+        if match:
+            sign, amount, unit = match.groups()
+            amount = int(amount)
+            if sign == "-":
+                amount = -amount
+
+            if unit == "s":
+                delta = timedelta(seconds=amount)
+            elif unit == "m":
+                delta = timedelta(minutes=amount)
+            elif unit == "h":
+                delta = timedelta(hours=amount)
+            elif unit == "d":
+                delta = timedelta(days=amount)
+            elif unit == "w":
+                delta = timedelta(weeks=amount)
+            else:
+                return None
+
+            return datetime.now(timezone.utc) + delta
+
+        # Match "3 weeks ago", "2 days ago", etc.
+        match = re.match(r"^(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago$", value)
+        if match:
+            amount, unit = match.groups()
+            amount = int(amount)
+
+            if unit == "second":
+                delta = timedelta(seconds=amount)
+            elif unit == "minute":
+                delta = timedelta(minutes=amount)
+            elif unit == "hour":
+                delta = timedelta(hours=amount)
+            elif unit == "day":
+                delta = timedelta(days=amount)
+            elif unit == "week":
+                delta = timedelta(weeks=amount)
+            elif unit == "month":
+                # Approximate month as 30 days
+                delta = timedelta(days=amount * 30)
+            elif unit == "year":
+                # Approximate year as 365 days
+                delta = timedelta(days=amount * 365)
+            else:
+                return None
+
+            return datetime.now(timezone.utc) - delta
+
+        return None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> datetime:
+        if isinstance(value, datetime):
+            return value
+
+        if self.allow_relative and isinstance(value, str):
+            converted = self._parse_relative_time(value)
+            if converted is not None:
+                return converted
+
+        for format in self.formats:
+            converted = self._try_to_convert_date(value, format)
+
+            if converted is not None:
+                return converted
+
+        formats_str = ", ".join(map(repr, self.formats))
+        self.fail(
+            ngettext(
+                "{value!r} does not match the format {format}.",
+                "{value!r} does not match the formats {formats}.",
+                len(self.formats),
+            ).format(value=value, format=formats_str, formats=formats_str),
+            param,
+            ctx,
+        )
+>>>>>>> REPLACE
+=== EDIT: src/click/types.py ===
+<<<<<<< FUNCTION DateTime.to_info_dict
+    def to_info_dict(self) -> DateTimeInfoDict:
+        return {"formats": self.formats, "allow_relative": self.allow_relative, **super().to_info_dict()}
+>>>>>>> END
+=== TEST FILE ===
+import pytest
+from datetime import datetime, timezone, timedelta
+
+
+def test_datetime_relative_now():
+    import click
+    from click.testing import CliRunner
+    from click.types import DateTime
+
+    @click.command()
+    @click.option("--time", type=DateTime(allow_relative=True))
+    def cmd(time):
+        click.echo(time.isoformat())
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--time", "now"])
+    assert result.exit_code == 0
+    parsed = datetime.fromisoformat(result.output.strip())
+    assert parsed.tzinfo is not None
+    now = datetime.now(timezone.utc)
+    assert abs((parsed - now).total_seconds()) < 5
+
+
+def test_datetime_relative_positive_offset():
+    import click
+    from click.testing import CliRunner
+    from click.types import DateTime
+
+    @click.command()
+    @click.option("--time", type=DateTime(allow_relative=True))
+    def cmd(time):
+        click.echo(time.isoformat())
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--time", "+1h"])
+    assert result.exit_code == 0
+    parsed = datetime.fromisoformat(result.output.strip())
+    assert parsed.tzinfo is not None
+    now = datetime.now(timezone.utc)
+    expected = now + timedelta(hours=1)
+    assert abs((parsed - expected).total_seconds()) < 5
+
+
+def test_datetime_relative_negative_offset():
+    import click
+    from click.testing import CliRunner
+    from click.types import DateTime
+
+    @click.command()
+    @click.option("--time", type=DateTime(allow_relative=True))
+    def cmd(time):
+        click.echo(time.isoformat())
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--time", "-2d"])
+    assert result.exit_code == 0
+    parsed = datetime.fromisoformat(result.output.strip())
+    assert parsed.tzinfo is not None
+    now = datetime.now(timezone.utc)
+    expected = now - timedelta(days=2)
+    assert abs((parsed - expected).total_seconds()) < 5
+
+
+def test_datetime_relative_ago_format():
+    import click
+    from click.testing import CliRunner
+    from click.types import DateTime
+
+    @click.command()
+    @click.option("--time", type=DateTime(allow_relative=True))
+    def cmd(time):
+        click.echo(time.isoformat())
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--time", "3 weeks ago"])
+    assert result.exit_code == 0
+    parsed = datetime.fromisoformat(result.output.strip())
+    assert parsed.tzinfo is not None
+    now = datetime.now(timezone.utc)
+    expected = now - timedelta(weeks=3)
+    assert abs((parsed - expected).total_seconds()) < 5
+
+
+def test_datetime_relative_disabled_by_default():
+    import click
+    from click.testing import CliRunner
+    from click.types import DateTime
+
+    @click.command()
+    @click.option("--time", type=DateTime())
+    def cmd(time):
+        click.echo(time.isoformat())
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--time", "now"])
+    assert result.exit_code != 0
+    assert "does not match the format" in result.output
+
+
+def test_datetime_regular_format_still_works():
+    import click
+    from click.testing import CliRunner
+    from click.types import DateTime
+
+    @click.command()
+    @click.option("--time", type=DateTime(allow_relative=True, formats=["%Y-%m-%d"]))
+    def cmd(time):
+        click.echo(time.isoformat())
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--time", "2024-01-15"])
+    assert result.exit_code == 0
+    assert "2024-01-15T00:00:00" in result.output
+
+
+def test_datetime_invalid_relative_fails():
+    import click
+    from click.testing import CliRunner
+    from click.types import DateTime
+
+    @click.command()
+    @click.option("--time", type=DateTime(allow_relative=True))
+    def cmd(time):
+        click.echo(time.isoformat())
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--time", "invalid"])
+    assert result.exit_code != 0
+    assert "does not match the format" in result.output
+
+
+def test_datetime_to_info_dict_includes_allow_relative():
+    from click.types import DateTime
+
+    dt = DateTime(allow_relative=True)
+    info = dt.to_info_dict()
+    assert info["allow_relative"] is True
+
+    dt2 = DateTime(allow_relative=False)
+    info2 = dt2.to_info_dict()
+    assert info2["allow_relative"] is False
+=== END ===
+

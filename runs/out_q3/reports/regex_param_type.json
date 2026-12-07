@@ -68,6 +68,18 @@
     ],
     "ok": true
   },
+  "extra_solvers": {
+    "z-ai/glm-5.3-flash": {
+      "notes": [
+        "model error: model returned an empty answer (solve:extra:regex_param_type:0:0); finish_reason=length, reasoning_chars=65099 (finish_reason=length means reasonin"
+      ],
+      "rewards": [
+        0.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
   "leak_check": {
     "ok": true,
     "problems": []

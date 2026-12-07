@@ -60,6 +60,20 @@
     ],
     "ok": true
   },
+  "extra_solvers": {
+    "mistralai/mistral-large-4-1t-a52b": {
+      "notes": [
+        "no edit blocks in the answer",
+        "no edit blocks in the answer",
+        "edits did not apply: SEARCH block must match exactly once in src/click/shell_completion.py (matched 0)\nThe first SEARCH line was not found as written. Closest r"
+      ],
+      "rewards": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
   "leak_check": {
     "ok": true,
     "problems": []

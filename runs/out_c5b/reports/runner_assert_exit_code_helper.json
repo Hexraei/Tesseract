@@ -72,6 +72,30 @@
     ],
     "ok": true
   },
+  "extra_solvers": {
+    "mistralai/mistral-large-4-1t-a52b": {
+      "notes": [
+        "model error: model returned an empty answer (solve:extra:runner_assert_exit_code_helper:0:0); finish_reason=stop, reasoning_chars=80 (finish_reason=length means",
+        "model error: model returned an empty answer (solve:extra:runner_assert_exit_code_helper:1:0); finish_reason=stop, reasoning_chars=126 (finish_reason=length mean",
+        "model error: model returned an empty answer (solve:extra:runner_assert_exit_code_helper:2:0); finish_reason=stop, reasoning_chars=80 (finish_reason=length means"
+      ],
+      "rewards": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "z-ai/glm-5.3-flash": {
+      "notes": [
+        "model error: model returned an empty answer (solve:extra:runner_assert_exit_code_helper:1:0); finish_reason=stop, reasoning_chars=21552 (finish_reason=length me"
+      ],
+      "rewards": [
+        0.75,
+        0.0,
+        0.375
+      ]
+    }
+  },
   "leak_check": {
     "ok": true,
     "problems": []

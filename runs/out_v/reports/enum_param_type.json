@@ -72,9 +72,9 @@
   "extra_solvers": {
     "mistralai/mistral-large-4-1t-a52b": {
       "notes": [
-        "model error: model returned an empty answer (solve:extra:enum_param_type:0:0); finish_reason=stop, reasoning_chars=186 (finish_reason=length means reasoning use",
-        "model error: model returned an empty answer (solve:extra:enum_param_type:1:0); finish_reason=stop, reasoning_chars=286 (finish_reason=length means reasoning use",
-        "model error: model returned an empty answer (solve:extra:enum_param_type:2:0); finish_reason=stop, reasoning_chars=246 (finish_reason=length means reasoning use"
+        "an edit block was not understood",
+        "an edit block was not understood",
+        "no edit blocks in the answer"
       ],
       "rewards": [
         0.0,

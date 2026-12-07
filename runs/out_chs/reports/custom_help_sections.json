@@ -69,6 +69,20 @@
     ],
     "ok": true
   },
+  "extra_solvers": {
+    "z-ai/glm-5.3-flash": {
+      "notes": [
+        "model error: model returned an empty answer (solve:extra:custom_help_sections:0:0); finish_reason=length, reasoning_chars=70115 (finish_reason=length means reas",
+        "model error: model returned an empty answer (solve:extra:custom_help_sections:1:0); finish_reason=length, reasoning_chars=69755 (finish_reason=length means reas",
+        "model error: model returned an empty answer (solve:extra:custom_help_sections:2:0); finish_reason=length, reasoning_chars=71019 (finish_reason=length means reas"
+      ],
+      "rewards": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
   "leak_check": {
     "ok": true,
     "problems": []

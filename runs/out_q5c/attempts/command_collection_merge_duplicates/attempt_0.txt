@@ -1,0 +1,367 @@
+RESULT: rejected
+
+edit problem: the file no longer parses before FUNCTION CommandCollection.__init__ (an earlier edit broke it: expected an indented block after class definition on line 2176, line 2177)
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `merge_duplicates` boolean parameter to `CommandCollection.__init__`. When `True`, commands with the same name from different sources are merged into a single `MergedCommand` that delegates to all matching commands in source order.
+
+Changes:
+1. `CommandCollection.__init__` accepts new keyword-only parameter `merge_duplicates: bool = False`.
+2. `CommandCollection.get_command` returns a `MergedCommand` instance when `merge_duplicates=True` and multiple sources provide a command with the same name.
+3. New `MergedCommand` class (internal) that wraps multiple commands and invokes them sequentially in its `invoke` method. It combines parameters and help text from all wrapped commands.
+4. `CommandCollection.list_commands` continues to return unique command names (no change needed).
+
+Behavior:
+- Default `merge_duplicates=False` preserves existing behavior: first command found wins.
+- When `merge_duplicates=True`, all commands with the same name across all sources (including the collection's own commands) are collected and merged.
+- If only one command exists with that name, it is returned directly (not wrapped).
+- Merged command invokes each source command in the order of sources, passing the same arguments.
+- Merged command's help text concatenates help from all source commands.
+- Merged command's parameters are the union of all source command parameters (deduplicated by name).
+
+Example:
+```python
+@click.group()
+def plugin1():
+    pass
+
+@plugin1.command()
+def greet():
+    click.echo("Hello from plugin1")
+
+@click.group()
+def plugin2():
+    pass
+
+@plugin2.command()
+def greet():
+    click.echo("Hello from plugin2")
+
+app = CommandCollection(sources=[plugin1, plugin2], merge_duplicates=True)
+# Invoking `app greet` prints both messages.
+```
+
+=== EDIT: src/click/core.py ===
+<<<<<<< ANCHOR BEFORE
+class CommandCollection(Group):
+=======
+class MergedCommand(Command):
+    """A command that merges multiple commands with the same name, invoking all of them in order."""
+
+    def __init__(self, commands: list[Command], name: str) -> None:
+        self.commands = commands
+        first_cmd = commands[0]
+        super().__init__(
+            name=name,
+            help=first_cmd.help,
+            short_help=first_cmd.short_help,
+        )
+        # Combine parameters from all commands, avoiding duplicates by name
+        seen_params = set()
+        for cmd in commands:
+            for param in cmd.params:
+                if param.name not in seen_params:
+                    self.params.append(param)
+                    seen_params.add(param.name)
+
+    def invoke(self, ctx: Context) -> t.Any:
+        for cmd in self.commands:
+            sub_ctx = cmd.make_context(ctx.command_path, ctx.args, parent=ctx)
+            with sub_ctx:
+                cmd.invoke(sub_ctx)
+        return None
+
+    def get_help(self, ctx: Context) -> str:
+        help_texts = []
+        for cmd in self.commands:
+            cmd_help = cmd.get_help(ctx)
+            if cmd_help:
+                help_texts.append(cmd_help)
+        return "\n\n".join(help_texts) if help_texts else super().get_help(ctx)
+
+
+class CommandCollection(Group):
+>>>>>>> INSERT
+
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION CommandCollection.__init__
+def __init__(
+    self,
+    sources: t.Sequence[Group],
+    *,
+    merge_duplicates: bool = False,
+    **attrs: t.Any,
+) -> None:
+    self.sources = list(sources)
+    self.merge_duplicates = merge_duplicates
+    super().__init__(**attrs)
+>>>>>>> END
+
+=== EDIT: src/click/core.py ===
+<<<<<<< SEARCH
+    def get_command(self, ctx: Context, cmd_name: str) -> Command | None:
+        rv = super().get_command(ctx, cmd_name)
+
+        if rv is not None:
+            return rv
+
+        for source in self.sources:
+            rv = source.get_command(ctx, cmd_name)
+
+            if rv is not None:
+                if self.chain:
+                    _check_nested_chain(self, cmd_name, rv)
+
+                return rv
+
+        return None
+=======
+    def get_command(self, ctx: Context, cmd_name: str) -> Command | None:
+        if not self.merge_duplicates:
+            rv = super().get_command(ctx, cmd_name)
+
+            if rv is not None:
+                return rv
+
+            for source in self.sources:
+                rv = source.get_command(ctx, cmd_name)
+
+                if rv is not None:
+                    if self.chain:
+                        _check_nested_chain(self, cmd_name, rv)
+
+                    return rv
+
+            return None
+
+        # merge_duplicates=True: collect all commands with this name
+        commands: list[Command] = []
+
+        rv = super().get_command(ctx, cmd_name)
+        if rv is not None:
+            commands.append(rv)
+
+        for source in self.sources:
+            rv = source.get_command(ctx, cmd_name)
+            if rv is not None:
+                commands.append(rv)
+
+        if not commands:
+            return None
+
+        if len(commands) == 1:
+            if self.chain:
+                _check_nested_chain(self, cmd_name, commands[0])
+            return commands[0]
+
+        return MergedCommand(commands, cmd_name)
+>>>>>>> REPLACE
+
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+from click.core import CommandCollection, Group, Command
+
+
+def test_merge_duplicates_false_returns_first_command():
+    """When merge_duplicates=False (default), first command found is returned."""
+    @click.group()
+    def cli1():
+        pass
+
+    @cli1.command()
+    def cmd():
+        click.echo("cli1")
+
+    @click.group()
+    def cli2():
+        pass
+
+    @cli2.command()
+    def cmd():
+        click.echo("cli2")
+
+    collection = CommandCollection(sources=[cli1, cli2])
+    runner = CliRunner()
+    result = runner.invoke(collection, ["cmd"])
+    assert result.output == "cli1\n"
+    assert result.exit_code == 0
+
+
+def test_merge_duplicates_true_merges_commands():
+    """When merge_duplicates=True, commands with same name are merged."""
+    @click.group()
+    def cli1():
+        pass
+
+    @cli1.command()
+    def cmd():
+        click.echo("cli1")
+
+    @click.group()
+    def cli2():
+        pass
+
+    @cli2.command()
+    def cmd():
+        click.echo("cli2")
+
+    collection = CommandCollection(sources=[cli1, cli2], merge_duplicates=True)
+    runner = CliRunner()
+    result = runner.invoke(collection, ["cmd"])
+    assert result.output == "cli1\ncli2\n"
+    assert result.exit_code == 0
+
+
+def test_merge_duplicates_single_command_not_merged():
+    """When only one source has the command, it's returned directly."""
+    @click.group()
+    def cli1():
+        pass
+
+    @cli1.command()
+    def cmd():
+        click.echo("cli1")
+
+    @click.group()
+    def cli2():
+        pass
+
+    collection = CommandCollection(sources=[cli1, cli2], merge_duplicates=True)
+    runner = CliRunner()
+    result = runner.invoke(collection, ["cmd"])
+    assert result.output == "cli1\n"
+    assert result.exit_code == 0
+
+
+def test_merge_duplicates_list_commands_unique():
+    """list_commands returns unique command names when merge_duplicates=True."""
+    @click.group()
+    def cli1():
+        pass
+
+    @cli1.command()
+    def cmd():
+        pass
+
+    @click.group()
+    def cli2():
+        pass
+
+    @cli2.command()
+    def cmd():
+        pass
+
+    @cli2.command()
+    def other():
+        pass
+
+    collection = CommandCollection(sources=[cli1, cli2], merge_duplicates=True)
+    ctx = click.Context(collection)
+    commands = collection.list_commands(ctx)
+    assert commands == ["cmd", "other"]
+
+
+def test_merge_duplicates_merged_command_help():
+    """Merged command combines help from all source commands."""
+    @click.group()
+    def cli1():
+        pass
+
+    @cli1.command(help="Help from cli1")
+    def cmd():
+        pass
+
+    @click.group()
+    def cli2():
+        pass
+
+    @cli2.command(help="Help from cli2")
+    def cmd():
+        pass
+
+    collection = CommandCollection(sources=[cli1, cli2], merge_duplicates=True)
+    runner = CliRunner()
+    result = runner.invoke(collection, ["cmd", "--help"])
+    assert "Help from cli1" in result.output
+    assert "Help from cli2" in result.output
+
+
+def test_merge_duplicates_with_parameters():
+    """Merged command handles parameters from all source commands."""
+    @click.group()
+    def cli1():
+        pass
+
+    @cli1.command()
+    @click.option("--opt1", default="a")
+    def cmd(opt1):
+        click.echo(f"cli1: {opt1}")
+
+    @click.group()
+    def cli2():
+        pass
+
+    @cli2.command()
+    @click.option("--opt2", default="b")
+    def cmd(opt2):
+        click.echo(f"cli2: {opt2}")
+
+    collection = CommandCollection(sources=[cli1, cli2], merge_duplicates=True)
+    runner = CliRunner()
+    result = runner.invoke(collection, ["cmd", "--opt1", "x", "--opt2", "y"])
+    assert "cli1: x" in result.output
+    assert "cli2: y" in result.output
+
+
+def test_merge_duplicates_order_preserved():
+    """Commands are invoked in source order."""
+    @click.group()
+    def cli1():
+        pass
+
+    @cli1.command()
+    def cmd():
+        click.echo("first")
+
+    @click.group()
+    def cli2():
+        pass
+
+    @cli2.command()
+    def cmd():
+        click.echo("second")
+
+    @click.group()
+    def cli3():
+        pass
+
+    @cli3.command()
+    def cmd():
+        click.echo("third")
+
+    collection = CommandCollection(sources=[cli1, cli2, cli3], merge_duplicates=True)
+    runner = CliRunner()
+    result = runner.invoke(collection, ["cmd"])
+    assert result.output == "first\nsecond\nthird\n"
+
+
+def test_merge_duplicates_no_command_returns_none():
+    """When no source has the command, returns None."""
+    @click.group()
+    def cli1():
+        pass
+
+    @cli1.command()
+    def cmd():
+        pass
+
+    collection = CommandCollection(sources=[cli1], merge_duplicates=True)
+    ctx = click.Context(collection)
+    cmd_obj = collection.get_command(ctx, "nonexistent")
+    assert cmd_obj is None
+
+=== END ===
+
