@@ -1,0 +1,315 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_completion_static_choices.py::test_complete_from_empty_iterable, tests/test_feature_completion_static_choices.py::test_complete_from_filters_by_incomplete, tests/test_feature_completion_static_choices.py::test_complete_from_none_default, tests/test_feature_completion_static_choices.py::test_complete_from_precedence_over_type, tests/test_feature_completion_static_choices.py::test_custom_shell_complete_precedence_over_complete_from, tests/test_feature_completion_static_choices.py::test_option_complete_from_strings, tests/test_feature_completion_static_choices.py::test_option_complete_from_tuples
+te_from_filters_by_incomplete
+    @click.option("--opt", complete_from=["apple", "application", "banana", "band"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:2980: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'multiple'
+_______________________ test_complete_from_none_default ________________________
+tests/test_feature_completion_static_choices.py:143: in test_complete_from_none_default
+    @click.option("--opt")
+     ^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:2980: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'multiple'
+___________________ test_complete_from_precedence_over_type ____________________
+tests/test_feature_completion_static_choices.py:75: in test_complete_from_precedence_over_type
+    @click.option("--opt", type=CustomType(), complete_from=["from_complete_from"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:2980: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'multiple'
+___________ test_custom_shell_complete_precedence_over_complete_from ___________
+tests/test_feature_completion_static_choices.py:92: in test_custom_shell_complete_precedence_over_complete_from
+    @click.option("--opt", complete_from=["from_complete_from"], shell_complete=custom_complete)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:2980: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'multiple'
+______________________ test_option_complete_from_strings _______________________
+tests/test_feature_completion_static_choices.py:10: in test_option_complete_from_strings
+    @click.option("--color", complete_from=["red", "green", "blue"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:2980: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'multiple'
+=========================== short test summary info ============================
+FAILED tests/test_feature_completion_static_choices.py::test_complete_from_empty_iterable
+FAILED tests/test_feature_completion_static_choices.py::test_complete_from_filters_by_incomplete
+FAILED tests/test_feature_completion_static_choices.py::test_complete_from_none_default
+FAILED tests/test_feature_completion_static_choices.py::test_complete_from_precedence_over_type
+FAILED tests/test_feature_completion_static_choices.py::test_custom_shell_complete_precedence_over_complete_from
+FAILED tests/test_feature_completion_static_choices.py::test_option_complete_from_strings
+6 failed in 0.28s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `complete_from` parameter to `Parameter` (and thus `Option` and `Argument`) that accepts an iterable of strings or (value, help) tuples. When shell completion is triggered for that parameter, these static choices are offered. The parameter should be documented and work without requiring a dynamic callback function.
+
+The `complete_from` parameter:
+- Accepts any iterable of `str` or `tuple[str, str]` (value, help)
+- Is stored on the parameter instance
+- In `shell_complete()`, if `complete_from` is set, return `CompletionItem` objects for each choice, filtering by the `incomplete` prefix
+- Takes precedence over the type's `shell_complete` but after any custom `_custom_shell_complete` callback (existing behavior)
+- Works for both `Option` and `Argument`
+
+Update `Parameter.__init__` to accept and store `complete_from`. Update `Parameter.shell_complete` to use it. No changes to `Option` or `Argument` `__init__` signatures needed beyond passing through to `super()`.
+
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Parameter.__init__
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        type: types.ParamType | t.Any = None,
+        required: bool = False,
+        default: t.Any = None,
+        callback: t.Callable[[Context, Parameter, t.Any], t.Any] | None = None,
+        nargs: int | None = None,
+        metavar: str | None = None,
+        expose_value: bool = True,
+        is_eager: bool = False,
+        envvar: str | cabc.Sequence[str] | None = None,
+        shell_complete: t.Callable[[Context, Parameter, str], cabc.Iterable[CompletionItem]] | None = None,
+        autocompletion: t.Callable[[Context, Parameter, str], cabc.Iterable[CompletionItem]] | None = None,
+        complete_from: cabc.Iterable[str | tuple[str, str]] | None = None,
+        show_default: bool | str = True,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        help: str | None = None,
+        hidden: bool = False,
+        deprecated: bool | str = False,
+    ) -> None:
+        if param_decls is None:
+            param_decls = ()
+        self.param_decls = tuple(param_decls)
+        self.type = types.convert_type(type, default)
+        self.required = required
+        self.default = default
+        self.callback = callback
+        self.nargs = nargs
+        self.metavar = metavar
+        self.expose_value = expose_value
+        self.is_eager = is_eager
+        self.envvar = envvar
+        self._custom_shell_complete = shell_complete or autocompletion
+        self.complete_from = complete_from
+        self.show_default = show_default
+        self.show_choices = show_choices
+        self.show_envvar = show_envvar
+        self.help = help
+        self.hidden = hidden
+        self.deprecated = deprecated
+>>>>>>> END
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Parameter.shell_complete
+    def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
+        """Return a list of completions for the incomplete value. If a
+        ``shell_complete`` function was given during init, it is used.
+        Otherwise, if ``complete_from`` was given, those static choices are used.
+        Otherwise, the :attr:`type`
+        :meth:`~click.types.ParamType[t.Any].shell_complete` function is used.
+
+        :param ctx: Invocation context for this command.
+        :param incomplete: Value being completed. May be empty.
+
+        .. versionadded:: 8.0
+        """
+        if self._custom_shell_complete is not None:
+            results = self._custom_shell_complete(ctx, self, incomplete)
+
+            if results and isinstance(results[0], str):
+                from click.shell_completion import CompletionItem
+
+                results = [CompletionItem(c) for c in results]
+
+            return t.cast("list[CompletionItem]", results)
+
+        if self.complete_from is not None:
+            from click.shell_completion import CompletionItem
+
+            results = []
+            for item in self.complete_from:
+                if isinstance(item, tuple):
+                    value, help_text = item
+                else:
+                    value, help_text = item, None
+                if value.startswith(incomplete):
+                    results.append(CompletionItem(value, help=help_text))
+            return results
+
+        return self.type.shell_complete(ctx, self, incomplete)
+>>>>>>> END
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+from click.shell_completion import CompletionItem
+
+
+def test_option_complete_from_strings():
+    """Test Option with complete_from using plain strings."""
+    @click.command()
+    @click.option("--color", complete_from=["red", "green", "blue"])
+    def cmd(color):
+        click.echo(color)
+
+    runner = CliRunner()
+    # Get the parameter
+    param = cmd.params[0]
+    assert hasattr(param, "complete_from")
+    assert param.complete_from == ["red", "green", "blue"]
+
+    # Test shell_complete
+    ctx = click.Context(cmd)
+    completions = param.shell_complete(ctx, "r")
+    assert len(completions) == 1
+    assert completions[0].value == "red"
+    assert completions[0].help is None
+
+    completions = param.shell_complete(ctx, "")
+    assert len(completions) == 3
+    values = {c.value for c in completions}
+    assert values == {"red", "green", "blue"}
+
+
+def test_option_complete_from_tuples():
+    """Test Option with complete_from using (value, help) tuples."""
+    @click.command()
+    @click.option("--color", complete_from=[("red", "A warm color"), ("blue", "A cool color")])
+    def cmd(color):
+        click.echo(color)
+
+    param = cmd.params[0]
+    ctx = click.Context(cmd)
+    completions = param.shell_complete(ctx, "")
+    assert len(completions) == 2
+    for c in completions:
+        if c.value == "red":
+            assert c.help == "A warm color"
+        elif c.value == "blue":
+            assert c.help == "A cool color"
+
+
+def test_argument_complete_from():
+    """Test Argument with complete_from."""
+    @click.command()
+    @click.argument("fruit", complete_from=["apple", "banana", "cherry"])
+    def cmd(fruit):
+        click.echo(fruit)
+
+    param = cmd.params[0]
+    assert hasattr(param, "complete_from")
+    assert param.complete_from == ["apple", "banana", "cherry"]
+
+    ctx = click.Context(cmd)
+    completions = param.shell_complete(ctx, "b")
+    assert len(completions) == 1
+    assert completions[0].value == "banana"
+
+
+def test_complete_from_precedence_over_type():
+    """complete_from takes precedence over type.shell_complete."""
+    class CustomType(click.ParamType):
+        def shell_complete(self, ctx, param, incomplete):
+            return [CompletionItem("from_type")]
+
+    @click.command()
+    @click.option("--opt", type=CustomType(), complete_from=["from_complete_from"])
+    def cmd(opt):
+        click.echo(opt)
+
+    param = cmd.params[0]
+    ctx = click.Context(cmd)
+    completions = param.shell_complete(ctx, "")
+    assert len(completions) == 1
+    assert completions[0].value == "from_complete_from"
+
+
+def test_custom_shell_complete_precedence_over_complete_from():
+    """Custom shell_complete callback takes precedence over complete_from."""
+    def custom_complete(ctx, param, incomplete):
+        return [CompletionItem("from_callback")]
+
+    @click.command()
+    @click.option("--opt", complete_from=["from_complete_from"], shell_complete=custom_complete)
+    def cmd(opt):
+        click.echo(opt)
+
+    param = cmd.params[0]
+    ctx = click.Context(cmd)
+    completions = param.shell_complete(ctx, "")
+    assert len(completions) == 1
+    assert completions[0].value == "from_callback"
+
+
+def test_complete_from_filters_by_incomplete():
+    """complete_from results are filtered by incomplete prefix."""
+    @click.command()
+    @click.option("--opt", complete_from=["apple", "application", "banana", "band"])
+    def cmd(opt):
+        click.echo(opt)
+
+    param = cmd.params[0]
+    ctx = click.Context(cmd)
+
+    completions = param.shell_complete(ctx, "app")
+    assert len(completions) == 2
+    values = {c.value for c in completions}
+    assert values == {"apple", "application"}
+
+    completions = param.shell_complete(ctx, "ban")
+    assert len(completions) == 2
+    values = {c.value for c in completions}
+    assert values == {"banana", "band"}
+
+    completions = param.shell_complete(ctx, "xyz")
+    assert len(completions) == 0
+
+
+def test_complete_from_empty_iterable():
+    """complete_from with empty iterable returns no completions."""
+    @click.command()
+    @click.option("--opt", complete_from=[])
+    def cmd(opt):
+        click.echo(opt)
+
+    param = cmd.params[0]
+    ctx = click.Context(cmd)
+    completions = param.shell_complete(ctx, "")
+    assert completions == []
+
+
+def test_complete_from_none_default():
+    """complete_from defaults to None and doesn't affect completion."""
+    @click.command()
+    @click.option("--opt")
+    def cmd(opt):
+        click.echo(opt)
+
+    param = cmd.params[0]
+    assert param.complete_from is None
+
+    # Should fall back to type completion (string type returns empty by default)
+    ctx = click.Context(cmd)
+    completions = param.shell_complete(ctx, "")
+    assert completions == []
+=== END ===
+

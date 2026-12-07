@@ -1,0 +1,375 @@
+RESULT: rejected
+
+edit problem: SEARCH block must match exactly once in src/click/core.py (matched 2)
+
+=== MODEL ANSWER ===
+=== EDIT: src/click/core.py ===
+<<<<<<< ANCHOR BEFORE
+class Option(Parameter):
+=======
+class OptionGroup:
+    """Base class for option groups."""
+
+    def __init__(self, name: str | None = None) -> None:
+        self.name = name
+        self.options: list["Option"] = []
+
+    def add_option(self, option: "Option") -> None:
+        self.options.append(option)
+
+
+class MutuallyExclusiveOptionGroup(OptionGroup):
+    """A group of options where only one can be used per invocation."""
+
+    def __init__(self, name: str | None = None) -> None:
+        super().__init__(name)
+
+
+class Option(Parameter):
+>>>>>>> INSERT
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Option.__init__
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str],
+        *,
+        show_default: bool | str | None = True,
+        prompt: bool | str = False,
+        confirmation_prompt: bool = False,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = None,
+        count: bool = False,
+        multiple: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType | t.Any = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = True,
+        group: OptionGroup | None = None,
+        **attrs: t.Any,
+    ) -> None:
+        super().__init__(param_decls, **attrs)
+        self.show_default = show_default
+        self.prompt = prompt
+        self.confirmation_prompt = confirmation_prompt
+        self.hide_input = hide_input
+        self._is_flag = is_flag
+        self.flag_value = flag_value
+        self.count = count
+        self.multiple = multiple
+        self.allow_from_autoenv = allow_from_autoenv
+        self.type = type
+        self.help = help
+        self.hidden = hidden
+        self.show_choices = show_choices
+        self.show_envvar = show_envvar
+        self.group = group
+        if group is not None:
+            group.add_option(self)
+        self._validate(prompt, hidden)
+>>>>>>> END
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Command.parse_args
+    def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+        if not args and self.no_args_is_help and not ctx.resilient_parsing:
+            raise NoArgsIsHelpError(ctx)
+
+        parser = self.make_parser(ctx)
+        opts, args, param_order = parser.parse_args(args=args)
+
+        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+            _, args = param.handle_parse_result(ctx, opts, args)
+
+        # We now have all parameters' values into `ctx.params`, but the data may contain
+        # the `UNSET` sentinel.
+        # Convert `UNSET` to `None` to ensure that the user doesn't see `UNSET`.
+        #
+        # Waiting until after the initial parse to convert allows us to treat `UNSET`
+        # more like a missing value when multiple params use the same name.
+        for name, value in ctx.params.items():
+            if value is UNSET:
+                ctx.params[name] = None
+
+        # Validate mutually exclusive option groups
+        self._validate_mutually_exclusive_groups(ctx)
+
+        if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+            ctx.fail(
+                ngettext(
+                    "Got unexpected extra argument ({args})",
+                    "Got unexpected extra arguments ({args})",
+                    len(args),
+                ).format(args=" ".join(map(str, args)))
+            )
+
+        ctx.args = args
+        ctx._opt_prefixes.update(parser._opt_prefixes)
+        return args
+>>>>>>> END
+=== EDIT: src/click/core.py ===
+<<<<<<< ANCHOR BEFORE
+    def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+=======
+    def _validate_mutually_exclusive_groups(self, ctx: Context) -> None:
+        # Collect all mutually exclusive groups from options
+        groups: dict[int, MutuallyExclusiveOptionGroup] = {}
+        for param in self.get_params(ctx):
+            if isinstance(param, Option) and param.group is not None:
+                if isinstance(param.group, MutuallyExclusiveOptionGroup):
+                    groups[id(param.group)] = param.group
+
+        for group in groups.values():
+            # Count how many options in this group were provided via command line
+            provided_options = []
+            for option in group.options:
+                source = ctx.get_parameter_source(option.name)
+                if source == ParameterSource.COMMANDLINE:
+                    provided_options.append(option)
+
+            if len(provided_options) > 1:
+                option_names = [opt.human_readable_name() for opt in provided_options]
+                ctx.fail(
+                    f"Options {', '.join(option_names)} are mutually exclusive "
+                    f"and cannot be used together."
+                )
+
+    def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+from click import Option, MutuallyExclusiveOptionGroup, Command, UsageError
+
+
+def test_mutually_exclusive_group_basic():
+    """Test that mutually exclusive options work when only one is used."""
+    from click import Option, MutuallyExclusiveOptionGroup, Command
+    
+    group = MutuallyExclusiveOptionGroup()
+    opt_a = Option(["--opt-a"], group=group, is_flag=True)
+    opt_b = Option(["--opt-b"], group=group, is_flag=True)
+    
+    @click.command()
+    @click.option("--opt-a", is_flag=True, cls=lambda *a, **k: opt_a)
+    @click.option("--opt-b", is_flag=True, cls=lambda *a, **k: opt_b)
+    def cmd(opt_a, opt_b):
+        return f"a={opt_a}, b={opt_b}"
+    
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--opt-a"])
+    assert result.exit_code == 0
+    assert "a=True" in result.output
+    assert "b=False" in result.output
+    
+    result = runner.invoke(cmd, ["--opt-b"])
+    assert result.exit_code == 0
+    assert "a=False" in result.output
+    assert "b=True" in result.output
+
+
+def test_mutually_exclusive_group_error():
+    """Test that using two mutually exclusive options raises UsageError."""
+    from click import Option, MutuallyExclusiveOptionGroup
+    
+    group = MutuallyExclusiveOptionGroup()
+    opt_a = Option(["--opt-a"], group=group, is_flag=True)
+    opt_b = Option(["--opt-b"], group=group, is_flag=True)
+    
+    @click.command()
+    @click.option("--opt-a", is_flag=True, cls=lambda *a, **k: opt_a)
+    @click.option("--opt-b", is_flag=True, cls=lambda *a, **k: opt_b)
+    def cmd(opt_a, opt_b):
+        return f"a={opt_a}, b={opt_b}"
+    
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--opt-a", "--opt-b"])
+    assert result.exit_code != 0
+    assert isinstance(result.exception, UsageError)
+    assert "mutually exclusive" in str(result.exception)
+    assert "--opt-a" in str(result.exception)
+    assert "--opt-b" in str(result.exception)
+
+
+def test_mutually_exclusive_group_none_used():
+    """Test that using neither option in a mutually exclusive group works."""
+    from click import Option, MutuallyExclusiveOptionGroup
+    
+    group = MutuallyExclusiveOptionGroup()
+    opt_a = Option(["--opt-a"], group=group, is_flag=True)
+    opt_b = Option(["--opt-b"], group=group, is_flag=True)
+    
+    @click.command()
+    @click.option("--opt-a", is_flag=True, cls=lambda *a, **k: opt_a)
+    @click.option("--opt-b", is_flag=True, cls=lambda *a, **k: opt_b)
+    def cmd(opt_a, opt_b):
+        return f"a={opt_a}, b={opt_b}"
+    
+    runner = CliRunner()
+    result = runner.invoke(cmd, [])
+    assert result.exit_code == 0
+    assert "a=False" in result.output
+    assert "b=False" in result.output
+
+
+def test_mutually_exclusive_group_with_values():
+    """Test mutually exclusive options that take values."""
+    from click import Option, MutuallyExclusiveOptionGroup
+    
+    group = MutuallyExclusiveOptionGroup()
+    opt_a = Option(["--opt-a"], group=group)
+    opt_b = Option(["--opt-b"], group=group)
+    
+    @click.command()
+    @click.option("--opt-a", cls=lambda *a, **k: opt_a)
+    @click.option("--opt-b", cls=lambda *a, **k: opt_b)
+    def cmd(opt_a, opt_b):
+        return f"a={opt_a}, b={opt_b}"
+    
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--opt-a", "value_a"])
+    assert result.exit_code == 0
+    assert "a=value_a" in result.output
+    assert "b=None" in result.output
+    
+    result = runner.invoke(cmd, ["--opt-b", "value_b"])
+    assert result.exit_code == 0
+    assert "a=None" in result.output
+    assert "b=value_b" in result.output
+    
+    result = runner.invoke(cmd, ["--opt-a", "value_a", "--opt-b", "value_b"])
+    assert result.exit_code != 0
+    assert isinstance(result.exception, UsageError)
+    assert "mutually exclusive" in str(result.exception)
+
+
+def test_multiple_independent_groups():
+    """Test that multiple independent mutually exclusive groups work."""
+    from click import Option, MutuallyExclusiveOptionGroup
+    
+    group1 = MutuallyExclusiveOptionGroup()
+    group2 = MutuallyExclusiveOptionGroup()
+    
+    opt_a = Option(["--opt-a"], group=group1, is_flag=True)
+    opt_b = Option(["--opt-b"], group=group1, is_flag=True)
+    opt_c = Option(["--opt-c"], group=group2, is_flag=True)
+    opt_d = Option(["--opt-d"], group=group2, is_flag=True)
+    
+    @click.command()
+    @click.option("--opt-a", is_flag=True, cls=lambda *a, **k: opt_a)
+    @click.option("--opt-b", is_flag=True, cls=lambda *a, **k: opt_b)
+    @click.option("--opt-c", is_flag=True, cls=lambda *a, **k: opt_c)
+    @click.option("--opt-d", is_flag=True, cls=lambda *a, **k: opt_d)
+    def cmd(opt_a, opt_b, opt_c, opt_d):
+        return f"a={opt_a}, b={opt_b}, c={opt_c}, d={opt_d}"
+    
+    runner = CliRunner()
+    # One from each group should work
+    result = runner.invoke(cmd, ["--opt-a", "--opt-c"])
+    assert result.exit_code == 0
+    assert "a=True" in result.output
+    assert "c=True" in result.output
+    
+    # Two from same group should fail
+    result = runner.invoke(cmd, ["--opt-a", "--opt-b"])
+    assert result.exit_code != 0
+    assert isinstance(result.exception, UsageError)
+    
+    result = runner.invoke(cmd, ["--opt-c", "--opt-d"])
+    assert result.exit_code != 0
+    assert isinstance(result.exception, UsageError)
+
+
+def test_mutually_exclusive_group_defaults_not_triggered():
+    """Test that default values don't trigger mutual exclusivity error."""
+    from click import Option, MutuallyExclusiveOptionGroup
+    
+    group = MutuallyExclusiveOptionGroup()
+    opt_a = Option(["--opt-a"], group=group, default="default_a")
+    opt_b = Option(["--opt-b"], group=group, default="default_b")
+    
+    @click.command()
+    @click.option("--opt-a", default="default_a", cls=lambda *a, **k: opt_a)
+    @click.option("--opt-b", default="default_b", cls=lambda *a, **k: opt_b)
+    def cmd(opt_a, opt_b):
+        return f"a={opt_a}, b={opt_b}"
+    
+    runner = CliRunner()
+    # No args - both defaults used, should not error
+    result = runner.invoke(cmd, [])
+    assert result.exit_code == 0
+    assert "a=default_a" in result.output
+    assert "b=default_b" in result.output
+    
+    # One explicit - should work
+    result = runner.invoke(cmd, ["--opt-a", "explicit"])
+    assert result.exit_code == 0
+    assert "a=explicit" in result.output
+    assert "b=default_b" in result.output
+    
+    # Both explicit - should error
+    result = runner.invoke(cmd, ["--opt-a", "explicit_a", "--opt-b", "explicit_b"])
+    assert result.exit_code != 0
+    assert isinstance(result.exception, UsageError)
+
+
+def test_mutually_exclusive_group_envvar_not_triggered():
+    """Test that environment variables don't trigger mutual exclusivity error."""
+    from click import Option, MutuallyExclusiveOptionGroup
+    
+    group = MutuallyExclusiveOptionGroup()
+    opt_a = Option(["--opt-a"], group=group, envvar="OPT_A")
+    opt_b = Option(["--opt-b"], group=group, envvar="OPT_B")
+    
+    @click.command()
+    @click.option("--opt-a", envvar="OPT_A", cls=lambda *a, **k: opt_a)
+    @click.option("--opt-b", envvar="OPT_B", cls=lambda *a, **k: opt_b)
+    def cmd(opt_a, opt_b):
+        return f"a={opt_a}, b={opt_b}"
+    
+    runner = CliRunner()
+    # Both from env - should not error
+    result = runner.invoke(cmd, [], env={"OPT_A": "env_a", "OPT_B": "env_b"})
+    assert result.exit_code == 0
+    assert "a=env_a" in result.output
+    assert "b=env_b" in result.output
+    
+    # One from env, one explicit - should error
+    result = runner.invoke(cmd, ["--opt-a", "explicit"], env={"OPT_B": "env_b"})
+    assert result.exit_code != 0
+    assert isinstance(result.exception, UsageError)
+
+
+def test_option_group_base_class():
+    """Test that OptionGroup base class can be instantiated and used."""
+    from click import OptionGroup, Option
+    
+    group = OptionGroup(name="test-group")
+    assert group.name == "test-group"
+    assert group.options == []
+    
+    opt = Option(["--test"], group=group)
+    assert opt.group is group
+    assert group.options == [opt]
+    
+    # OptionGroup itself doesn't enforce exclusivity
+    group2 = OptionGroup()
+    opt_a = Option(["--a"], group=group2, is_flag=True)
+    opt_b = Option(["--b"], group=group2, is_flag=True)
+    
+    @click.command()
+    @click.option("--a", is_flag=True, cls=lambda *a, **k: opt_a)
+    @click.option("--b", is_flag=True, cls=lambda *a, **k: opt_b)
+    def cmd(a, b):
+        return f"a={a}, b={b}"
+    
+    runner = CliRunner()
+    # Both can be used with base OptionGroup
+    result = runner.invoke(cmd, ["--a", "--b"])
+    assert result.exit_code == 0
+    assert "a=True" in result.output
+    assert "b=True" in result.output
+=== END ===
+

@@ -1,0 +1,337 @@
+RESULT: rejected
+
+edit problem: SEARCH block must match exactly once in src/click/_termui_impl.py (matched 0)
+The first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:
+--- exact text of line 44 ---
+    def __init__(
+        self,
+        iterable: cabc.Iterable[V] | None,
+        length: int | None = None,
+--- exact text of line 44 ---
+    def __init__(
+        self,
+        iterable: cabc.Iterable[V] | None,
+        length: int | None = None,
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `format_string` parameter to `ProgressBar` and the `progressbar()` factory function. The parameter accepts a format string with placeholders `{bar}`, `{pct}`, `{eta}`, `{label}`, `{info}` that controls the rendered progress line layout. When `format_string` is `None` (default), the existing `bar_template`/`info_sep` behavior is preserved. The `ProgressBar.__init__` stores the format string, and `format_progress_line` uses it when provided. The `progressbar()` function passes the new parameter through to `ProgressBar`.
+
+=== EDIT: src/click/termui.py ===
+<<<<<<< FUNCTION progressbar
+@t.overload
+def progressbar(
+    *,
+    length: int,
+    label: str | None = None,
+    hidden: bool = False,
+    show_eta: bool = True,
+    show_percent: bool | None = None,
+    show_pos: bool = False,
+    fill_char: str = "#",
+    empty_char: str = "-",
+    bar_template: str = "%(label)s  [%(bar)s]  %(info)s",
+    info_sep: str = "  ",
+    width: int = 36,
+    file: t.TextIO | None = None,
+    color: bool | None = None,
+    update_min_steps: int = 1,
+    format_string: str | None = None,
+) -> ProgressBar[int]: ...
+
+@t.overload
+def progressbar(
+    iterable: t.Iterable[V],
+    *,
+    label: str | None = None,
+    hidden: bool = False,
+    show_eta: bool = True,
+    show_percent: bool | None = None,
+    show_pos: bool = False,
+    fill_char: str = "#",
+    empty_char: str = "-",
+    bar_template: str = "%(label)s  [%(bar)s]  %(info)s",
+    info_sep: str = "  ",
+    width: int = 36,
+    file: t.TextIO | None = None,
+    color: bool | None = None,
+    update_min_steps: int = 1,
+    format_string: str | None = None,
+) -> ProgressBar[V]: ...
+
+@t.overload
+def progressbar(
+    iterable: t.Iterable[V],
+    length: int,
+    *,
+    label: str | None = None,
+    hidden: bool = False,
+    show_eta: bool = True,
+    show_percent: bool | None = None,
+    show_pos: bool = False,
+    fill_char: str = "#",
+    empty_char: str = "-",
+    bar_template: str = "%(label)s  [%(bar)s]  %(info)s",
+    info_sep: str = "  ",
+    width: int = 36,
+    file: t.TextIO | None = None,
+    color: bool | None = None,
+    update_min_steps: int = 1,
+    format_string: str | None = None,
+) -> ProgressBar[V]: ...
+
+def progressbar(
+    iterable: t.Iterable[V] | None = None,
+    *,
+    length: int | None = None,
+    label: str | None = None,
+    hidden: bool = False,
+    show_eta: bool = True,
+    show_percent: bool | None = None,
+    show_pos: bool = False,
+    fill_char: str = "#",
+    empty_char: str = "-",
+    bar_template: str = "%(label)s  [%(bar)s]  %(info)s",
+    info_sep: str = "  ",
+    width: int = 36,
+    file: t.TextIO | None = None,
+    color: bool | None = None,
+    update_min_steps: int = 1,
+    format_string: str | None = None,
+) -> ProgressBar[V]:
+    from ._termui_impl import ProgressBar
+
+    return ProgressBar(
+        iterable=iterable,
+        length=length,
+        label=label,
+        hidden=hidden,
+        show_eta=show_eta,
+        show_percent=show_percent,
+        show_pos=show_pos,
+        fill_char=fill_char,
+        empty_char=empty_char,
+        bar_template=bar_template,
+        info_sep=info_sep,
+        width=width,
+        file=file,
+        color=color,
+        update_min_steps=update_min_steps,
+        format_string=format_string,
+    )
+>>>>>>> END
+
+=== EDIT: src/click/_termui_impl.py ===
+<<<<<<< SEARCH
+    def __init__(
+        self,
+        iterable: t.Iterable[V] | None = None,
+        *,
+        length: int | None = None,
+        label: str | None = None,
+        hidden: bool = False,
+        show_eta: bool = True,
+        show_percent: bool | None = None,
+        show_pos: bool = False,
+        fill_char: str = "#",
+        empty_char: str = "-",
+        bar_template: str = "%(label)s  [%(bar)s]  %(info)s",
+        info_sep: str = "  ",
+        width: int = 36,
+        file: t.TextIO | None = None,
+        color: bool | None = None,
+        update_min_steps: int = 1,
+    ) -> None:
+=======
+    def __init__(
+        self,
+        iterable: t.Iterable[V] | None = None,
+        *,
+        length: int | None = None,
+        label: str | None = None,
+        hidden: bool = False,
+        show_eta: bool = True,
+        show_percent: bool | None = None,
+        show_pos: bool = False,
+        fill_char: str = "#",
+        empty_char: str = "-",
+        bar_template: str = "%(label)s  [%(bar)s]  %(info)s",
+        info_sep: str = "  ",
+        width: int = 36,
+        file: t.TextIO | None = None,
+        color: bool | None = None,
+        update_min_steps: int = 1,
+        format_string: str | None = None,
+    ) -> None:
+>>>>>>> REPLACE
+
+=== EDIT: src/click/_termui_impl.py ===
+<<<<<<< SEARCH
+        self.update_min_steps = update_min_steps
+        self._eta = None
+=======
+        self.update_min_steps = update_min_steps
+        self.format_string = format_string
+        self._eta = None
+>>>>>>> REPLACE
+
+=== EDIT: src/click/_termui_impl.py ===
+<<<<<<< SEARCH
+    def format_progress_line(self) -> str:
+        return self.bar_template % {
+            "label": self.label or "",
+            "bar": self.make_bar(),
+            "info": self.make_info(),
+        }
+=======
+    def format_progress_line(self) -> str:
+        if self.format_string is not None:
+            # Build format dictionary with all placeholders
+            bar = self.make_bar()
+            pct = f"{self.percent:.0f}%" if self.percent is not None else ""
+            eta = self.eta_str if self.show_eta and self.eta_str else ""
+            label = self.label or ""
+            info = self.make_info()
+            return self.format_string.format(
+                bar=bar, pct=pct, eta=eta, label=label, info=info
+            )
+        # Legacy bar_template formatting
+        return self.bar_template % {
+            "label": self.label or "",
+            "bar": self.make_bar(),
+            "info": self.make_info(),
+        }
+>>>>>>> REPLACE
+
+=== TEST FILE ===
+import pytest
+import sys
+from io import StringIO
+from click.testing import CliRunner
+import click
+from click import progressbar
+
+
+def test_progressbar_format_string_basic():
+    """Test that format_string parameter is accepted and changes output layout."""
+    runner = CliRunner()
+    
+    @click.command()
+    def cli():
+        with progressbar(range(4), label="Loading", format_string="{label}: {bar} {pct}%") as bar:
+            for item in bar:
+                pass
+    
+    result = runner.invoke(cli, [], catch_exceptions=False)
+    assert result.exit_code == 0
+    # Check that custom format appears in output (label, bar, pct)
+    assert "Loading:" in result.output
+    assert "%" in result.output
+
+
+def test_progressbar_format_string_with_eta():
+    """Test format_string with {eta} placeholder."""
+    runner = CliRunner()
+    
+    @click.command()
+    def cli():
+        with progressbar(range(3), label="Task", format_string="{label} [{bar}] ETA: {eta}") as bar:
+            for item in bar:
+                pass
+    
+    result = runner.invoke(cli, [], catch_exceptions=False)
+    assert result.exit_code == 0
+    assert "Task" in result.output
+    assert "ETA:" in result.output
+
+
+def test_progressbar_format_string_with_info():
+    """Test format_string with {info} placeholder."""
+    runner = CliRunner()
+    
+    @click.command()
+    def cli():
+        with progressbar(range(2), label="Items", format_string="{info} | {bar}") as bar:
+            for item in bar:
+                pass
+    
+    result = runner.invoke(cli, [], catch_exceptions=False)
+    assert result.exit_code == 0
+    # info should contain position info
+    assert "|" in result.output
+
+
+def test_progressbar_format_string_none_preserves_default():
+    """Test that format_string=None preserves current bar_template behavior."""
+    runner = CliRunner()
+    
+    @click.command()
+    def cli():
+        with progressbar(range(2), label="Default", format_string=None, bar_template="CUSTOM: %(label)s %(bar)s") as bar:
+            for item in bar:
+                pass
+    
+    result = runner.invoke(cli, [], catch_exceptions=False)
+    assert result.exit_code == 0
+    assert "CUSTOM: Default" in result.output
+
+
+def test_progressbar_format_string_compact():
+    """Test a compact format string without label."""
+    runner = CliRunner()
+    
+    @click.command()
+    def cli():
+        with progressbar(range(3), format_string="{bar} {pct}%") as bar:
+            for item in bar:
+                pass
+    
+    result = runner.invoke(cli, [], catch_exceptions=False)
+    assert result.exit_code == 0
+    assert "%" in result.output
+    # Should not have label since not in format_string
+
+
+def test_progressbar_format_string_length_only():
+    """Test format_string with length-only progressbar (no iterable)."""
+    runner = CliRunner()
+    
+    @click.command()
+    def cli():
+        with progressbar(length=3, label="Steps", format_string="{label} - {bar} ({pct}%)") as bar:
+            for _ in range(3):
+                bar.update(1)
+    
+    result = runner.invoke(cli, [], catch_exceptions=False)
+    assert result.exit_code == 0
+    assert "Steps - " in result.output
+    assert "%" in result.output
+
+
+def test_progressbar_format_string_attribute_on_instance():
+    """Test that ProgressBar instance has format_string attribute."""
+    from click._termui_impl import ProgressBar
+    
+    bar = ProgressBar(length=5, format_string="TEST {bar}")
+    assert bar.format_string == "TEST {bar}"
+    
+    bar2 = ProgressBar(length=5)
+    assert bar2.format_string is None
+
+
+def test_progressbar_format_string_with_iterable_and_length():
+    """Test format_string with both iterable and length provided."""
+    runner = CliRunner()
+    
+    @click.command()
+    def cli():
+        with progressbar(range(2), length=2, label="Both", format_string="{label}: {bar}") as bar:
+            for item in bar:
+                pass
+    
+    result = runner.invoke(cli, [], catch_exceptions=False)
+    assert result.exit_code == 0
+    assert "Both:" in result.output
+
+=== END ===
+

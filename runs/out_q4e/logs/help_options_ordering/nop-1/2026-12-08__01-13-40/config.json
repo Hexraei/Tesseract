@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q4e/logs/help_options_ordering/nop-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/runs/out_q4e/tasks/help_options_ordering"
+        }
+    ]
+}

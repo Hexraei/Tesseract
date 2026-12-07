@@ -1,0 +1,123 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "Option.consume_value",
+        "Option.process_value",
+        "Option.is_bool_flag"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "option_count_flag",
+      "new_symbols": [
+        "Option.count",
+        "Option.flag_activation_value"
+      ],
+      "summary": "Add a `count=True` parameter to @click.option that increments an integer each time the flag appears (e.g., -v, -vv, -vvv sets verbosity to 3). The option behaves like a boolean flag but accumulates a count instead of toggling, with a default of 0 when absent.",
+      "title": "Count flag option behavior"
+    },
+    {
+      "anchors": [
+        "ParamType",
+        "StringParamType",
+        "Tuple"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "paramtype_comma_separated",
+      "new_symbols": [
+        "CommaSeparated"
+      ],
+      "summary": "Introduce a CommaSeparated parameter type that splits the input string on commas into a list of strings, with optional whitespace stripping and empty-item filtering. It supports a `subtype` parameter to further convert each element (e.g., CommaSeparated(IntRange(1, 10))).",
+      "title": "CommaSeparated parameter type"
+    },
+    {
+      "anchors": [
+        "confirm",
+        "prompt",
+        "hidden_prompt_func"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/termui.py"
+      ],
+      "id": "termui_confirm_choices",
+      "new_symbols": [
+        "confirm.choices",
+        "confirm.default_choice"
+      ],
+      "summary": "Extend click.confirm with a `choices` parameter (e.g., choices=['yes', 'no', 'cancel']) and `default_choice` to customize the accepted responses beyond y/n. Returns the selected choice string instead of a boolean, enabling richer interactive prompts.",
+      "title": "Custom choices for confirm prompt"
+    },
+    {
+      "anchors": [
+        "Result",
+        "Result.output",
+        "Result.exit_code",
+        "CliRunner.invoke"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "testing_result_assertions",
+      "new_symbols": [
+        "Result.assert_output_contains",
+        "Result.assert_output_matches",
+        "Result.assert_exit_code"
+      ],
+      "summary": "Add fluent assertion methods to CliRunner.Result: assert_output_contains(substr), assert_output_matches(regex), and assert_exit_code(code). Each returns self for chaining and raises AssertionError with detailed diffs on failure, simplifying test assertions.",
+      "title": "Result assertion helpers for output validation"
+    },
+    {
+      "anchors": [
+        "Command.format_options",
+        "Command.collect_usage_pieces",
+        "HelpFormatter.write_dl"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/core.py",
+        "src/click/formatting.py"
+      ],
+      "id": "help_options_ordering",
+      "new_symbols": [
+        "Command.help_options_order",
+        "Context.help_options_order"
+      ],
+      "summary": "Add a `help_options_order` setting on Command and Context (values: 'declaration', 'alphabetical', 'required_first') that controls the display order of options in --help output. Defaults to 'declaration' for backwards compatibility.",
+      "title": "Configurable help options ordering"
+    },
+    {
+      "anchors": [
+        "Option.shell_complete",
+        "Parameter.shell_complete",
+        "CompletionItem"
+      ],
+      "category": "shell_completion",
+      "files": [
+        "src/click/core.py",
+        "src/click/shell_completion.py"
+      ],
+      "id": "completion_static_choices",
+      "new_symbols": [
+        "Option.complete_from",
+        "Argument.complete_from",
+        "Parameter.complete_from"
+      ],
+      "summary": "Add a `complete_from` parameter to Option and Argument accepting an iterable of strings or (value, help) tuples. When shell completion is triggered, these static choices are offered without requiring a dynamic callback function.",
+      "title": "Static completion choices via complete_from"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "paramtype_envvar_list",
+      "reason": "existing symbols [('ParamType.split_envvar_value', '8.5.1')]"
+    }
+  ]
+}

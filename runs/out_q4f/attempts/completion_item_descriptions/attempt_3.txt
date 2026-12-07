@@ -1,0 +1,252 @@
+RESULT: accepted
+
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add an optional `description` field to `CompletionItem` for rich shell completions (fish, zsh). The field stores a human-readable description shown alongside the completion value. Add a new method `ShellComplete.format_completion_with_desc` that formats a completion item including its description; the default implementation delegates to `format_completion` (ignoring description). Subclasses for fish and zsh will override this to emit description metadata, while bash and powershell inherit the default and ignore it gracefully.
+
+Changes:
+1. `CompletionItem.__slots__` adds `"description"`.
+2. `CompletionItem.__init__` accepts `description: str | None = None` and stores it as `self.description`.
+3. `CompletionItem` docstring documents the new parameter.
+4. `ShellComplete.format_completion_with_desc` is a new method inserted before `complete()`; it takes a `CompletionItem[str]` and returns a formatted string, defaulting to `self.format_completion(item)`.
+
+=== EDIT: src/click/shell_completion.py ===
+<<<<<<< SEARCH
+class CompletionItem(t.Generic[_ValueT_co]):
+    """Represents a completion value and metadata about the value. The
+    default metadata is ``type`` to indicate special shell handling,
+    and ``help`` if a shell supports showing a help string next to the
+    value.
+
+    Arbitrary parameters can be passed when creating the object, and
+    accessed using ``item.attr``. If an attribute wasn't passed,
+    accessing it returns ``None``.
+
+    :param value: The completion suggestion.
+    :param type: Tells the shell script to provide special completion
+        support for the type. Click uses ``"dir"`` and ``"file"``.
+    :param help: String shown next to the value if supported.
+    :param kwargs: Arbitrary metadata. The built-in implementations
+        don't use this, but custom type completions paired with custom
+        shell support could use it.
+    """
+
+    __slots__ = ("value", "type", "help", "_info")
+
+    def __init__(
+        self,
+        value: _ValueT_co,
+        type: str = "plain",
+        help: str | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+        self.value: _ValueT_co = value
+        self.type: str = type
+        self.help: str | None = help
+        self._info = kwargs
+
+    def __getattr__(self, name: str) -> t.Any:
+        return self._info.get(name)
+=======
+class CompletionItem(t.Generic[_ValueT_co]):
+    """Represents a completion value and metadata about the value. The
+    default metadata is ``type`` to indicate special shell handling,
+    and ``help`` if a shell supports showing a help string next to the
+    value.
+
+    Arbitrary parameters can be passed when creating the object, and
+    accessed using ``item.attr``. If an attribute wasn't passed,
+    accessing it returns ``None``.
+
+    :param value: The completion suggestion.
+    :param type: Tells the shell script to provide special completion
+        support for the type. Click uses ``"dir"`` and ``"file"``.
+    :param help: String shown next to the value if supported.
+    :param description: String shown next to the value as a description
+        if supported by the shell.
+    :param kwargs: Arbitrary metadata. The built-in implementations
+        don't use this, but custom type completions paired with custom
+        shell support could use it.
+    """
+
+    __slots__ = ("value", "type", "help", "description", "_info")
+
+    def __init__(
+        self,
+        value: _ValueT_co,
+        type: str = "plain",
+        help: str | None = None,
+        description: str | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+        self.value: _ValueT_co = value
+        self.type: str = type
+        self.help: str | None = help
+        self.description: str | None = description
+        self._info = kwargs
+
+    def __getattr__(self, name: str) -> t.Any:
+        return self._info.get(name)
+>>>>>>> REPLACE
+
+=== EDIT: src/click/shell_completion.py ===
+<<<<<<< ANCHOR BEFORE
+    def complete(self) -> str:
+=======
+    def format_completion_with_desc(self, item: CompletionItem[str]) -> str:
+        """Format a completion item with description into the form recognized by the
+        shell script. The default implementation ignores the description and calls
+        :meth:`format_completion`.
+
+        :param item: Completion item to format.
+        """
+        return self.format_completion(item)
+
+>>>>>>> INSERT
+
+=== TEST FILE ===
+import pytest
+
+
+def test_completion_item_description_explicit_attribute():
+    from click.shell_completion import CompletionItem
+
+    item = CompletionItem("test-value", description="A test description")
+    # On unmodified code, description goes into _info and __getattr__ returns it,
+    # but it's not an explicit attribute. After the change, it's a real attribute.
+    assert item.description == "A test description"
+    # Verify it's stored as an explicit attribute, not just in _info
+    assert "description" not in item._info
+    assert hasattr(item, "description")
+
+
+def test_completion_item_description_defaults_to_none_explicit():
+    from click.shell_completion import CompletionItem
+
+    item = CompletionItem("test-value")
+    # On unmodified code, __getattr__ returns None for missing keys.
+    # After the change, description is an explicit attribute set to None.
+    assert item.description is None
+    assert "description" not in item._info
+
+
+def test_completion_item_description_not_in_kwargs():
+    from click.shell_completion import CompletionItem
+
+    item = CompletionItem("test-value", description="From param")
+    # On unmodified code, description would be in _info via **kwargs.
+    # After the change, it's stored as explicit attribute, not in _info.
+    assert item.description == "From param"
+    assert "description" not in item._info
+
+
+def test_completion_item_description_in_slots():
+    from click.shell_completion import CompletionItem
+
+    # On unmodified code, "description" is not in __slots__.
+    # After the change, it is.
+    assert "description" in CompletionItem.__slots__
+
+
+def test_shell_complete_has_format_completion_with_desc_method():
+    from click.shell_completion import ShellComplete
+    import click
+
+    # On unmodified code, ShellComplete does not have this method.
+    # After the change, it does.
+    assert hasattr(ShellComplete, "format_completion_with_desc")
+    # Verify it's a method on the class, not just on a subclass
+    assert callable(getattr(ShellComplete, "format_completion_with_desc"))
+
+
+def test_shell_complete_format_completion_with_desc_default_delegates():
+    from click.shell_completion import ShellComplete, CompletionItem
+    import click
+
+    class TestComplete(ShellComplete):
+        def format_completion(self, item):
+            return f"value:{item.value}"
+
+    complete = TestComplete(click.Command("test"), [], "test", "_TEST_COMPLETE")
+    item = CompletionItem("test", description="A description")
+    # On unmodified code, this method doesn't exist on ShellComplete.
+    # After the change, it exists and delegates to format_completion.
+    result = complete.format_completion_with_desc(item)
+    assert result == "value:test"
+
+
+def test_shell_complete_format_completion_with_desc_can_be_overridden():
+    from click.shell_completion import ShellComplete, CompletionItem
+    import click
+
+    class TestComplete(ShellComplete):
+        def format_completion(self, item):
+            return item.value
+
+        def format_completion_with_desc(self, item):
+            if item.description:
+                return f"{item.value} -- {item.description}"
+            return item.value
+
+    complete = TestComplete(click.Command("test"), [], "test", "_TEST_COMPLETE")
+    item = CompletionItem("test", description="A description")
+    # On unmodified code, ShellComplete doesn't have format_completion_with_desc,
+    # so this test would fail with AttributeError when calling it on the base class.
+    # But here we test that a subclass CAN override it.
+    result = complete.format_completion_with_desc(item)
+    assert result == "test -- A description"
+
+
+def test_fish_complete_overrides_format_completion_with_desc():
+    from click.shell_completion import FishComplete, CompletionItem
+    import click
+
+    # On unmodified code, FishComplete doesn't have format_completion_with_desc.
+    # After the change, it should override it (or at least the method exists on ShellComplete).
+    # This test verifies the method exists on FishComplete (inherited or overridden).
+    complete = FishComplete(click.Command("test"), [], "test", "_TEST_COMPLETE")
+    assert hasattr(complete, "format_completion_with_desc")
+    item = CompletionItem("test", description="Fish description")
+    # Should not raise AttributeError
+    result = complete.format_completion_with_desc(item)
+    assert isinstance(result, str)
+
+
+def test_zsh_complete_overrides_format_completion_with_desc():
+    from click.shell_completion import ZshComplete, CompletionItem
+    import click
+
+    complete = ZshComplete(click.Command("test"), [], "test", "_TEST_COMPLETE")
+    assert hasattr(complete, "format_completion_with_desc")
+    item = CompletionItem("test", description="Zsh description")
+    result = complete.format_completion_with_desc(item)
+    assert isinstance(result, str)
+
+
+def test_bash_complete_inherits_format_completion_with_desc():
+    from click.shell_completion import BashComplete, CompletionItem
+    import click
+
+    complete = BashComplete(click.Command("test"), [], "test", "_TEST_COMPLETE")
+    # BashComplete should inherit the default implementation from ShellComplete
+    assert hasattr(complete, "format_completion_with_desc")
+    item = CompletionItem("test", description="Bash description")
+    result = complete.format_completion_with_desc(item)
+    # Default implementation ignores description
+    assert result == complete.format_completion(item)
+
+
+def test_powershell_complete_inherits_format_completion_with_desc():
+    from click.shell_completion import PowerShellComplete, CompletionItem
+    import click
+
+    complete = PowerShellComplete(click.Command("test"), [], "test", "_TEST_COMPLETE")
+    assert hasattr(complete, "format_completion_with_desc")
+    item = CompletionItem("test", description="PowerShell description")
+    result = complete.format_completion_with_desc(item)
+    assert result == complete.format_completion(item)
+
+=== END ===
+

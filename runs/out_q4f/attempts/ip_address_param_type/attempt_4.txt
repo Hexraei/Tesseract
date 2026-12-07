@@ -1,0 +1,307 @@
+RESULT: rejected
+
+edit problem: SEARCH block must match exactly once in src/click/types.py (matched 0)
+The first SEARCH line was not found as written. Closest real lines in the file, copy them exactly:
+--- exact text of line 29 ---
+    from .shell_completion import CompletionItem
+
+_ValueT = t.TypeVar("_ValueT")
+_ValueT_contra = t.TypeVar("_ValueT_contra", contravariant=True)
+--- exact text of line 508 ---
+        from click.shell_completion import CompletionItem
+
+        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]
+        if self.case_sensitive:
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a new `IPAddress` parameter type to Click that validates and converts IP addresses and networks using the standard library `ipaddress` module.
+
+**Behavior:**
+- The `IPAddress` class accepts strings representing IPv4 addresses, IPv6 addresses, IPv4 networks (with CIDR), or IPv6 networks (with CIDR).
+- The `convert` method returns an `ipaddress.IPv4Address`, `ipaddress.IPv6Address`, `ipaddress.IPv4Network`, or `ipaddress.IPv6Network` object.
+- If the input is already one of these types, it is returned as-is.
+- Invalid strings raise a `BadParameter` error with a clear message.
+- The `shell_complete` method suggests common local addresses: `127.0.0.1`, `::1`, `192.168.0.1`, `10.0.0.1`, `fe80::1`.
+- A new `IPAddressInfoDict` TypedDict is introduced for introspection, extending `ParamTypeInfoDict` with no extra fields.
+
+**Public API:**
+- `class IPAddress(ParamType[ipaddress.IPv4Address | ipaddress.IPv6Address | ipaddress.IPv4Network | ipaddress.IPv6Network])`
+- `class IPAddressInfoDict(ParamTypeInfoDict)`
+
+**Usage example:**
+```python
+@click.command()
+@click.option('--ip', type=click.IPAddress())
+def cmd(ip):
+    click.echo(f"Got {ip}")
+```
+
+=== EDIT: src/click/types.py ===
+<<<<<<< ANCHOR AFTER
+import enum
+=======
+import enum
+import ipaddress
+>>>>>>> INSERT
+=== EDIT: src/click/types.py ===
+<<<<<<< ANCHOR AFTER
+from .shell_completion import CompletionItem
+=======
+from .shell_completion import CompletionItem
+>>>>>>> INSERT
+=== EDIT: src/click/types.py ===
+<<<<<<< ANCHOR AFTER
+class TupleInfoDict(ParamTypeInfoDict):
+=======
+class TupleInfoDict(ParamTypeInfoDict):
+
+
+class IPAddressInfoDict(ParamTypeInfoDict):
+    pass
+>>>>>>> INSERT
+=== EDIT: src/click/types.py ===
+<<<<<<< ANCHOR BEFORE
+def _guess_type(
+=======
+class IPAddress(
+    ParamType[
+        ipaddress.IPv4Address
+        | ipaddress.IPv6Address
+        | ipaddress.IPv4Network
+        | ipaddress.IPv6Network
+    ]
+):
+    """Parameter type for IP addresses and networks (with optional CIDR).
+
+    Accepts IPv4 and IPv6 addresses and networks. Uses the standard library
+    ``ipaddress`` module for validation.
+
+    .. versionadded:: 8.6
+    """
+
+    name = "ip_address"
+
+    def __init__(self) -> None:
+        super().__init__()
+
+    def to_info_dict(self) -> IPAddressInfoDict:
+        info = super().to_info_dict()
+        return t.cast(IPAddressInfoDict, info)
+
+    def convert(
+        self,
+        value: str
+        | ipaddress.IPv4Address
+        | ipaddress.IPv6Address
+        | ipaddress.IPv4Network
+        | ipaddress.IPv6Network,
+        param: Parameter | None,
+        ctx: Context | None,
+    ) -> (
+        ipaddress.IPv4Address
+        | ipaddress.IPv6Address
+        | ipaddress.IPv4Network
+        | ipaddress.IPv6Network
+    ):
+        if isinstance(
+            value,
+            (
+                ipaddress.IPv4Address,
+                ipaddress.IPv6Address,
+                ipaddress.IPv4Network,
+                ipaddress.IPv6Network,
+            ),
+        ):
+            return value
+
+        if not isinstance(value, str):
+            self.fail(f"Invalid IP address: {value!r}", param, ctx)
+
+        try:
+            # Try parsing as an address first (handles plain IPs)
+            return ipaddress.ip_address(value)
+        except ValueError:
+            try:
+                # Try parsing as a network (handles CIDR notation)
+                return ipaddress.ip_network(value, strict=False)
+            except ValueError:
+                self.fail(f"Invalid IP address or network: {value!r}", param, ctx)
+
+    def shell_complete(
+        self, ctx: Context, param: Parameter, incomplete: str
+    ) -> list[CompletionItem]:
+        suggestions = [
+            "127.0.0.1",
+            "::1",
+            "192.168.0.1",
+            "10.0.0.1",
+            "fe80::1",
+        ]
+        return [
+            CompletionItem(s)
+            for s in suggestions
+            if s.startswith(incomplete)
+        ]
+
+    def __repr__(self) -> str:
+        return "IPAddress()"
+
+
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+import ipaddress
+import click
+from click.testing import CliRunner
+
+
+def test_ip_address_ipv4_address():
+    from click.types import IPAddress
+
+    param_type = IPAddress()
+    result = param_type.convert("192.168.1.1", None, None)
+    assert isinstance(result, ipaddress.IPv4Address)
+    assert str(result) == "192.168.1.1"
+
+
+def test_ip_address_ipv6_address():
+    from click.types import IPAddress
+
+    param_type = IPAddress()
+    result = param_type.convert("2001:db8::1", None, None)
+    assert isinstance(result, ipaddress.IPv6Address)
+    assert str(result) == "2001:db8::1"
+
+
+def test_ip_address_ipv4_network():
+    from click.types import IPAddress
+
+    param_type = IPAddress()
+    result = param_type.convert("192.168.1.0/24", None, None)
+    assert isinstance(result, ipaddress.IPv4Network)
+    assert str(result) == "192.168.1.0/24"
+
+
+def test_ip_address_ipv6_network():
+    from click.types import IPAddress
+
+    param_type = IPAddress()
+    result = param_type.convert("2001:db8::/32", None, None)
+    assert isinstance(result, ipaddress.IPv6Network)
+    assert str(result) == "2001:db8::/32"
+
+
+def test_ip_address_already_parsed_object():
+    from click.types import IPAddress
+
+    param_type = IPAddress()
+    ipv4_addr = ipaddress.IPv4Address("10.0.0.1")
+    ipv6_addr = ipaddress.IPv6Address("::1")
+    ipv4_net = ipaddress.IPv4Network("10.0.0.0/8")
+    ipv6_net = ipaddress.IPv6Network("2001:db8::/32")
+
+    assert param_type.convert(ipv4_addr, None, None) is ipv4_addr
+    assert param_type.convert(ipv6_addr, None, None) is ipv6_addr
+    assert param_type.convert(ipv4_net, None, None) is ipv4_net
+    assert param_type.convert(ipv6_net, None, None) is ipv6_net
+
+
+def test_ip_address_invalid():
+    from click.types import IPAddress
+    from click.exceptions import BadParameter
+
+    param_type = IPAddress()
+    with pytest.raises(BadParameter, match="Invalid IP address or network"):
+        param_type.convert("not-an-ip", None, None)
+
+    with pytest.raises(BadParameter, match="Invalid IP address or network"):
+        param_type.convert("999.999.999.999", None, None)
+
+
+def test_ip_address_shell_complete():
+    from click.types import IPAddress
+    from click.core import Context
+    from click.shell_completion import CompletionItem
+
+    param_type = IPAddress()
+
+    # Create a minimal context and parameter using a real command
+    @click.command()
+    @click.option("--ip", type=click.types.IPAddress())
+    def dummy(ip):
+        pass
+
+    ctx = Context(dummy)
+    param = ctx.command.params[0]  # Get the actual parameter object
+
+    completions = param_type.shell_complete(ctx, param, "")
+    assert len(completions) == 5
+    values = [c.value for c in completions]
+    assert "127.0.0.1" in values
+    assert "::1" in values
+    assert "192.168.0.1" in values
+    assert "10.0.0.1" in values
+    assert "fe80::1" in values
+
+    # Test filtering by incomplete
+    completions = param_type.shell_complete(ctx, param, "192")
+    assert len(completions) == 1
+    assert completions[0].value == "192.168.0.1"
+
+    completions = param_type.shell_complete(ctx, param, "::")
+    assert len(completions) == 1
+    assert completions[0].value == "::1"
+
+
+def test_ip_address_integration():
+    import click
+    from click.testing import CliRunner
+
+    @click.command()
+    @click.option("--ip", type=click.types.IPAddress())
+    def cmd(ip):
+        click.echo(f"IP: {ip}")
+
+    runner = CliRunner()
+
+    # Test IPv4 address
+    result = runner.invoke(cmd, ["--ip", "192.168.1.1"])
+    assert result.exit_code == 0
+    assert "IP: 192.168.1.1" in result.output
+
+    # Test IPv6 address
+    result = runner.invoke(cmd, ["--ip", "2001:db8::1"])
+    assert result.exit_code == 0
+    assert "IP: 2001:db8::1" in result.output
+
+    # Test IPv4 network
+    result = runner.invoke(cmd, ["--ip", "10.0.0.0/8"])
+    assert result.exit_code == 0
+    assert "IP: 10.0.0.0/8" in result.output
+
+    # Test IPv6 network
+    result = runner.invoke(cmd, ["--ip", "2001:db8::/32"])
+    assert result.exit_code == 0
+    assert "IP: 2001:db8::/32" in result.output
+
+    # Test invalid
+    result = runner.invoke(cmd, ["--ip", "invalid"])
+    assert result.exit_code != 0
+    assert "Invalid IP address or network" in result.output
+
+
+def test_ip_address_info_dict():
+    from click.types import IPAddress, IPAddressInfoDict
+
+    param_type = IPAddress()
+    info = param_type.to_info_dict()
+
+    assert isinstance(info, dict)
+    assert info["param_type"] == "IPAddress"
+    assert info["name"] == "ip_address"
+    # IPAddressInfoDict should not have extra fields beyond ParamTypeInfoDict
+    assert set(info.keys()) == {"param_type", "name"}
+
+=== END ===
+

@@ -1,0 +1,228 @@
+RESULT: rejected
+
+edit problem: after your edits src/click/types.py is not valid Python ('(' was never closed, line 1380). The file around that line now reads:
+ 1374:             "strip_whitespace": self.strip_whitespace,
+ 1375:             "filter_empty": self.filter_empty,
+ 1376:             **super().to_info_dict(),
+ 1377:         }
+ 1378: 
+ 1379: 
+ 1380: def _guess_type(
+ 1381: def _guess_type(
+ 1382:     ty: type[t.Any] | ParamType[t.Any] | None,
+ 1383:     default: t.Any | None,
+ 1384: ) -> type[t.Any] | tuple[type[t.Any], ...] | ParamType[t.Any] | None:
+ 1385:     """Infer a type from *ty* or *default*.
+ 1386: 
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a new `CommaSeparated` parameter type to Click that splits a string on commas into a list of values. The type should:
+- Accept a `subtype` parameter (default: `STRING`) to convert each element (e.g., `CommaSeparated(IntRange(1, 10))`).
+- Support `strip_whitespace=True` (default) to strip whitespace from each split element.
+- Support `filter_empty=True` (default) to remove empty elements after splitting/stripping.
+- Have `arity = 1` (consumes one command-line argument).
+- Implement `convert()` to handle string input (splitting on commas) and already-converted list input.
+- Implement `to_info_dict()` for introspection.
+- Implement `__repr__` for debugging.
+
+The type should be usable as a Click option type: `@click.option('--items', type=CommaSeparated(IntRange(1, 5)))`.
+
+=== EDIT: src/click/types.py ===
+<<<<<<< ANCHOR BEFORE
+def _guess_type(
+=======
+class CommaSeparated(CompositeParamType[list[_ValueT_co]], t.Generic[_ValueT_co]):
+    """A parameter type that splits a string on commas into a list of values.
+
+    Each element can be further converted by a subtype.
+
+    :param subtype: A parameter type to convert each element with. Defaults to
+        :class:`STRING`.
+    :param strip_whitespace: Whether to strip whitespace from each element.
+        Defaults to ``True``.
+    :param filter_empty: Whether to filter out empty elements after splitting
+        and stripping. Defaults to ``True``.
+
+    .. versionadded:: 8.6
+    """
+
+    def __init__(
+        self,
+        subtype: ParamType[_ValueT_co] | type[t.Any] | None = None,
+        *,
+        strip_whitespace: bool = True,
+        filter_empty: bool = True,
+    ) -> None:
+        self.subtype = convert_type(subtype) if subtype is not None else STRING
+        self.strip_whitespace = strip_whitespace
+        self.filter_empty = filter_empty
+
+    @property
+    def name(self) -> str:
+        return f"comma_separated({self.subtype.name})"
+
+    @property
+    def arity(self) -> int:
+        return 1
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> list[_ValueT_co]:
+        if isinstance(value, list):
+            return [self.subtype(x, param, ctx) for x in value]
+
+        if not isinstance(value, str):
+            value = str(value)
+
+        parts = value.split(",")
+        result: list[_ValueT_co] = []
+        for part in parts:
+            if self.strip_whitespace:
+                part = part.strip()
+            if self.filter_empty and not part:
+                continue
+            result.append(self.subtype(part, param, ctx))
+        return result
+
+    def __repr__(self) -> str:
+        return (
+            f"CommaSeparated({self.subtype!r}, "
+            f"strip_whitespace={self.strip_whitespace}, "
+            f"filter_empty={self.filter_empty})"
+        )
+
+    def to_info_dict(self) -> ParamTypeInfoDict:
+        return {
+            "subtype": self.subtype.to_info_dict(),
+            "strip_whitespace": self.strip_whitespace,
+            "filter_empty": self.filter_empty,
+            **super().to_info_dict(),
+        }
+
+
+def _guess_type(
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+from click.types import CommaSeparated, IntRange, STRING
+
+
+def test_comma_separated_basic_splitting():
+    """Test basic comma-separated string splitting into a list."""
+    @click.command()
+    @click.option("--items", type=CommaSeparated())
+    def cmd(items):
+        click.echo(repr(items))
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--items", "a,b,c"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "['a', 'b', 'c']"
+
+
+def test_comma_separated_strip_whitespace_default():
+    """Test that whitespace is stripped by default."""
+    @click.command()
+    @click.option("--items", type=CommaSeparated())
+    def cmd(items):
+        click.echo(repr(items))
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--items", "a, b , c "])
+    assert result.exit_code == 0
+    assert result.output.strip() == "['a', 'b', 'c']"
+
+
+def test_comma_separated_no_strip_whitespace():
+    """Test disabling whitespace stripping."""
+    @click.command()
+    @click.option("--items", type=CommaSeparated(strip_whitespace=False))
+    def cmd(items):
+        click.echo(repr(items))
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--items", "a, b , c "])
+    assert result.exit_code == 0
+    assert result.output.strip() == "['a', ' b ', ' c ']"
+
+
+def test_comma_separated_filter_empty_default():
+    """Test that empty items are filtered by default."""
+    @click.command()
+    @click.option("--items", type=CommaSeparated())
+    def cmd(items):
+        click.echo(repr(items))
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--items", "a,,b,,c"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "['a', 'b', 'c']"
+
+
+def test_comma_separated_no_filter_empty():
+    """Test disabling empty item filtering."""
+    @click.command()
+    @click.option("--items", type=CommaSeparated(filter_empty=False))
+    def cmd(items):
+        click.echo(repr(items))
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--items", "a,,b"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "['a', '', 'b']"
+
+
+def test_comma_separated_with_int_subtype():
+    """Test CommaSeparated with IntRange subtype converting each element."""
+    @click.command()
+    @click.option("--numbers", type=CommaSeparated(IntRange(1, 10)))
+    def cmd(numbers):
+        click.echo(repr(numbers))
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--numbers", "1,5,10"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "[1, 5, 10]"
+
+
+def test_comma_separated_subtype_validation_error():
+    """Test that subtype validation errors are propagated."""
+    @click.command()
+    @click.option("--numbers", type=CommaSeparated(IntRange(1, 10)))
+    def cmd(numbers):
+        click.echo(numbers)
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--numbers", "1,15,10"])
+    assert result.exit_code != 0
+    assert "15" in result.output
+    assert "range" in result.output.lower()
+
+
+def test_comma_separated_empty_string_returns_empty_list():
+    """Test that an empty input string returns an empty list."""
+    @click.command()
+    @click.option("--items", type=CommaSeparated())
+    def cmd(items):
+        click.echo(repr(items))
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--items", ""])
+    assert result.exit_code == 0
+    assert result.output.strip() == "[]"
+
+
+def test_comma_separated_repr_and_info_dict():
+    """Test __repr__ and to_info_dict for introspection."""
+    cs = CommaSeparated(IntRange(0, 5), strip_whitespace=False, filter_empty=False)
+    assert repr(cs) == "CommaSeparated(IntRange(0, 5), strip_whitespace=False, filter_empty=False)"
+    info = cs.to_info_dict()
+    assert info["name"] == "comma_separated(int_range)"
+    assert info["strip_whitespace"] is False
+    assert info["filter_empty"] is False
+    assert info["subtype"]["param_type"] == "IntRange"
+=== END ===
+

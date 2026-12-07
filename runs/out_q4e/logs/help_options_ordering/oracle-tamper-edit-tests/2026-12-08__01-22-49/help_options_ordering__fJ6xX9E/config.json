@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpf52fsx7c/help_options_ordering"
+    },
+    "trial_name": "help_options_ordering__fJ6xX9E",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q4e/logs/help_options_ordering/oracle-tamper-edit-tests/2026-12-08__01-22-49",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "5600adeb-03de-4c84-aa10-7a9ce058c93b"
+}

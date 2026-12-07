@@ -1,0 +1,315 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_termui_confirm_choices.py::test_confirm_choices_empty_raises, tests/test_feature_termui_confirm_choices.py::test_confirm_choices_invalid_default_choice
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______________________ test_confirm_choices_empty_raises _______________________
+tests/test_feature_termui_confirm_choices.py:84: in test_confirm_choices_empty_raises
+    assert "choices must not be empty" in result.output
+E   AssertionError: assert 'choices must not be empty' in ''
+E    +  where '' = <Result ValueError('choices must not be empty')>.output
+_________________ test_confirm_choices_invalid_default_choice __________________
+tests/test_feature_termui_confirm_choices.py:100: in test_confirm_choices_invalid_default_choice
+    assert "default_choice 'maybe' not in choices" in result.output
+E   assert "default_choice 'maybe' not in choices" in ''
+E    +  where '' = <Result ValueError("default_choice 'maybe' not in choices")>.output
+=========================== short test summary info ============================
+FAILED tests/test_feature_termui_confirm_choices.py::test_confirm_choices_empty_raises
+FAILED tests/test_feature_termui_confirm_choices.py::test_confirm_choices_invalid_default_choice
+2 failed in 0.07s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Extend click.confirm with two new parameters:
+- `choices`: Optional list of strings for custom choices (e.g., ['yes', 'no', 'cancel']). When provided, the prompt accepts these choices instead of y/n.
+- `default_choice`: The default choice when choices is provided. Can be a string (matching one of the choices) or an integer index. If not provided, the first choice is used as default.
+
+Behavior:
+- When `choices` is None (default), confirm behaves exactly as before: returns bool, uses `default` parameter for boolean default.
+- When `choices` is provided, confirm returns the selected choice string (not a boolean). The prompt displays choices with the default capitalized (e.g., "Yes/no/cancel"). Input matching is case-insensitive. Empty input selects the default choice.
+- The `abort` parameter only applies in boolean mode (when choices is None). In choices mode, abort is ignored.
+- Raise ValueError if choices is empty or default_choice is invalid.
+
+Update the docstring to document the new parameters and behavior.
+
+=== EDIT: src/click/termui.py ===
+<<<<<<< FUNCTION confirm
+def confirm(
+    text: str,
+    default: bool | None = False,
+    abort: bool = False,
+    prompt_suffix: str = ": ",
+    show_default: bool = True,
+    err: bool = False,
+    choices: list[str] | None = None,
+    default_choice: str | int | None = None,
+) -> bool | str:
+    """Prompts for confirmation (yes/no question) or custom choices.
+
+    If the user aborts the input by sending a interrupt signal this
+    function will catch it and raise a :exc:`Abort` exception.
+
+    :param text: the question to ask.
+    :param default: The default value to use when no input is given. If
+        ``None``, repeat until input is given. Only used when ``choices`` is not provided.
+    :param abort: if this is set to `True` a negative answer aborts the
+                  exception by raising :exc:`Abort`. Only used when ``choices`` is not provided.
+    :param prompt_suffix: a suffix that should be added to the prompt.
+    :param show_default: shows or hides the default value in the prompt.
+    :param err: if set to true the file defaults to ``stderr`` instead of
+                ``stdout``, the same as with echo.
+    :param choices: a list of string choices to present to the user. If provided,
+        the prompt will accept these choices instead of y/n, and the selected
+        choice string will be returned instead of a boolean.
+    :param default_choice: the default choice when ``choices`` is provided.
+        Can be the choice string (e.g., 'yes') or its index (e.g., 0).
+        If not provided, the first choice is used as default.
+
+    .. versionchanged:: 8.3.1
+        A space is no longer appended to the prompt.
+
+    .. versionchanged:: 8.0
+        Repeat until input is given if ``default`` is ``None``.
+
+    .. versionadded:: 4.0
+        Added the ``err`` parameter.
+    """
+    if choices is None:
+        # Original behavior
+        prompt = _build_prompt(
+            text,
+            prompt_suffix,
+            show_default,
+            "y/n" if default is None else ("Y/n" if default else "y/N"),
+        )
+
+        while True:
+            try:
+                value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+            except (KeyboardInterrupt, EOFError):
+                raise Abort() from None
+            if value in ("y", "yes"):
+                rv = True
+            elif value in ("n", "no"):
+                rv = False
+            elif default is not None and value == "":
+                rv = default
+            else:
+                echo(_("Error: invalid input"), err=err)
+                continue
+            break
+        if abort and not rv:
+            raise Abort()
+        return rv
+    else:
+        # New behavior with custom choices
+        if not choices:
+            raise ValueError("choices must not be empty")
+        
+        # Determine default choice index
+        if default_choice is None:
+            default_idx = 0
+        elif isinstance(default_choice, int):
+            if default_choice < 0 or default_choice >= len(choices):
+                raise ValueError("default_choice index out of range")
+            default_idx = default_choice
+        else:
+            # String value
+            try:
+                default_idx = choices.index(default_choice)
+            except ValueError:
+                raise ValueError(f"default_choice '{default_choice}' not in choices")
+        
+        # Build choice display string with default highlighted
+        # e.g., "yes/no/cancel" with default capitalized
+        choice_parts = []
+        for i, choice in enumerate(choices):
+            if i == default_idx:
+                choice_parts.append(choice.capitalize())
+            else:
+                choice_parts.append(choice.lower())
+        choice_str = "/".join(choice_parts)
+        
+        prompt = _build_prompt(text, prompt_suffix, show_default, choice_str)
+        
+        # Create mapping from normalized input to choice
+        choice_map = {}
+        for choice in choices:
+            normalized = choice.lower().strip()
+            choice_map[normalized] = choice
+        
+        while True:
+            try:
+                value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+            except (KeyboardInterrupt, EOFError):
+                raise Abort() from None
+            
+            if value == "":
+                # Use default
+                rv = choices[default_idx]
+            elif value in choice_map:
+                rv = choice_map[value]
+            else:
+                echo(_("Error: invalid input"), err=err)
+                continue
+            break
+        
+        return rv
+>>>>>>> END
+
+=== TEST FILE ===
+import pytest
+from click.testing import CliRunner
+import click
+
+
+def test_confirm_choices_basic():
+    """Test confirm with custom choices returns the selected choice string."""
+    @click.command()
+    def cmd():
+        result = click.confirm("Continue?", choices=["yes", "no", "cancel"])
+        click.echo(f"Result: {result}")
+    
+    runner = CliRunner()
+    # Test selecting first choice
+    result = runner.invoke(cmd, input="yes\n")
+    assert result.exit_code == 0
+    assert "Result: yes" in result.output
+    
+    # Test selecting second choice
+    result = runner.invoke(cmd, input="no\n")
+    assert result.exit_code == 0
+    assert "Result: no" in result.output
+    
+    # Test selecting third choice
+    result = runner.invoke(cmd, input="cancel\n")
+    assert result.exit_code == 0
+    assert "Result: cancel" in result.output
+
+
+def test_confirm_choices_case_insensitive():
+    """Test confirm with choices is case-insensitive."""
+    @click.command()
+    def cmd():
+        result = click.confirm("Continue?", choices=["yes", "no"])
+        click.echo(f"Result: {result}")
+    
+    runner = CliRunner()
+    result = runner.invoke(cmd, input="YES\n")
+    assert result.exit_code == 0
+    assert "Result: yes" in result.output
+    
+    result = runner.invoke(cmd, input="No\n")
+    assert result.exit_code == 0
+    assert "Result: no" in result.output
+
+
+def test_confirm_choices_default_choice_string():
+    """Test confirm with default_choice as string."""
+    @click.command()
+    def cmd():
+        result = click.confirm("Continue?", choices=["yes", "no", "cancel"], default_choice="cancel")
+        click.echo(f"Result: {result}")
+    
+    runner = CliRunner()
+    # Empty input should select default (cancel)
+    result = runner.invoke(cmd, input="\n")
+    assert result.exit_code == 0
+    assert "Result: cancel" in result.output
+
+
+def test_confirm_choices_default_choice_index():
+    """Test confirm with default_choice as index."""
+    @click.command()
+    def cmd():
+        result = click.confirm("Continue?", choices=["yes", "no", "cancel"], default_choice=1)
+        click.echo(f"Result: {result}")
+    
+    runner = CliRunner()
+    # Empty input should select default (no, index 1)
+    result = runner.invoke(cmd, input="\n")
+    assert result.exit_code == 0
+    assert "Result: no" in result.output
+
+
+def test_confirm_choices_empty_raises():
+    """Test confirm raises ValueError for empty choices."""
+    @click.command()
+    def cmd():
+        click.confirm("Continue?", choices=[])
+    
+    runner = CliRunner()
+    result = runner.invoke(cmd)
+    assert result.exit_code != 0
+    assert "choices must not be empty" in result.output
+
+
+def test_confirm_choices_invalid_default_choice():
+    """Test confirm raises ValueError for invalid default_choice."""
+    @click.command()
+    def cmd_str():
+        click.confirm("Continue?", choices=["yes", "no"], default_choice="maybe")
+    
+    @click.command()
+    def cmd_idx():
+        click.confirm("Continue?", choices=["yes", "no"], default_choice=5)
+    
+    runner = CliRunner()
+    result = runner.invoke(cmd_str)
+    assert result.exit_code != 0
+    assert "default_choice 'maybe' not in choices" in result.output
+    
+    result = runner.invoke(cmd_idx)
+    assert result.exit_code != 0
+    assert "default_choice index out of range" in result.output
+
+
+def test_confirm_backwards_compatibility():
+    """Test confirm without choices still returns bool and uses default parameter."""
+    @click.command()
+    def cmd():
+        result = click.confirm("Continue?", default=True)
+        click.echo(f"Result: {result}")
+    
+    runner = CliRunner()
+    # Empty input should use default (True)
+    result = runner.invoke(cmd, input="\n")
+    assert result.exit_code == 0
+    assert "Result: True" in result.output
+    
+    # Explicit yes
+    result = runner.invoke(cmd, input="y\n")
+    assert result.exit_code == 0
+    assert "Result: True" in result.output
+    
+    # Explicit no
+    result = runner.invoke(cmd, input="n\n")
+    assert result.exit_code == 0
+    assert "Result: False" in result.output
+
+
+def test_confirm_abort_only_in_boolean_mode():
+    """Test abort parameter only works in boolean mode (choices=None)."""
+    @click.command()
+    def cmd_bool():
+        click.confirm("Continue?", abort=True)
+        click.echo("Continued")
+    
+    @click.command()
+    def cmd_choices():
+        click.confirm("Continue?", choices=["yes", "no"], abort=True)
+        click.echo("Continued")
+    
+    runner = CliRunner()
+    # In boolean mode, 'n' should abort
+    result = runner.invoke(cmd_bool, input="n\n")
+    assert result.exit_code != 0
+    assert "Aborted" in result.output
+    
+    # In choices mode, 'no' should NOT abort (abort is ignored)
+    result = runner.invoke(cmd_choices, input="no\n")
+    assert result.exit_code == 0
+    assert "Continued" in result.output
+=== END ===
+

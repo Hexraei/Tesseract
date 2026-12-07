@@ -1,0 +1,6 @@
+[
+  "tests/test_feature_help_options_ordering.py::test_command_alphabetical_order",
+  "tests/test_feature_help_options_ordering.py::test_command_required_first_order",
+  "tests/test_feature_help_options_ordering.py::test_context_alphabetical_overrides_command_declaration",
+  "tests/test_feature_help_options_ordering.py::test_context_required_first"
+]

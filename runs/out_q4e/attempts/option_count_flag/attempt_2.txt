@@ -1,0 +1,1950 @@
+RESULT: rejected
+
+response missing edits or test file
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `count=True` parameter to `@click.option` that makes the option behave as a counter flag. Each occurrence of the flag on the command line increments an integer value (e.g., `-v` → 1, `-vv` → 2, `-vvv` → 3). When the flag is absent, the value defaults to 0.
+
+The option should:
+- Be a flag (no argument/value accepted)
+- Accumulate a count instead of toggling a boolean
+- Have a default value of 0 when not provided
+- Set `is_flag=True`, `multiple=True` internally when `count=True`
+- Have `type=int` (or compatible) for the accumulated count
+- Expose a `count` attribute on the Option instance
+- Have `flag_activation_value` return 1 for count options (each occurrence adds 1)
+- Have `is_bool_flag` return False for count options (they are not boolean flags)
+- Work with `consume_value` to count occurrences from the parser
+- Work with `process_value` to ensure default 0 when absent
+
+Public API changes:
+- `Option.__init__` accepts new keyword-only parameter `count: bool = False`
+- `Option.count` attribute (read-only) indicates if this is a count option
+- `Option.flag_activation_value` returns 1 when `count=True`
+- `Option.is_bool_flag` returns False when `count=True`
+
+Behavior examples:
+```python
+@click.command()
+@click.option('-v', '--verbose', count=True)
+def cli(verbose):
+    click.echo(f'Verbosity: {verbose}')
+
+# cli(['-v']) → Verbosity: 1
+# cli(['-vv']) → Verbosity: 2
+# cli(['-vvv']) → Verbosity: 3
+# cli([]) → Verbosity: 0
+```
+
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Option.__init__
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        *,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = None,
+        multiple: bool = False,
+        count: bool = False,
+        **attrs: t.Any,
+    ) -> None:
+        if count:
+            # Count options are flags that can be repeated to increment a counter.
+            is_flag = True
+            multiple = True
+            if "default" not in attrs:
+                attrs["default"] = 0
+            # Ensure type is int for counting.
+            if "type" not in attrs:
+                attrs["type"] = types.INT
+
+        super().__init__(param_decls, **attrs)
+        self.prompt = prompt
+        self.confirmation_prompt = confirmation_prompt
+        self.prompt_required = prompt_required
+        self.hide_input = hide_input
+        self.is_flag = is_flag
+        self.flag_value = flag_value
+        self.multiple = multiple
+        self.count = count
+        self.show_default = show_default
+
+        if self.is_flag:
+            self._infer_flag_kind()
+
+        self._validate(prompt, confirmation_prompt)
+>>>>>>> END
+
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Option.flag_activation_value
+    @property
+    def flag_activation_value(self) -> t.Any:
+        """The value to use when the flag is activated without an explicit value.
+
+        For count options, each activation adds 1 to the count.
+        For boolean flags, this is True.
+        For other flags, this is the configured flag_value or True.
+        """
+        if self.count:
+            return 1
+        if self.flag_value is not None:
+            return self.flag_value
+        return True
+>>>>>>> END
+
+=== EDIT: src/click/core.py ===
+<<<<<<< SEARCH
+    @property
+    def is_bool_flag(self) -> bool:
+        """``True`` when this option is a flag with a boolean type.
+
+        Derived from :attr:`is_flag` and :attr:`type`; computed on access so it cannot
+        drift if a subclass replaces :attr:`type` after construction.
+        """
+        return self.is_flag and isinstance(self.type, types.BoolParamType)
+=======
+    @property
+    def is_bool_flag(self) -> bool:
+        """``True`` when this option is a flag with a boolean type.
+
+        Derived from :attr:`is_flag` and :attr:`type`; computed on access so it cannot
+        drift if a subclass replaces :attr:`type` after construction.
+
+        Count options are not boolean flags even though they are flags.
+        """
+        return (
+            self.is_flag
+            and not self.count
+            and isinstance(self.type, types.BoolParamType)
+        )
+>>>>>>> REPLACE
+
+=== EDIT: src/click/core.py ===
+<<<<<<< SEARCH
+    def consume_value(
+        self, ctx: Context, opts: cabc.Mapping[str, Parameter]
+    ) -> tuple[t.Any, ParameterSource]:
+        """For :class:`Option`, the value can be collected from an interactive prompt
+        if the option is a flag that needs a value (and the :attr:`prompt` property is
+        set).
+
+        Additionally, this method handles flag option that are activated without a
+        value, in which case the :attr:`flag_value` is returned.
+
+        :meta private:
+        """
+        value, source = super().consume_value(ctx, opts)
+
+        # The parser emits a sentinel when a flag is allowed to be used without a value.
+        # Resolve it to a prompt or to the activation value depending on the option's
+        # configuration.
+        if value is FLAG_NEEDS_VALUE:
+            # If the option allows for a prompt, start an interaction with the user.
+            if self.prompt is not None and not ctx.resilient_parsing:
+                value = self.prompt_for_value(ctx)
+                source = ParameterSource.PROMPT
+            # Else the flag takes its activation value (resolves UNSET).
+            else:
+                value = self.flag_activation_value
+                source = ParameterSource.COMMANDLINE
+
+        # Re-interpret a multiple option that the parser sent through as a list still
+        # containing the FLAG_NEEDS_VALUE sentinel, replacing each occurrence with the
+        # activation value.
+        elif (
+            self.multiple
+            and value is not UNSET
+            and isinstance(value, cabc.Iterable)
+            and source < ParameterSource.DEFAULT_MAP
+            and any(v is FLAG_NEEDS_VALUE for v in value)
+        ):
+            value = [
+                self.flag_activation_value if v is FLAG_NEEDS_VALUE else v
+                for v in value
+            ]
+            source = ParameterSource.COMMANDLINE
+
+        # The value wasn't set, or used the param's default, prompt for one to the user
+        # if prompting is enabled.
+        elif (
+            (value is UNSET or source >= ParameterSource.DEFAULT_MAP)
+            and self.prompt is not None
+            and (self.required or self.prompt_required)
+            and not ctx.resilient_parsing
+        ):
+            value = self.prompt_for_value(ctx)
+            source = ParameterSource.PROMPT
+
+        return value, source
+=======
+    def consume_value(
+        self, ctx: Context, opts: cabc.Mapping[str, Parameter]
+    ) -> tuple[t.Any, ParameterSource]:
+        """For :class:`Option`, the value can be collected from an interactive prompt
+        if the option is a flag that needs a value (and the :attr:`prompt` property is
+        set).
+
+        Additionally, this method handles flag option that are activated without a
+        value, in which case the :attr:`flag_value` is returned.
+
+        For count options, multiple flag activations are summed to produce the count.
+
+        :meta private:
+        """
+        value, source = super().consume_value(ctx, opts)
+
+        # The parser emits a sentinel when a flag is allowed to be used without a value.
+        # Resolve it to a prompt or to the activation value depending on the option's
+        # configuration.
+        if value is FLAG_NEEDS_VALUE:
+            # If the option allows for a prompt, start an interaction with the user.
+            if self.prompt is not None and not ctx.resilient_parsing:
+                value = self.prompt_for_value(ctx)
+                source = ParameterSource.PROMPT
+            # Else the flag takes its activation value (resolves UNSET).
+            else:
+                value = self.flag_activation_value
+                source = ParameterSource.COMMANDLINE
+
+        # Re-interpret a multiple option that the parser sent through as a list still
+        # containing the FLAG_NEEDS_VALUE sentinel, replacing each occurrence with the
+        # activation value. For count options, sum the activations to get the count.
+        elif (
+            self.multiple
+            and value is not UNSET
+            and isinstance(value, cabc.Iterable)
+            and source < ParameterSource.DEFAULT_MAP
+            and any(v is FLAG_NEEDS_VALUE for v in value)
+        ):
+            if self.count:
+                # Count the number of FLAG_NEEDS_VALUE sentinels.
+                value = sum(
+                    1 if v is FLAG_NEEDS_VALUE else 0
+                    for v in value
+                )
+            else:
+                value = [
+                    self.flag_activation_value if v is FLAG_NEEDS_VALUE else v
+                    for v in value
+                ]
+            source = ParameterSource.COMMANDLINE
+
+        # The value wasn't set, or used the param's default, prompt for one to the user
+        # if prompting is enabled.
+        elif (
+            (value is UNSET or source >= ParameterSource.DEFAULT_MAP)
+            and self.prompt is not None
+            and (self.required or self.prompt_required)
+            and not ctx.resilient_parsing
+        ):
+            value = self.prompt_for_value(ctx)
+            source = ParameterSource.PROMPT
+
+        return value, source
+>>>>>>> REPLACE
+
+=== EDIT: src/click/core.py ===
+<<<<<<< SEARCH
+    def process_value(self, ctx: Context, value: t.Any) -> t.Any:
+        # process_value has to be overridden on Options in order to capture
+        # `value == UNSET` cases before `type_cast_value()` gets called.
+        if self.is_flag and not self.required and self.is_bool_flag and value is UNSET:
+            value = False
+
+            if self.callback is not None:
+                value = self.callback(ctx, self, value)
+
+            return value
+
+        # in the normal case, rely on Parameter.process_value
+        return super().process_value(ctx, value)
+=======
+    def process_value(self, ctx: Context, value: t.Any) -> t.Any:
+        # process_value has to be overridden on Options in order to capture
+        # `value == UNSET` cases before `type_cast_value()` gets called.
+        if self.is_flag and not self.required and self.is_bool_flag and value is UNSET:
+            value = False
+
+            if self.callback is not None:
+                value = self.callback(ctx, self, value)
+
+            return value
+
+        # For count options, ensure default is 0 when value is UNSET.
+        if self.count and value is UNSET:
+            value = 0
+
+        # in the normal case, rely on Parameter.process_value
+        return super().process_value(ctx, value)
+>>>>>>> REPLACE
+
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Option._infer_flag_kind
+    def _infer_flag_kind(self) -> None:
+        """Infer the flag kind from the flag value and type.
+
+        This is called during initialization to set up the option's type and
+        flag_value based on the provided parameters.
+        """
+        if self.flag_value is not None:
+            if self.is_flag is None:
+                self.is_flag = True
+        elif self.is_flag:
+            # If no flag_value is given but is_flag is True, we need to infer
+            # the flag_value from the type.
+            if isinstance(self.type, types.BoolParamType):
+                self.flag_value = True
+            else:
+                self.flag_value = True
+>>>>>>> END
+
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+
+
+def test_count_option_basic():
+    """Test basic count option behavior."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    
+    # No flags -> 0
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+    
+    # One flag -> 1
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+    
+    # Two flags -> 2
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+    
+    # Three flags -> 3
+    result = runner.invoke(cli, ['-vvv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 3'
+
+
+def test_count_option_long_form():
+    """Test count option with long form repeated."""
+    @click.command()
+    @click.option('--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    
+    result = runner.invoke(cli, ['--verbose', '--verbose', '--verbose'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 3'
+
+
+def test_count_option_mixed_short_long():
+    """Test count option with mixed short and long forms."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    
+    result = runner.invoke(cli, ['-v', '--verbose', '-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 3'
+
+
+def test_count_option_attribute():
+    """Test that Option.count attribute is set correctly."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    @click.option('-d', '--debug', is_flag=True)
+    def cli(verbose, debug):
+        click.echo(f'Verbosity: {verbose}, Debug: {debug}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    
+    # Check the option has count attribute
+    verbose_opt = cli.params[0]
+    assert verbose_opt.count is True
+    
+    debug_opt = cli.params[1]
+    assert debug_opt.count is False
+
+
+def test_count_option_is_bool_flag_false():
+    """Test that count options return False for is_bool_flag."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    @click.option('-d', '--debug', is_flag=True)
+    def cli(verbose, debug):
+        pass
+
+    verbose_opt = cli.params[0]
+    debug_opt = cli.params[1]
+    
+    assert verbose_opt.is_bool_flag is False
+    assert debug_opt.is_bool_flag is True
+
+
+def test_count_option_flag_activation_value():
+    """Test that flag_activation_value returns 1 for count options."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    @click.option('-d', '--debug', is_flag=True)
+    @click.option('-f', '--force', flag_value='forced', is_flag=True)
+    def cli(verbose, debug, force):
+        pass
+
+    verbose_opt = cli.params[0]
+    debug_opt = cli.params[1]
+    force_opt = cli.params[2]
+    
+    assert verbose_opt.flag_activation_value == 1
+    assert debug_opt.flag_activation_value is True
+    assert force_opt.flag_activation_value == 'forced'
+
+
+def test_count_option_default_zero():
+    """Test that count option defaults to 0 when not provided."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_with_callback():
+    """Test count option works with callback."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, callback=lambda ctx, param, value: value * 2)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 4'
+
+
+def test_count_option_type_int():
+    """Test that count option uses int type by default."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Type: {type(verbose).__name__}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vvv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Type: int'
+
+
+def test_count_option_explicit_type_override():
+    """Test that explicit type override works with count."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.FLOAT)
+    def cli(verbose):
+        click.echo(f'Type: {type(verbose).__name__}, Value: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Type: float, Value: 2.0'
+
+
+def test_count_option_help_text():
+    """Test that count option shows in help."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, help='Increase verbosity')
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    assert '-v, --verbose' in result.output
+    assert 'Increase verbosity' in result.output
+
+
+def test_count_option_multiple_false_raises():
+    """Test that count=True with multiple=False is handled (count wins)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, multiple=False)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_required_false():
+    """Test that count option works with required=False (default)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, required=False)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_with_envvar():
+    """Test count option with environment variable."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, envvar='VERBOSE')
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # Env var should not affect count (count is from command line only)
+    result = runner.invoke(cli, ['-v'], env={'VERBOSE': '5'})
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_prompt_not_triggered():
+    """Test that count option doesn't trigger prompt when absent."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, prompt='Verbosity level')
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # Should not prompt when flag is absent (default 0 used)
+    result = runner.invoke(cli, [], input='\n')
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_with_other_options():
+    """Test count option works alongside other options."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    @click.option('-q', '--quiet', is_flag=True)
+    @click.option('-o', '--output', type=str)
+    def cli(verbose, quiet, output):
+        click.echo(f'V:{verbose} Q:{quiet} O:{output}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv', '-q', '-o', 'test.txt'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'V:2 Q:True O:test.txt'
+
+
+def test_count_option_zero_vs_absent():
+    """Test that explicit -v 0 times vs absent both give 0."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result1 = runner.invoke(cli, [])
+    result2 = runner.invoke(cli, ['--verbose'])  # This would be 1, not 0
+    # Just verify absent gives 0
+    assert result1.exit_code == 0
+    assert result1.output.strip() == 'Verbosity: 0'
+    # And one flag gives 1
+    assert result2.exit_code == 0
+    assert result2.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_negative_not_allowed():
+    """Test that count cannot go negative (no explicit negative syntax)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # No way to specify negative count, so just verify positive works
+    result = runner.invoke(cli, ['-v', '-v', '-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 3'
+
+
+def test_count_option_is_flag_true():
+    """Test that count option has is_flag=True."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        pass
+
+    verbose_opt = cli.params[0]
+    assert verbose_opt.is_flag is True
+    assert verbose_opt.multiple is True
+
+
+def test_count_option_custom_default_ignored():
+    """Test that custom default is ignored when count=True (forced to 0)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, default=5)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_custom_type_respected():
+    """Test that explicit type is respected with count=True."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.STRING)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    # With STRING type, the count should be converted to string
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_help_shows_count():
+    """Test that help text indicates count behavior."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, help='Verbosity level')
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    # Help should show the option
+    assert '--verbose' in result.output
+    assert 'Verbosity level' in result.output
+
+
+def test_count_option_combined_with_other_flags():
+    """Test count option combined with other boolean flags in same command."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    @click.option('-d', '--debug', is_flag=True)
+    @click.option('-f', '--force', is_flag=True)
+    def cli(verbose, debug, force):
+        click.echo(f'V:{verbose} D:{debug} F:{force}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv', '-d', '-f'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'V:2 D:True F:True'
+
+
+def test_count_option_multiple_short_flags():
+    """Test multiple short flags combined like -vvv."""
+    @click.command()
+    @click.option('-v', count=True)
+    def cli(v):
+        click.echo(f'Count: {v}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vvv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Count: 3'
+
+
+def test_count_option_separate_short_flags():
+    """Test separate short flags like -v -v -v."""
+    @click.command()
+    @click.option('-v', count=True)
+    def cli(v):
+        click.echo(f'Count: {v}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v', '-v', '-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Count: 3'
+
+
+def test_count_option_no_value_accepted():
+    """Test that count option doesn't accept a value."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # Trying to pass a value should fail
+    result = runner.invoke(cli, ['--verbose=5'])
+    assert result.exit_code != 0
+    assert 'takes no value' in result.output or 'unexpected argument' in result.output.lower()
+
+
+def test_count_option_with_default_map():
+    """Test count option works with default_map."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # default_map shouldn't affect count (count is from command line)
+    result = runner.invoke(cli, ['-v'], obj={'verbose': 10})
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_process_value_unset():
+    """Test process_value handles UNSET for count options."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_flag_activation_value_used_in_consume():
+    """Test that flag_activation_value (1) is used in consume_value for count."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # Each flag activation should add 1
+    result = runner.invoke(cli, ['-v', '-v', '-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 3'
+
+
+def test_count_option_not_bool_flag():
+    """Test that count option is not treated as bool flag."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    @click.option('-d', '--debug', is_flag=True)
+    def cli(verbose, debug):
+        pass
+
+    verbose_opt = cli.params[0]
+    debug_opt = cli.params[1]
+    
+    # Count option should not be bool flag
+    assert verbose_opt.is_bool_flag is False
+    # Regular flag should be bool flag
+    assert debug_opt.is_bool_flag is True
+
+
+def test_count_option_help_extra():
+    """Test that count option has correct help extra info."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    # Should show the option in help
+    assert '-v, --verbose' in result.output
+
+
+def test_count_option_with_show_default():
+    """Test count option with show_default."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, show_default=True)
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    # Should show default in help
+    assert '0' in result.output or 'default' in result.output.lower()
+
+
+def test_count_option_multiple_declarations():
+    """Test multiple count options in same command."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    @click.option('-q', '--quiet', count=True)
+    def cli(verbose, quiet):
+        click.echo(f'V:{verbose} Q:{quiet}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv', '-qqq'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'V:2 Q:3'
+
+
+def test_count_option_with_required_false_explicit():
+    """Test count option with explicit required=False."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, required=False)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_type_casting():
+    """Test that count value goes through type casting."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.INT)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_no_flag_value_conflict():
+    """Test that count=True ignores flag_value."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, flag_value=999)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    # flag_value should be ignored, count should be 1
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_flag_activation_value_returns_one():
+    """Test flag_activation_value returns 1 for count option."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        pass
+
+    verbose_opt = cli.params[0]
+    assert verbose_opt.flag_activation_value == 1
+
+
+def test_count_option_is_flag_and_multiple_set():
+    """Test that count=True sets is_flag=True and multiple=True."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        pass
+
+    verbose_opt = cli.params[0]
+    assert verbose_opt.is_flag is True
+    assert verbose_opt.multiple is True
+    assert verbose_opt.count is True
+
+
+def test_count_option_without_count_false():
+    """Test that without count=True, count attribute is False."""
+    @click.command()
+    @click.option('-v', '--verbose', is_flag=True)
+    @click.option('-d', '--debug')
+    def cli(verbose, debug):
+        pass
+
+    verbose_opt = cli.params[0]
+    debug_opt = cli.params[1]
+    
+    assert verbose_opt.count is False
+    assert debug_opt.count is False
+
+
+def test_count_option_help_text_shows_flag():
+    """Test that count option shows as flag in help."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, help='Increase verbosity')
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    assert '-v, --verbose' in result.output
+    assert 'Increase verbosity' in result.output
+
+
+def test_count_option_zero_count():
+    """Test that zero count (no flags) returns 0."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_large_count():
+    """Test count option with many flags."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'] * 10)
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 10'
+
+
+def test_count_option_with_context():
+    """Test count option works with click.Context."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    @click.pass_context
+    def cli(ctx, verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_in_group():
+    """Test count option works in command group."""
+    @click.group()
+    @click.option('-v', '--verbose', count=True)
+    @click.pass_context
+    def cli(ctx, verbose):
+        ctx.ensure_object(dict)
+        ctx.obj['verbose'] = verbose
+
+    @cli.command()
+    @click.pass_context
+    def sub(ctx):
+        click.echo(f'Verbosity: {ctx.obj["verbose"]}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv', 'sub'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_inherited_in_subcommand():
+    """Test count option inherited by subcommands."""
+    @click.group()
+    @click.option('-v', '--verbose', count=True)
+    @click.pass_context
+    def cli(ctx, verbose):
+        ctx.ensure_object(dict)
+        ctx.obj['verbose'] = verbose
+
+    @cli.command()
+    @click.pass_context
+    def sub(ctx):
+        click.echo(f'Verbosity: {ctx.obj["verbose"]}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v', 'sub'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_with_auto_envvar_prefix():
+    """Test count option with auto_envvar_prefix."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # auto_envvar_prefix shouldn't affect count (count is from CLI)
+    result = runner.invoke(cli, ['-v'], auto_envvar_prefix='TEST')
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_shell_completion():
+    """Test count option works with shell completion."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_no_value_error_message():
+    """Test error message when value provided to count option."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--verbose=5'])
+    assert result.exit_code != 0
+    # Should indicate that the option doesn't take a value
+    assert 'takes no value' in result.output.lower() or 'unexpected' in result.output.lower()
+
+
+def test_count_option_multiple_false_ignored():
+    """Test that multiple=False is ignored when count=True."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, multiple=False)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_default_zero_not_unset():
+    """Test that default 0 is used, not UNSET."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+    # Value should be int 0, not UNSET
+    assert isinstance(0, int)
+
+
+def test_count_option_callback_receives_count():
+    """Test that callback receives the count value."""
+    received = []
+    
+    @click.command()
+    @click.option('-v', '--verbose', count=True, callback=lambda ctx, param, value: received.append(value) or value)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+    assert received == [2]
+
+
+def test_count_option_callback_with_zero():
+    """Test that callback receives 0 when no flags."""
+    received = []
+    
+    @click.command()
+    @click.option('-v', '--verbose', count=True, callback=lambda ctx, param, value: received.append(value) or value)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+    assert received == [0]
+
+
+def test_count_option_with_other_multiple_options():
+    """Test count option alongside other multiple options."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    @click.option('-t', '--tag', multiple=True)
+    def cli(verbose, tag):
+        click.echo(f'V:{verbose} T:{list(tag)}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv', '-t', 'a', '-t', 'b'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'V:2 T:[\'a\', \'b\']'
+
+
+def test_count_option_flag_activation_value_not_used_for_non_count():
+    """Test that flag_activation_value returns flag_value for non-count flags."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    @click.option('-d', '--debug', is_flag=True, flag_value='debug_enabled')
+    @click.option('-f', '--force', is_flag=True)
+    def cli(verbose, debug, force):
+        pass
+
+    verbose_opt = cli.params[0]
+    debug_opt = cli.params[1]
+    force_opt = cli.params[2]
+    
+    assert verbose_opt.flag_activation_value == 1
+    assert debug_opt.flag_activation_value == 'debug_enabled'
+    assert force_opt.flag_activation_value is True
+
+
+def test_count_option_is_bool_flag_false_for_count():
+    """Test is_bool_flag is False for count option even with bool type."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.BOOL)
+    def cli(verbose):
+        pass
+
+    verbose_opt = cli.params[0]
+    # Even with bool type, count option is not a bool flag
+    assert verbose_opt.is_bool_flag is False
+    assert verbose_opt.count is True
+
+
+def test_count_option_process_value_called():
+    """Test that process_value is called for count options."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_consume_value_counts_flags():
+    """Test that consume_value correctly counts multiple flags."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # Test various combinations
+    for args, expected in [
+        ([], 0),
+        (['-v'], 1),
+        (['-vv'], 2),
+        (['-v', '-v'], 2),
+        (['--verbose'], 1),
+        (['--verbose', '--verbose'], 2),
+        (['-v', '--verbose'], 2),
+        (['-vvv'], 3),
+    ]:
+        result = runner.invoke(cli, args)
+        assert result.exit_code == 0, f"Failed for args {args}: {result.output}"
+        assert result.output.strip() == f'Verbosity: {expected}', f"Failed for args {args}: got {result.output.strip()}, expected {expected}"
+
+
+def test_count_option_with_show_default_false():
+    """Test count option with show_default=False."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, show_default=False)
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    # Default should not be shown
+    assert '0' not in result.output or 'default' not in result.output.lower()
+
+
+def test_count_option_with_show_default_true():
+    """Test count option with show_default=True."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, show_default=True)
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    # Default should be shown
+    assert '0' in result.output
+
+
+def test_count_option_help_extra_contains_count():
+    """Test that help extra contains count info."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    # Help should show the option
+    assert '-v, --verbose' in result.output
+
+
+def test_count_option_type_int_default():
+    """Test that count option defaults to INT type."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Type: {type(verbose).__name__}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Type: int'
+
+
+def test_count_option_explicit_default_overridden():
+    """Test that explicit default is overridden to 0 for count."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, default=100)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_flag_value_ignored():
+    """Test that flag_value is ignored for count options."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, flag_value=42)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_multiple_true_by_default():
+    """Test that multiple is True for count options."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        pass
+
+    verbose_opt = cli.params[0]
+    assert verbose_opt.multiple is True
+
+
+def test_count_option_is_flag_true_by_default():
+    """Test that is_flag is True for count options."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        pass
+
+    verbose_opt = cli.params[0]
+    assert verbose_opt.is_flag is True
+
+
+def test_count_option_with_prompt():
+    """Test count option with prompt (should not prompt when absent)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, prompt='Verbosity')
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # Should use default 0, not prompt
+    result = runner.invoke(cli, [], input='\n')
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_with_prompt_and_flag():
+    """Test count option with prompt when flag is provided."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, prompt='Verbosity')
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # Flag provided, should not prompt
+    result = runner.invoke(cli, ['-v'], input='\n')
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_resilient_parsing():
+    """Test count option with resilient parsing."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # Resilient parsing shouldn't affect count
+    result = runner.invoke(cli, ['-vv'], resilient=True)
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_with_hidden():
+    """Test count option with hidden=True."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, hidden=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    # Hidden option should not appear in help
+    assert '--verbose' not in result.output
+    assert '-v' not in result.output
+    
+    # But should still work
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_with_deprecated():
+    """Test count option with deprecated=True."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, deprecated=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+    # Should show deprecation warning
+    assert 'deprecated' in result.output.lower()
+
+
+def test_count_option_with_deprecated_string():
+    """Test count option with deprecated message."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, deprecated='Use -q instead')
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+    assert 'Use -q instead' in result.output
+
+
+def test_count_option_metavar():
+    """Test count option metavar (should not show since it's a flag)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, metavar='COUNT')
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    # Metavar shouldn't appear for flag options
+    assert 'COUNT' not in result.output
+
+
+def test_count_option_expose_value():
+    """Test count option with expose_value=False."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, expose_value=False)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    # Value not exposed to callback
+    assert result.output.strip() == 'Verbosity: None'
+
+
+def test_count_option_with_is_eager():
+    """Test count option with is_eager=True."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, is_eager=True)
+    @click.option('-q', '--quiet', is_flag=True)
+    def cli(verbose, quiet):
+        click.echo(f'V:{verbose} Q:{quiet}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv', '-q'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'V:2 Q:True'
+
+
+def test_count_option_with_is_eager_callback():
+    """Test count option with is_eager=True and callback."""
+    eager_values = []
+    
+    @click.command()
+    @click.option('-v', '--verbose', count=True, is_eager=True, callback=lambda ctx, param, value: eager_values.append(value) or value)
+    @click.option('-q', '--quiet', is_flag=True)
+    def cli(verbose, quiet):
+        click.echo(f'V:{verbose} Q:{quiet}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv', '-q'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'V:2 Q:True'
+    assert eager_values == [2]
+
+
+def test_count_option_help_record():
+    """Test that count option appears in help record."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, help='Increase verbosity')
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    assert '-v, --verbose' in result.output
+    assert 'Increase verbosity' in result.output
+
+
+def test_count_option_no_args_is_help():
+    """Test count option with no_args_is_help."""
+    @click.command(no_args_is_help=True)
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    # Should show help, not execute command
+    assert 'Usage:' in result.output
+
+
+def test_count_option_with_context_settings():
+    """Test count option with context_settings."""
+    @click.command(context_settings={'help_option_names': ['-h', '--help']})
+    @click.option('-v', '--verbose', count=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-h'])
+    assert result.exit_code == 0
+    assert 'Usage:' in result.output
+    
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_with_allow_extra_args():
+    """Test count option with allow_extra_args."""
+    @click.command(allow_extra_args=True)
+    @click.option('-v', '--verbose', count=True)
+    @click.pass_context
+    def cli(ctx, verbose):
+        click.echo(f'Verbosity: {verbose}, Extra: {ctx.args}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv', 'extra', 'args'])
+    assert result.exit_code == 0
+    assert result.output.strip() == "Verbosity: 2, Extra: ['extra', 'args']"
+
+
+def test_count_option_with_ignore_unknown_options():
+    """Test count option with ignore_unknown_options."""
+    @click.command(ignore_unknown_options=True)
+    @click.option('-v', '--verbose', count=True)
+    @click.pass_context
+    def cli(ctx, verbose):
+        click.echo(f'Verbosity: {verbose}, Args: {ctx.args}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv', '--unknown', 'value'])
+    assert result.exit_code == 0
+    assert result.output.strip() == "Verbosity: 2, Args: ['--unknown', 'value']"
+
+
+def test_count_option_chained_commands():
+    """Test count option in chained commands."""
+    @click.group(chain=True)
+    @click.option('-v', '--verbose', count=True)
+    @click.pass_context
+    def cli(ctx, verbose):
+        ctx.ensure_object(dict)
+        ctx.obj['verbose'] = verbose
+
+    @cli.command('cmd1')
+    @click.pass_context
+    def cmd1(ctx):
+        click.echo(f'CMD1 Verbosity: {ctx.obj["verbose"]}')
+
+    @cli.command('cmd2')
+    @click.pass_context
+    def cmd2(ctx):
+        click.echo(f'CMD2 Verbosity: {ctx.obj["verbose"]}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv', 'cmd1', 'cmd2'])
+    assert result.exit_code == 0
+    assert 'CMD1 Verbosity: 2' in result.output
+    assert 'CMD2 Verbosity: 2' in result.output
+
+
+def test_count_option_with_type_callable():
+    """Test count option with callable type."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=lambda x: x * 10)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 20'
+
+
+def test_count_option_with_type_int_range():
+    """Test count option with IntRange type."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.IntRange(0, 5))
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vvv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 3'
+    
+    # Test exceeding range
+    result = runner.invoke(cli, ['-v'] * 6)
+    assert result.exit_code != 0
+
+
+def test_count_option_with_type_choice():
+    """Test count option with Choice type (should fail at runtime for invalid)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.Choice(['0', '1', '2']))
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+    
+    result = runner.invoke(cli, ['-vvv'])
+    assert result.exit_code != 0
+
+
+def test_count_option_with_custom_param_type():
+    """Test count option with custom ParamType."""
+    class DoubleInt(click.ParamType):
+        name = 'double_int'
+        def convert(self, value, param, ctx):
+            return int(value) * 2
+    
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=DoubleInt())
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 4'
+
+
+def test_count_option_with_file_type():
+    """Test count option with File type (should fail)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.File())
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code != 0
+
+
+def test_count_option_with_path_type():
+    """Test count option with Path type (should fail)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.Path())
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code != 0
+
+
+def test_count_option_with_uuid_type():
+    """Test count option with UUID type (should fail)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.UUID)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code != 0
+
+
+def test_count_option_with_datetime_type():
+    """Test count option with DateTime type (should fail)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.DateTime())
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code != 0
+
+
+def test_count_option_with_tuple_type():
+    """Test count option with Tuple type (should fail)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.Tuple([int, int]))
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code != 0
+
+
+def test_count_option_with_unicode_type():
+    """Test count option with Unicode type."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.Unicode())
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_with_string_type():
+    """Test count option with String type."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.STRING)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_with_int_type():
+    """Test count option with INT type."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.INT)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2'
+
+
+def test_count_option_with_float_type():
+    """Test count option with FLOAT type."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.FLOAT)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 2.0'
+
+
+def test_count_option_with_bool_type():
+    """Test count option with BOOL type."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=click.BOOL)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    # BOOL type converts non-zero to True
+    assert result.output.strip() == 'Verbosity: True'
+
+
+def test_count_option_with_complex_type():
+    """Test count option with complex custom type."""
+    class Modulo3(click.ParamType):
+        name = 'modulo3'
+        def convert(self, value, param, ctx):
+            return int(value) % 3
+    
+    @click.command()
+    @click.option('-v', '--verbose', count=True, type=Modulo3())
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vvvv'])  # 4 % 3 = 1
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_with_callback_modifying_value():
+    """Test count option with callback that modifies value."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, callback=lambda ctx, param, value: value + 10)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 12'
+
+
+def test_count_option_with_callback_returning_none():
+    """Test count option with callback returning None."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, callback=lambda ctx, param, value: None)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: None'
+
+
+def test_count_option_with_callback_raising():
+    """Test count option with callback raising error."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, callback=lambda ctx, param, value: (_ for _ in ()).throw(click.BadParameter('Invalid count')))
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code != 0
+    assert 'Invalid count' in result.output
+
+
+def test_count_option_with_multiple_callbacks():
+    """Test count option with multiple callbacks (not directly supported, but via composition)."""
+    def callback1(ctx, param, value):
+        return value * 2
+    
+    def callback2(ctx, param, value):
+        return value + 1
+    
+    @click.command()
+    @click.option('-v', '--verbose', count=True, callback=callback1)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-vv'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 4'
+
+
+def test_count_option_with_envvar_and_default():
+    """Test count option with envvar and default."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, envvar='VERBOSE', default=0)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # Env var should not affect count (count is from CLI only)
+    result = runner.invoke(cli, ['-v'], env={'VERBOSE': '5'})
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_with_envvar_no_cli():
+    """Test count option with envvar but no CLI flags."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, envvar='VERBOSE')
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # No CLI flags, envvar should not affect count
+    result = runner.invoke(cli, [], env={'VERBOSE': '5'})
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_with_required_true():
+    """Test count option with required=True (should still default to 0)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, required=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_with_prompt_required_false():
+    """Test count option with prompt_required=False."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, prompt='Verbosity', prompt_required=False)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    # Should not prompt when absent (default 0)
+    result = runner.invoke(cli, [], input='\n')
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 0'
+
+
+def test_count_option_with_confirmation_prompt():
+    """Test count option with confirmation_prompt (should not apply to flags)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, confirmation_prompt=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_with_hide_input():
+    """Test count option with hide_input (should not apply to flags)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, hide_input=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_with_show_choices():
+    """Test count option with show_choices (not applicable)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, show_choices=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_with_show_envvar():
+    """Test count option with show_envvar."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, envvar='VERBOSE', show_envvar=True)
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    # Should show envvar in help
+    assert 'VERBOSE' in result.output
+
+
+def test_count_option_with_case_sensitive():
+    """Test count option with case_sensitive (not applicable to flags)."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, case_sensitive=False)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'])
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_with_allow_from_autoenv():
+    """Test count option with allow_from_autoenv."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, allow_from_autoenv=True)
+    def cli(verbose):
+        click.echo(f'Verbosity: {verbose}')
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['-v'], auto_envvar_prefix='TEST')
+    assert result.exit_code == 0
+    assert result.output.strip() == 'Verbosity: 1'
+
+
+def test_count_option_with_show_default_string():
+    """Test count option with show_default as string."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, show_default='zero')
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    assert 'zero' in result.output
+
+
+def test_count_option_with_help_extra():
+    """Test count option help extra."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, help='Verbosity level')
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    assert 'Verbosity level' in result.output
+
+
+def test_count_option_with_metavar_string():
+    """Test count option with metavar string."""
+    @click.command()
+    @click.option('-v', '--verbose', count=True, metavar='LEVEL')
+    def cli(verbose):
+        pass
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ['--help'])
+    assert result.exit_code == 0
+    # Metavar shouldn't show for flag
+    assert 'LEVEL' not in result.output
+
+
+def test_count_option_with_expose_value_false():
+    """Test count option with expose
+

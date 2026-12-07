@@ -1,0 +1,119 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "Option",
+        "Command.parse_args",
+        "Parameter.consume_value"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "option_group_exclusivity",
+      "new_symbols": [
+        "OptionGroup",
+        "MutuallyExclusiveOptionGroup"
+      ],
+      "summary": "Add a MutuallyExclusiveOptionGroup class that allows defining sets of options where only one can be used per invocation. The group is validated during parsing in Command.parse_args, raising a UsageError if multiple options from the same group are provided. Existing Option behavior remains unchanged.",
+      "title": "Mutually Exclusive Option Groups"
+    },
+    {
+      "anchors": [
+        "ParamType",
+        "ParamType.convert",
+        "ParamType.shell_complete"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "ip_address_param_type",
+      "new_symbols": [
+        "IPAddress",
+        "IPAddressInfoDict"
+      ],
+      "summary": "Introduce an IPAddress parameter type that accepts IPv4 and IPv6 addresses, with optional CIDR notation. The convert method validates using the stdlib ipaddress module and returns an ipaddress.IPv4Address, IPv6Address, IPv4Network, or IPv6Network object. Shell completion suggests common local addresses.",
+      "title": "IPAddress Parameter Type"
+    },
+    {
+      "anchors": [
+        "CompletionItem",
+        "ShellComplete.format_completion",
+        "ShellComplete.get_completions"
+      ],
+      "category": "shell_completion",
+      "files": [
+        "src/click/shell_completion.py"
+      ],
+      "id": "completion_item_descriptions",
+      "new_symbols": [
+        "CompletionItem.description",
+        "ShellComplete.format_completion_with_desc"
+      ],
+      "summary": "Extend CompletionItem with an optional description field that shells supporting rich completions (fish, zsh) can display alongside the completion value. ShellComplete.format_completion is updated to emit description metadata for compatible shells, while bash and powershell ignore it gracefully.",
+      "title": "Completion Item Descriptions"
+    },
+    {
+      "anchors": [
+        "ProgressBar",
+        "ProgressBar.format_progress_line",
+        "progressbar"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/termui.py"
+      ],
+      "id": "progressbar_format_string",
+      "new_symbols": [
+        "ProgressBar.format_string",
+        "ProgressBar.__init__"
+      ],
+      "summary": "Allow ProgressBar to accept a format_string parameter controlling the rendered output layout. The string uses placeholders like {bar}, {pct}, {eta}, {label} and is processed in format_progress_line. The default format preserves current behavior; custom formats enable compact or verbose styles without subclassing.",
+      "title": "ProgressBar Custom Format String"
+    },
+    {
+      "anchors": [
+        "CliRunner",
+        "CliRunner.invoke",
+        "CliRunner.isolation"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "clirunner_isolated_env",
+      "new_symbols": [
+        "CliRunner.isolated_environment",
+        "CliRunner.make_env"
+      ],
+      "summary": "Add a context manager isolated_environment to CliRunner that temporarily replaces os.environ with a clean copy, optionally seeded with provided variables. It restores the original environment on exit, simplifying tests that need to verify CLI behavior under specific environment conditions without manual save/restore.",
+      "title": "CliRunner Isolated Environment Helper"
+    },
+    {
+      "anchors": [
+        "Context.make_formatter",
+        "Command.format_help",
+        "HelpFormatter.write_usage"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/core.py",
+        "src/click/formatting.py"
+      ],
+      "id": "help_width_envvar",
+      "new_symbols": [
+        "CONTEXT_SETTINGS_HELP_WIDTH_ENVVAR"
+      ],
+      "summary": "Allow the terminal width used for help text wrapping to be configured via the CLICK_HELP_WIDTH environment variable. Context.make_formatter reads this variable when no explicit width is passed, falling back to terminal detection. This affects all help output without changing HelpFormatter's public API.",
+      "title": "Help Width via Environment Variable"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "command_epilog_decorator",
+      "reason": "existing symbols [('epilog', '8.5.1')]"
+    }
+  ]
+}

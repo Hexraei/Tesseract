@@ -1,0 +1,215 @@
+RESULT: rejected
+
+an ANCHOR block was not understood: the line right after `<<<<<<< ANCHOR AFTER` (or BEFORE) must be exactly ONE existing line of the file, with nothing else (no decorator line above it), then a line `=======`, the new code, and a closing line `>>>>>>> INSERT`. Use a single `def` line as the anchor.
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add three fluent assertion methods to `click.testing.Result`:
+
+1. `assert_output_contains(self, substr: str) -> Self`
+   - Checks if `self.output` contains `substr`
+   - Returns `self` for chaining
+   - Raises `AssertionError` with a detailed message showing the expected substring and the actual output on failure
+
+2. `assert_output_matches(self, pattern: str) -> Self`
+   - Checks if `self.output` matches the regex `pattern` (using `re.search`)
+   - Returns `self` for chaining
+   - Raises `AssertionError` with a detailed message showing the pattern and the actual output on failure
+
+3. `assert_exit_code(self, code: int) -> Self`
+   - Checks if `self.exit_code == code`
+   - Returns `self` for chaining
+   - Raises `AssertionError` with a detailed message showing expected vs actual exit code on failure
+
+All methods must be added to the `Result` class in `src/click/testing.py`. The methods should import `re` at the top of the module if not already imported.
+
+=== EDIT: src/click/testing.py ===
+<<<<<<< ANCHOR AFTER
+from __future__ import annotations
+
+import collections.abc as cabc
+import contextlib
+import io
+import os
+import pdb
+import shlex
+import sys
+import tempfile
+import typing as t
+from types import TracebackType
+=======
+from __future__ import annotations
+
+import collections.abc as cabc
+import contextlib
+import io
+import os
+import pdb
+import re
+import shlex
+import sys
+import tempfile
+import typing as t
+from types import TracebackType
+>>>>>>> INSERT
+=== EDIT: src/click/testing.py ===
+<<<<<<< ANCHOR AFTER
+    def __repr__(self) -> str:
+        exc_str = repr(self.exception) if self.exception else "okay"
+        return f"<{type(self).__name__} {exc_str}>"
+=======
+    def __repr__(self) -> str:
+        exc_str = repr(self.exception) if self.exception else "okay"
+        return f"<{type(self).__name__} {exc_str}>"
+
+    def assert_output_contains(self, substr: str) -> "Result":
+        """Assert that the output contains the given substring.
+
+        :param substr: The substring to search for in the output.
+        :return: The ``Result`` instance for chaining.
+        :raises AssertionError: If the substring is not found in the output.
+        """
+        if substr not in self.output:
+            raise AssertionError(
+                f"Expected output to contain {substr!r}.\nActual output:\n{self.output!r}"
+            )
+        return self
+
+    def assert_output_matches(self, pattern: str) -> "Result":
+        """Assert that the output matches the given regex pattern.
+
+        :param pattern: The regex pattern to search for in the output.
+        :return: The ``Result`` instance for chaining.
+        :raises AssertionError: If the pattern does not match the output.
+        """
+        if not re.search(pattern, self.output):
+            raise AssertionError(
+                f"Expected output to match pattern {pattern!r}.\nActual output:\n{self.output!r}"
+            )
+        return self
+
+    def assert_exit_code(self, code: int) -> "Result":
+        """Assert that the exit code equals the given value.
+
+        :param code: The expected exit code.
+        :return: The ``Result`` instance for chaining.
+        :raises AssertionError: If the exit code does not match.
+        """
+        if self.exit_code != code:
+            raise AssertionError(
+                f"Expected exit code {code}, got {self.exit_code}."
+            )
+        return self
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+
+
+def test_assert_output_contains_success():
+    """assert_output_contains passes when substring is in output and returns self."""
+    @click.command()
+    def cmd():
+        click.echo("hello world")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd)
+    returned = result.assert_output_contains("hello")
+    assert returned is result
+    assert result.exit_code == 0
+
+
+def test_assert_output_contains_failure():
+    """assert_output_contains raises AssertionError with detailed message when substring not found."""
+    @click.command()
+    def cmd():
+        click.echo("hello world")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd)
+    with pytest.raises(AssertionError) as exc_info:
+        result.assert_output_contains("goodbye")
+    assert "goodbye" in str(exc_info.value)
+    assert "hello world" in str(exc_info.value)
+
+
+def test_assert_output_matches_success():
+    """assert_output_matches passes when regex matches output and returns self."""
+    @click.command()
+    def cmd():
+        click.echo("hello world 123")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd)
+    returned = result.assert_output_matches(r"hello \w+ \d+")
+    assert returned is result
+
+
+def test_assert_output_matches_failure():
+    """assert_output_matches raises AssertionError with detailed message when pattern doesn't match."""
+    @click.command()
+    def cmd():
+        click.echo("hello world")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd)
+    with pytest.raises(AssertionError) as exc_info:
+        result.assert_output_matches(r"goodbye \d+")
+    assert "goodbye" in str(exc_info.value)
+    assert "hello world" in str(exc_info.value)
+
+
+def test_assert_exit_code_success():
+    """assert_exit_code passes when exit code matches and returns self."""
+    @click.command()
+    def cmd():
+        click.echo("success")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd)
+    returned = result.assert_exit_code(0)
+    assert returned is result
+
+
+def test_assert_exit_code_failure():
+    """assert_exit_code raises AssertionError with detailed message when exit code doesn't match."""
+    @click.command()
+    def cmd():
+        raise click.ClickException("error")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd)
+    with pytest.raises(AssertionError) as exc_info:
+        result.assert_exit_code(0)
+    assert "Expected exit code 0" in str(exc_info.value)
+    assert "got 1" in str(exc_info.value)
+
+
+def test_chaining_assertions():
+    """All three assertion methods can be chained together."""
+    @click.command()
+    def cmd():
+        click.echo("hello world")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd)
+    # Chain all three assertions
+    returned = result.assert_exit_code(0).assert_output_contains("hello").assert_output_matches(r"hello \w+")
+    assert returned is result
+
+
+def test_assert_output_contains_on_stderr():
+    """assert_output_contains checks the mixed output (stdout + stderr)."""
+    @click.command()
+    def cmd():
+        click.echo("to stdout", err=False)
+        click.echo("to stderr", err=True)
+
+    runner = CliRunner(mix_stderr=True)
+    result = runner.invoke(cmd)
+    # With mix_stderr=True, both stdout and stderr are in output
+    returned = result.assert_output_contains("to stdout").assert_output_contains("to stderr")
+    assert returned is result
+=== END ===
+

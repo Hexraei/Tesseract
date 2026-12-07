@@ -1,0 +1,210 @@
+RESULT: rejected
+
+edit problem: after your edits src/click/shell_completion.py is not valid Python (expected an indented block after function definition on line 388, line 389). The file around that line now reads:
+  383: 
+  384:         :param item: Completion item to format.
+  385:         """
+  386:         return self.format_completion(item)
+  387: 
+  388:     def complete(self) -> str:
+  389:     def complete(self) -> str:
+  390:         """Produce the completion data to send back to the shell.
+  391: 
+  392:         By default this calls :meth:`get_completion_args`, gets the
+  393:         completions, then calls :meth:`format_completion` for each
+  394:         completion.
+  395:         """
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add an optional `description` field to `CompletionItem` for rich shell completions (fish, zsh). The field stores a human-readable description shown alongside the completion value. Add a new method `ShellComplete.format_completion_with_desc` that formats a completion item including its description; the default implementation delegates to `format_completion` (ignoring description). Subclasses for fish and zsh will override this to emit description metadata, while bash and powershell inherit the default and ignore it gracefully.
+
+Changes:
+1. `CompletionItem.__slots__` adds `"description"`.
+2. `CompletionItem.__init__` accepts `description: str | None = None` and stores it as `self.description`.
+3. `CompletionItem` docstring documents the new parameter.
+4. `ShellComplete.format_completion_with_desc` is a new method inserted before `complete()`; it takes a `CompletionItem[str]` and returns a formatted string, defaulting to `self.format_completion(item)`.
+
+=== EDIT: src/click/shell_completion.py ===
+<<<<<<< SEARCH
+class CompletionItem(t.Generic[_ValueT_co]):
+    """Represents a completion value and metadata about the value. The
+    default metadata is ``type`` to indicate special shell handling,
+    and ``help`` if a shell supports showing a help string next to the
+    value.
+
+    Arbitrary parameters can be passed when creating the object, and
+    accessed using ``item.attr``. If an attribute wasn't passed,
+    accessing it returns ``None``.
+
+    :param value: The completion suggestion.
+    :param type: Tells the shell script to provide special completion
+        support for the type. Click uses ``"dir"`` and ``"file"``.
+    :param help: String shown next to the value if supported.
+    :param kwargs: Arbitrary metadata. The built-in implementations
+        don't use this, but custom type completions paired with custom
+        shell support could use it.
+    """
+
+    __slots__ = ("value", "type", "help", "_info")
+
+    def __init__(
+        self,
+        value: _ValueT_co,
+        type: str = "plain",
+        help: str | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+        self.value: _ValueT_co = value
+        self.type: str = type
+        self.help: str | None = help
+        self._info = kwargs
+
+    def __getattr__(self, name: str) -> t.Any:
+        return self._info.get(name)
+=======
+class CompletionItem(t.Generic[_ValueT_co]):
+    """Represents a completion value and metadata about the value. The
+    default metadata is ``type`` to indicate special shell handling,
+    and ``help`` if a shell supports showing a help string next to the
+    value.
+
+    Arbitrary parameters can be passed when creating the object, and
+    accessed using ``item.attr``. If an attribute wasn't passed,
+    accessing it returns ``None``.
+
+    :param value: The completion suggestion.
+    :param type: Tells the shell script to provide special completion
+        support for the type. Click uses ``"dir"`` and ``"file"``.
+    :param help: String shown next to the value if supported.
+    :param description: String shown next to the value as a description
+        if supported by the shell.
+    :param kwargs: Arbitrary metadata. The built-in implementations
+        don't use this, but custom type completions paired with custom
+        shell support could use it.
+    """
+
+    __slots__ = ("value", "type", "help", "description", "_info")
+
+    def __init__(
+        self,
+        value: _ValueT_co,
+        type: str = "plain",
+        help: str | None = None,
+        description: str | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+        self.value: _ValueT_co = value
+        self.type: str = type
+        self.help: str | None = help
+        self.description: str | None = description
+        self._info = kwargs
+
+    def __getattr__(self, name: str) -> t.Any:
+        return self._info.get(name)
+>>>>>>> REPLACE
+
+=== EDIT: src/click/shell_completion.py ===
+<<<<<<< ANCHOR BEFORE
+    def complete(self) -> str:
+=======
+    def format_completion_with_desc(self, item: CompletionItem[str]) -> str:
+        """Format a completion item with description into the form recognized by the
+        shell script. The default implementation ignores the description and calls
+        :meth:`format_completion`.
+
+        :param item: Completion item to format.
+        """
+        return self.format_completion(item)
+
+    def complete(self) -> str:
+>>>>>>> INSERT
+
+=== TEST FILE ===
+import pytest
+
+
+def test_completion_item_description_field():
+    from click.shell_completion import CompletionItem
+
+    item = CompletionItem("test-value", description="A test description")
+    assert item.description == "A test description"
+
+
+def test_completion_item_description_defaults_to_none():
+    from click.shell_completion import CompletionItem
+
+    item = CompletionItem("test-value")
+    assert item.description is None
+
+
+def test_completion_item_description_via_kwargs():
+    from click.shell_completion import CompletionItem
+
+    item = CompletionItem("test-value", description="From kwargs")
+    assert item.description == "From kwargs"
+
+
+def test_shell_complete_format_completion_with_desc_exists():
+    from click.shell_completion import ShellComplete
+    import click
+
+    class TestComplete(ShellComplete):
+        def format_completion(self, item):
+            return item.value
+
+    complete = TestComplete(click.Command("test"), [], "test")
+    assert hasattr(complete, "format_completion_with_desc")
+
+
+def test_shell_complete_format_completion_with_desc_default_implementation():
+    from click.shell_completion import ShellComplete, CompletionItem
+    import click
+
+    class TestComplete(ShellComplete):
+        def format_completion(self, item):
+            return f"value:{item.value}"
+
+    complete = TestComplete(click.Command("test"), [], "test")
+    item = CompletionItem("test", description="A description")
+    result = complete.format_completion_with_desc(item)
+    assert result == "value:test"
+
+
+def test_shell_complete_format_completion_with_desc_can_be_overridden():
+    from click.shell_completion import ShellComplete, CompletionItem
+    import click
+
+    class TestComplete(ShellComplete):
+        def format_completion(self, item):
+            return item.value
+
+        def format_completion_with_desc(self, item):
+            if item.description:
+                return f"{item.value} -- {item.description}"
+            return item.value
+
+    complete = TestComplete(click.Command("test"), [], "test")
+    item = CompletionItem("test", description="A description")
+    result = complete.format_completion_with_desc(item)
+    assert result == "test -- A description"
+
+
+def test_completion_item_description_accessible_via_getattr():
+    from click.shell_completion import CompletionItem
+
+    item = CompletionItem("test", description="Desc via getattr")
+    assert item.description == "Desc via getattr"
+    # __getattr__ should not interfere with explicit attribute
+    assert getattr(item, "description") == "Desc via getattr"
+
+
+def test_completion_item_without_description_has_none():
+    from click.shell_completion import CompletionItem
+
+    item = CompletionItem("test", help="help text")
+    assert item.description is None
+    assert item.help == "help text"
+
+=== END ===
+

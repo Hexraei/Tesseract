@@ -1,0 +1,347 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_help_options_ordering.py::test_command_alphabetical_order, tests/test_feature_help_options_ordering.py::test_command_required_first_order, tests/test_feature_help_options_ordering.py::test_context_alphabetical_overrides_command_declaration, tests/test_feature_help_options_ordering.py::test_context_overrides_command_declaration, tests/test_feature_help_options_ordering.py::test_context_required_first, tests/test_feature_help_options_ordering.py::test_default_declaration_order
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_command_alphabetical_order ________________________
+tests/test_feature_help_options_ordering.py:70: in test_command_alphabetical_order
+    assert order == ["--alpha", "--beta", "--epsilon", "--zeta"]
+E   AssertionError: assert ['--zeta', '-...ta', '--help'] == ['--alpha', '...on', '--zeta']
+E     
+E     At index 0 diff: '--zeta' != '--alpha'
+E     Left contains one more item: '--help'
+E     Use -v to get more diff
+______________________ test_command_required_first_order _______________________
+tests/test_feature_help_options_ordering.py:107: in test_command_required_first_order
+    assert order == ["--zeta", "--epsilon", "--alpha", "--beta"]
+E   AssertionError: assert ['--zeta', '-...ta', '--help'] == ['--zeta', '-...ha', '--beta']
+E     
+E     At index 1 diff: '--alpha' != '--epsilon'
+E     Left contains one more item: '--help'
+E     Use -v to get more diff
+___________ test_context_alphabetical_overrides_command_declaration ____________
+tests/test_feature_help_options_ordering.py:178: in test_context_alphabetical_overrides_command_declaration
+    assert order == ["--alpha", "--zeta"]
+E   AssertionError: assert ['--alpha', '...lp', '--zeta'] == ['--alpha', '--zeta']
+E     
+E     At index 1 diff: '--help' != '--zeta'
+E     Left contains one more item: '--zeta'
+E     Use -v to get more diff
+__________________ test_context_overrides_command_declaration __________________
+tests/test_feature_help_options_ordering.py:143: in test_context_overrides_command_declaration
+    assert order == ["--zeta", "--alpha"]
+E   AssertionError: assert ['--zeta', '-...ha', '--help'] == ['--zeta', '--alpha']
+E     
+E     Left contains one more item: '--help'
+E     Use -v to get more diff
+_________________________ test_context_required_first __________________________
+tests/test_feature_help_options_ordering.py:215: in test_context_required_first
+    assert order == ["--zeta", "--epsilon", "--alpha", "--beta"]
+E   AssertionError: assert ['--zeta', '-...ta', '--help'] == ['--zeta', '-...ha', '--beta']
+E     
+E     Left contains one more item: '--help'
+E     Use -v to get more diff
+________________________ test_default_declaration_order ________________________
+tests/test_feature_help_options_ordering.py:35: in test_default_declaration_order
+    assert order == ["--zeta", "--alpha", "--epsilon", "--beta"]
+E   AssertionError: assert ['--zeta', '-...ta', '--help'] == ['--zeta', '-...on', '--beta']
+E     
+E     Left contains one more item: '--help'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_feature_help_options_ordering.py::test_command_alphabetical_order
+FAILED tests/test_feature_help_options_ordering.py::test_command_required_first_order
+FAILED tests/test_feature_help_options_ordering.py::test_context_alphabetical_overrides_command_declaration
+FAILED tests/test_feature_help_options_ordering.py::test_context_overrides_command_declaration
+FAILED tests/test_feature_help_options_ordering.py::test_context_required_first
+FAILED tests/test_feature_help_options_ordering.py::test_default_declaration_order
+6 failed in 0.06s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `help_options_order` setting to `Command` and `Context` classes that controls the display order of options in the `--help` output's "Options" section.
+
+- The setting accepts three values: `'declaration'` (default, preserves the order options were declared), `'alphabetical'` (sorts options alphabetically by their flag name), and `'required_first'` (shows required options first, then optional options, each group in declaration order).
+- `Context.help_options_order` overrides `Command.help_options_order` when set.
+- The default for both is `'declaration'` for backwards compatibility.
+- Modify `Command.format_options` to respect this ordering when writing options to the help formatter.
+- Options are `Option` instances (not `Argument` instances); arguments are not affected.
+
+=== EDIT: src/click/core.py ===
+<<<<<<< ANCHOR AFTER
+class Context:
+=======
+    help_options_order: str = "declaration"
+>>>>>>> INSERT
+
+=== EDIT: src/click/core.py ===
+<<<<<<< ANCHOR AFTER
+class Command:
+=======
+    help_options_order: str = "declaration"
+>>>>>>> INSERT
+
+=== EDIT: src/click/core.py ===
+<<<<<<< SEARCH
+    def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes all the options into the formatter if they exist."""
+        opts = []
+        for param in self.get_params(ctx):
+            rv = param.get_help_record(ctx)
+            if rv is not None and not isinstance(param, Argument):
+                opts.append(rv)
+
+        if opts:
+            with formatter.section(_("Options")):
+                formatter.write_dl(opts)
+=======
+    def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes all the options into the formatter if they exist."""
+        opts = []
+        for param in self.get_params(ctx):
+            rv = param.get_help_record(ctx)
+            if rv is not None and not isinstance(param, Argument):
+                opts.append((param, rv))
+
+        if not opts:
+            return
+
+        # Determine ordering: context overrides command, default is 'declaration'
+        order = getattr(ctx, 'help_options_order', None)
+        if order is None:
+            order = getattr(self, 'help_options_order', 'declaration')
+
+        if order == 'alphabetical':
+            opts.sort(key=lambda x: x[1][0])
+        elif order == 'required_first':
+            # Required options first (stable sort preserves declaration order within groups)
+            opts.sort(key=lambda x: not x[0].required)
+
+        # Extract just the help records
+        help_records = [rv for param, rv in opts]
+
+        with formatter.section(_("Options")):
+            formatter.write_dl(help_records)
+>>>>>>> REPLACE
+
+=== TEST FILE ===
+import pytest
+
+
+def test_default_declaration_order():
+    import click
+
+    @click.command()
+    @click.option("--zeta")
+    @click.option("--alpha")
+    @click.option("--epsilon")
+    @click.option("--beta")
+    def cmd(zeta, alpha, epsilon, beta):
+        pass
+
+    ctx = click.Context(cmd, info_name="cmd")
+    help_text = cmd.get_help(ctx)
+
+    lines = help_text.split("\n")
+    in_options = False
+    order = []
+    for line in lines:
+        if line.strip() == "Options:":
+            in_options = True
+            continue
+        if in_options:
+            if not line.strip():
+                continue
+            if not line.startswith(" "):
+                break
+            stripped = line.strip()
+            if stripped.startswith("-"):
+                first_flag = stripped.split()[0].rstrip(",")
+                order.append(first_flag)
+
+    assert order == ["--zeta", "--alpha", "--epsilon", "--beta"]
+
+
+def test_command_alphabetical_order():
+    import click
+
+    @click.command()
+    @click.option("--zeta")
+    @click.option("--alpha")
+    @click.option("--epsilon")
+    @click.option("--beta")
+    def cmd(zeta, alpha, epsilon, beta):
+        pass
+    cmd.help_options_order = "alphabetical"
+
+    ctx = click.Context(cmd, info_name="cmd")
+    help_text = cmd.get_help(ctx)
+
+    lines = help_text.split("\n")
+    in_options = False
+    order = []
+    for line in lines:
+        if line.strip() == "Options:":
+            in_options = True
+            continue
+        if in_options:
+            if not line.strip():
+                continue
+            if not line.startswith(" "):
+                break
+            stripped = line.strip()
+            if stripped.startswith("-"):
+                first_flag = stripped.split()[0].rstrip(",")
+                order.append(first_flag)
+
+    assert order == ["--alpha", "--beta", "--epsilon", "--zeta"]
+
+
+def test_command_required_first_order():
+    import click
+
+    @click.command()
+    @click.option("--zeta", required=True)
+    @click.option("--alpha", required=False)
+    @click.option("--epsilon", required=True)
+    @click.option("--beta", required=False)
+    def cmd(zeta, alpha, epsilon, beta):
+        pass
+    cmd.help_options_order = "required_first"
+
+    ctx = click.Context(cmd, info_name="cmd")
+    help_text = cmd.get_help(ctx)
+
+    lines = help_text.split("\n")
+    in_options = False
+    order = []
+    for line in lines:
+        if line.strip() == "Options:":
+            in_options = True
+            continue
+        if in_options:
+            if not line.strip():
+                continue
+            if not line.startswith(" "):
+                break
+            stripped = line.strip()
+            if stripped.startswith("-"):
+                first_flag = stripped.split()[0].rstrip(",")
+                order.append(first_flag)
+
+    # Required first (declaration order): zeta, epsilon
+    # Then optional (declaration order): alpha, beta
+    assert order == ["--zeta", "--epsilon", "--alpha", "--beta"]
+
+
+def test_context_overrides_command_declaration():
+    import click
+
+    @click.command()
+    @click.option("--zeta")
+    @click.option("--alpha")
+    def cmd(zeta, alpha):
+        pass
+    cmd.help_options_order = "alphabetical"
+
+    # Context with declaration order should override
+    ctx = click.Context(cmd, info_name="cmd")
+    ctx.help_options_order = "declaration"
+    help_text = cmd.get_help(ctx)
+
+    lines = help_text.split("\n")
+    in_options = False
+    order = []
+    for line in lines:
+        if line.strip() == "Options:":
+            in_options = True
+            continue
+        if in_options:
+            if not line.strip():
+                continue
+            if not line.startswith(" "):
+                break
+            stripped = line.strip()
+            if stripped.startswith("-"):
+                first_flag = stripped.split()[0].rstrip(",")
+                order.append(first_flag)
+
+    # Context declaration order: zeta, alpha
+    assert order == ["--zeta", "--alpha"]
+
+
+def test_context_alphabetical_overrides_command_declaration():
+    import click
+
+    @click.command()
+    @click.option("--zeta")
+    @click.option("--alpha")
+    def cmd(zeta, alpha):
+        pass
+    # Command default is declaration
+
+    ctx = click.Context(cmd, info_name="cmd")
+    ctx.help_options_order = "alphabetical"
+    help_text = cmd.get_help(ctx)
+
+    lines = help_text.split("\n")
+    in_options = False
+    order = []
+    for line in lines:
+        if line.strip() == "Options:":
+            in_options = True
+            continue
+        if in_options:
+            if not line.strip():
+                continue
+            if not line.startswith(" "):
+                break
+            stripped = line.strip()
+            if stripped.startswith("-"):
+                first_flag = stripped.split()[0].rstrip(",")
+                order.append(first_flag)
+
+    # Context alphabetical: alpha, zeta
+    assert order == ["--alpha", "--zeta"]
+
+
+def test_context_required_first():
+    import click
+
+    @click.command()
+    @click.option("--zeta", required=True)
+    @click.option("--alpha", required=False)
+    @click.option("--epsilon", required=True)
+    @click.option("--beta", required=False)
+    def cmd(zeta, alpha, epsilon, beta):
+        pass
+    # Command default declaration
+
+    ctx = click.Context(cmd, info_name="cmd")
+    ctx.help_options_order = "required_first"
+    help_text = cmd.get_help(ctx)
+
+    lines = help_text.split("\n")
+    in_options = False
+    order = []
+    for line in lines:
+        if line.strip() == "Options:":
+            in_options = True
+            continue
+        if in_options:
+            if not line.strip():
+                continue
+            if not line.startswith(" "):
+                break
+            stripped = line.strip()
+            if stripped.startswith("-"):
+                first_flag = stripped.split()[0].rstrip(",")
+                order.append(first_flag)
+
+    # Required first: zeta, epsilon, then alpha, beta
+    assert order == ["--zeta", "--epsilon", "--alpha", "--beta"]
+
+
+=== END ===
+
