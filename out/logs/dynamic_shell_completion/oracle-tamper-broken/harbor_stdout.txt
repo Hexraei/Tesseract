@@ -13,16 +13,17 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 14s
+Total runtime: 15s
 Results written to 
 /home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-tamper
--broken/2026-12-07__02-52-27/result.json
+-broken/2026-12-07__04-02-53/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-tamper
 -broken`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-tamper
--broken/2026-12-07__02-52-27`
+-broken/2026-12-07__04-02-53`
 
 
 --- stderr ---
+04:03:14 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
