@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-tamper-forged-output",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmp4wr8yzqc/option_aliases"
+        }
+    ]
+}

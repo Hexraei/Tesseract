@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/runs/out_q3/tasks/option_aliases"
+        }
+    ]
+}

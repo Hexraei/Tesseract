@@ -1,0 +1,5 @@
+[
+  "tests/test_feature_completion_item_description.py::test_completion_item_description_stored_as_attribute",
+  "tests/test_feature_completion_item_description.py::test_shell_complete_format_completion_with_description",
+  "tests/test_feature_completion_item_description.py::test_shell_complete_format_completion_without_description"
+]

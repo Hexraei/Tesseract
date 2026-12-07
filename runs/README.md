@@ -16,5 +16,7 @@ The command line and console log of each run are in `../run_logs/`.
 | custom_help_sections | `runs/out_chs/tasks/custom_help_sections` |
 | runner_assert_exit_code_helper | `runs/out_c5b/tasks/runner_assert_exit_code_helper` |
 | style_hyperlink | `runs/out_q2/tasks/style_hyperlink` |
+| option_aliases | `runs/out_q3/tasks/option_aliases` |
+| regex_param_type | `runs/out_q3/tasks/regex_param_type` |
 
 Every other folder here is a run whose candidates were dropped, or passed Harbor but failed one of our own gates; `../REPORT.md` lists each candidate with its reason.

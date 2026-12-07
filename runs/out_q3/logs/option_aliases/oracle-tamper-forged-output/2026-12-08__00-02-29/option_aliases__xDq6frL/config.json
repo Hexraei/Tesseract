@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp4wr8yzqc/option_aliases"
+    },
+    "trial_name": "option_aliases__xDq6frL",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-tamper-forged-output/2026-12-08__00-02-29",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "4c1341a2-aadd-4829-af41-ff509ec599f4"
+}

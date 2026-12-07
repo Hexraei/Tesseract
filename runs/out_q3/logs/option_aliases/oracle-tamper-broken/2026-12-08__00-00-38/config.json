@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-tamper-broken",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmp0ugdjxoy/option_aliases"
+        }
+    ]
+}

@@ -1,0 +1,32 @@
+{
+  "nop": {
+    "exit": 0,
+    "log": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/clirunner_mixin_stdin/nop-1",
+    "reward": 0.0,
+    "seconds": 31
+  },
+  "nop_ok": true,
+  "oracle_ok": true,
+  "oracle_runs": [
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/clirunner_mixin_stdin/oracle-1",
+      "reward": 1.0,
+      "seconds": 31
+    },
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/clirunner_mixin_stdin/oracle-2",
+      "reward": 1.0,
+      "seconds": 32
+    },
+    {
+      "exit": 0,
+      "log": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/clirunner_mixin_stdin/oracle-3",
+      "reward": 1.0,
+      "seconds": 32
+    }
+  ],
+  "oracle_stable": true,
+  "ran": true
+}

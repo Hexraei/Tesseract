@@ -1,0 +1,57 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..16c31d4 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -3694,6 +3694,16 @@ class Option(Parameter):
+         # in the normal case, rely on Parameter.process_value
+         return super().process_value(ctx, value)
+ 
++    @property
++    def canonical_name(self) -> str:
++        """The canonical parameter name for this option."""
++        return self.name
++
++    @property
++    def aliases(self) -> list[str]:
++        """The list of alias option strings for this option."""
++        return getattr(self, "_aliases", [])
++
+ 
+ class Argument(Parameter):
+     """Arguments are positional parameters to a command.  They generally
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..7557c7e 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -350,7 +350,10 @@ def argument(
+ 
+ 
+ def option(
+-    *param_decls: str, cls: type[Option] | None = None, **attrs: t.Any
++    *param_decls: str,
++    cls: type[Option] | None = None,
++    aliases: t.Sequence[str] | None = None,
++    **attrs: t.Any,
+ ) -> t.Callable[[FC], FC]:
+     """Attaches an option to the command.  All positional arguments are
+     passed as parameter declarations to :class:`Option`; all keyword
+@@ -365,13 +368,18 @@ def option(
+                 :class:`Option`.
+     :param param_decls: Passed as positional arguments to the constructor of
+         ``cls``.
++    :param aliases: A list of alias option strings (e.g. ``['-v']``) that
++        will be added to the option declarations.
+     :param attrs: Passed as keyword arguments to the constructor of ``cls``.
+     """
+     if cls is None:
+         cls = Option
+ 
+     def decorator(f: FC) -> FC:
+-        _param_memo(f, cls(param_decls, **attrs))
++        all_decls = param_decls + tuple(aliases or ())
++        opt = cls(all_decls, **attrs)
++        opt._aliases = list(aliases) if aliases else []
++        _param_memo(f, opt)
+         return f
+ 
+     return decorator

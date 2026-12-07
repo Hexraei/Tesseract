@@ -1,0 +1,9 @@
+[
+  "tests/test_feature_clirunner_mixin_stdin.py::test_mixin_stdin_basic",
+  "tests/test_feature_clirunner_mixin_stdin.py::test_mixin_stdin_consumed_after_invoke",
+  "tests/test_feature_clirunner_mixin_stdin.py::test_mixin_stdin_empty",
+  "tests/test_feature_clirunner_mixin_stdin.py::test_mixin_stdin_explicit_input_overrides",
+  "tests/test_feature_clirunner_mixin_stdin.py::test_mixin_stdin_multiple_writes",
+  "tests/test_feature_clirunner_mixin_stdin.py::test_mixin_stdin_restored_after_context",
+  "tests/test_feature_clirunner_mixin_stdin.py::test_mixin_stdin_with_prompt"
+]

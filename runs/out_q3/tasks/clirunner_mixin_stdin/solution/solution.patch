@@ -1,0 +1,52 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..04fdd13 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -592,6 +592,26 @@ class CliRunner:
+             formatting.FORCED_WIDTH = old_forced_width
+             pdb.Pdb.__init__ = old_pdb_init  # type: ignore[method-assign]
+ 
++    @contextlib.contextmanager
++    def mixin_stdin(self) -> cabc.Iterator[io.BytesIO]:
++        """Return a context manager that captures stdin writes for the next invoke.
++
++        Inside the context, writes to the yielded :class:`io.BytesIO` object are
++        collected and used as the ``input`` for the next :meth:`invoke` call that
++        does not explicitly provide an ``input`` argument. The original stdin
++        behavior is restored after that invocation.
++
++        Example:
++            with runner.mixin_stdin() as stdin:
++                stdin.write(b"yes\\n")
++            result = runner.invoke(cli, ["confirm"])  # receives "yes\\n" as stdin
++        """
++        buffer = io.BytesIO()
++        try:
++            yield buffer
++        finally:
++            self._stdin_mixin = buffer.getvalue()
++
+     def invoke(
+         self,
+         cli: Command,
+@@ -642,13 +662,18 @@ class CliRunner:
+             Added the ``catch_exceptions`` parameter.
+ 
+         .. versionchanged:: 3.0
+-            The result object has the ``exc_info`` attribute with the
+-            traceback if available.
++            The result object has the ``exc_info`` attribute with
++            the traceback if available.
+         """
+         exc_info = None
+         if catch_exceptions is None:
+             catch_exceptions = self.catch_exceptions
+ 
++        # Use mixin stdin if no explicit input provided
++        if input is None and getattr(self, '_stdin_mixin', None) is not None:
++            input = self._stdin_mixin
++            self._stdin_mixin = None
++
+         # Set up fd capture before isolation replaces sys.stdout and sys.stderr.
+         cap_out: _FDCapture | None = None
+         cap_err: _FDCapture | None = None

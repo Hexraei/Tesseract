@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q3/tasks/clirunner_mixin_stdin"
+    },
+    "trial_name": "clirunner_mixin_stdin__f4Rc3yT",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/clirunner_mixin_stdin/oracle-2/2026-12-07__12-49-07",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "3549e734-d288-4830-85b5-cad1c6819419"
+}

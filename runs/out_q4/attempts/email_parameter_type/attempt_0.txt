@@ -1,0 +1,279 @@
+RESULT: rejected
+
+an ANCHOR block was not understood: the line right after `<<<<<<< ANCHOR AFTER` (or BEFORE) must be exactly ONE existing line of the file, with nothing else (no decorator line above it), then a line `=======`, the new code, and a closing line `>>>>>>> INSERT`. Use a single `def` line as the anchor.
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a new `EmailParamType` class to `click.types` that validates email addresses. The type must:
+
+- Be a subclass of `ParamType[str]` with `name = "email"`.
+- Accept three optional constructor arguments:
+  - `pattern: str | None` – a regex pattern for validation. Default to a reasonable RFC 5322-compatible pattern: `r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"`.
+  - `domain_allowlist: list[str] | None` – if provided, only emails with domains in this list (case-insensitive) are accepted.
+  - `strict: bool = False` – if True, use a stricter RFC 5322 regex that also validates quoted local parts, domain literals, and longer TLDs.
+- In `convert`, accept string values (and coerce other types to string). Validate against the pattern. If `domain_allowlist` is set, extract the domain (part after `@`) and check membership case-insensitively. On failure, call `self.fail` with a clear message:
+  - Pattern mismatch: `"{value!r} is not a valid email address"`
+  - Domain not allowed: `"{value!r} has a domain that is not in the allowed list"`
+- Implement `__repr__` returning `"EMAIL"` (like `STRING` for `StringParamType`).
+- Implement `to_info_dict` returning a dict with keys `"pattern"`, `"domain_allowlist"`, `"strict"`, plus the base keys.
+
+The type must be usable as a click parameter type, e.g. `@click.option("--email", type=EmailParamType())`.
+
+=== EDIT: src/click/types.py ===
+<<<<<<< ANCHOR AFTER
+from __future__ import annotations
+
+import abc
+import collections.abc as cabc
+import enum
+import os
+import stat
+import sys
+import typing as t
+import uuid
+from datetime import datetime
+from gettext import gettext as _
+from gettext import ngettext
+=======
+from __future__ import annotations
+
+import abc
+import collections.abc as cabc
+import enum
+import os
+import re
+import stat
+import sys
+import typing as t
+import uuid
+from datetime import datetime
+from gettext import gettext as _
+from gettext import ngettext
+>>>>>>> INSERT
+=== EDIT: src/click/types.py ===
+<<<<<<< ANCHOR AFTER
+    def __repr__(self) -> str:
+        return "UUID"
+=======
+    def __repr__(self) -> str:
+        return "UUID"
+
+
+class EmailParamType(ParamType[str]):
+    """Validates email addresses using a configurable regex pattern.
+
+    Supports optional domain allowlist and RFC 5322 strict mode.
+
+    :param pattern: Regex pattern for email validation. Defaults to a
+        standard pattern matching most common email formats.
+    :param domain_allowlist: If provided, only email addresses with domains
+        in this list (case-insensitive) are accepted.
+    :param strict: If True, use a stricter RFC 5322 compliant pattern that
+        supports quoted local parts, domain literals, and longer TLDs.
+
+    .. versionadded:: 8.6
+    """
+
+    name = "email"
+
+    # Standard email pattern (RFC 5322 compatible, simplified)
+    _DEFAULT_PATTERN = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+    # Stricter RFC 5322 pattern supporting quoted strings, domain literals, etc.
+    _STRICT_PATTERN = (
+        r"^(?:[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*"
+        r'|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-\x7f]'
+        r'|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")'
+        r"@(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}"
+        r"|\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}"
+        r"(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\])$"
+    )
+
+    def __init__(
+        self,
+        pattern: str | None = None,
+        domain_allowlist: list[str] | None = None,
+        strict: bool = False,
+    ) -> None:
+        self.pattern = pattern or (self._STRICT_PATTERN if strict else self._DEFAULT_PATTERN)
+        self.domain_allowlist = [d.lower() for d in domain_allowlist] if domain_allowlist else None
+        self.strict = strict
+        self._compiled_pattern = re.compile(self.pattern)
+
+    def to_info_dict(self) -> ParamTypeInfoDict:
+        return {
+            "pattern": self.pattern,
+            "domain_allowlist": self.domain_allowlist,
+            "strict": self.strict,
+            **super().to_info_dict(),
+        }
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> str:
+        if not isinstance(value, str):
+            value = str(value)
+
+        if not self._compiled_pattern.match(value):
+            self.fail(f"{value!r} is not a valid email address", param=param, ctx=ctx)
+
+        if self.domain_allowlist is not None:
+            try:
+                domain = value.split("@")[-1].lower()
+            except IndexError:
+                self.fail(f"{value!r} is not a valid email address", param=param, ctx=ctx)
+            if domain not in self.domain_allowlist:
+                self.fail(
+                    f"{value!r} has a domain that is not in the allowed list",
+                    param=param,
+                    ctx=ctx,
+                )
+
+        return value
+
+    def __repr__(self) -> str:
+        return "EMAIL"
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+
+
+def test_email_param_type_basic_validation():
+    from click.types import EmailParamType
+
+    email_type = EmailParamType()
+
+    # Valid emails should pass
+    assert email_type.convert("user@example.com", None, None) == "user@example.com"
+    assert email_type.convert("test.email@domain.org", None, None) == "test.email@domain.org"
+    assert email_type.convert("user+tag@example.co.uk", None, None) == "user+tag@example.co.uk"
+
+    # Invalid emails should fail
+    with pytest.raises(click.BadParameter, match=r"'invalid' is not a valid email address"):
+        email_type.convert("invalid", None, None)
+
+    with pytest.raises(click.BadParameter, match=r"'missing@domain' is not a valid email address"):
+        email_type.convert("missing@domain", None, None)
+
+    with pytest.raises(click.BadParameter, match=r"'@nodomain.com' is not a valid email address"):
+        email_type.convert("@nodomain.com", None, None)
+
+    with pytest.raises(click.BadParameter, match=r"'noatsign.com' is not a valid email address"):
+        email_type.convert("noatsign.com", None, None)
+
+
+def test_email_param_type_domain_allowlist():
+    from click.types import EmailParamType
+
+    email_type = EmailParamType(domain_allowlist=["example.com", "test.org"])
+
+    # Allowed domains should pass (case-insensitive)
+    assert email_type.convert("user@EXAMPLE.COM", None, None) == "user@EXAMPLE.COM"
+    assert email_type.convert("admin@test.org", None, None) == "admin@test.org"
+
+    # Disallowed domain should fail
+    with pytest.raises(click.BadParameter, match=r"'user@gmail\.com' has a domain that is not in the allowed list"):
+        email_type.convert("user@gmail.com", None, None)
+
+    with pytest.raises(click.BadParameter, match=r"'test@OTHER\.NET' has a domain that is not in the allowed list"):
+        email_type.convert("test@OTHER.NET", None, None)
+
+
+def test_email_param_type_strict_mode():
+    from click.types import EmailParamType
+
+    email_type = EmailParamType(strict=True)
+
+    # Standard emails still work
+    assert email_type.convert("user@example.com", None, None) == "user@example.com"
+
+    # Quoted local part (RFC 5322)
+    assert email_type.convert('"quoted user"@example.com', None, None) == '"quoted user"@example.com'
+
+    # Domain literal (IP address)
+    assert email_type.convert("user@[192.168.1.1]", None, None) == "user@[192.168.1.1]"
+
+    # Invalid in strict mode
+    with pytest.raises(click.BadParameter, match=r"'invalid' is not a valid email address"):
+        email_type.convert("invalid", None, None)
+
+
+def test_email_param_type_custom_pattern():
+    from click.types import EmailParamType
+
+    # Custom pattern that only allows .com domains
+    custom_pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.com$"
+    email_type = EmailParamType(pattern=custom_pattern)
+
+    assert email_type.convert("user@example.com", None, None) == "user@example.com"
+
+    with pytest.raises(click.BadParameter, match=r"'user@example\.org' is not a valid email address"):
+        email_type.convert("user@example.org", None, None)
+
+
+def test_email_param_type_coerces_non_string():
+    from click.types import EmailParamType
+
+    email_type = EmailParamType()
+
+    # Non-string values should be coerced to string first
+    assert email_type.convert(123, None, None) == "123"  # Will fail pattern match
+    # Actually this should fail validation since "123" is not an email
+    with pytest.raises(click.BadParameter, match=r"'123' is not a valid email address"):
+        email_type.convert(123, None, None)
+
+
+def test_email_param_type_repr():
+    from click.types import EmailParamType
+
+    email_type = EmailParamType()
+    assert repr(email_type) == "EMAIL"
+
+    email_type_strict = EmailParamType(strict=True)
+    assert repr(email_type_strict) == "EMAIL"
+
+
+def test_email_param_type_to_info_dict():
+    from click.types import EmailParamType
+
+    email_type = EmailParamType(
+        pattern=r"custom",
+        domain_allowlist=["example.com"],
+        strict=True,
+    )
+    info = email_type.to_info_dict()
+
+    assert info["pattern"] == r"custom"
+    assert info["domain_allowlist"] == ["example.com"]
+    assert info["strict"] is True
+    assert info["param_type"] == "Email"
+    assert info["name"] == "email"
+
+
+def test_email_param_type_integration_with_click():
+    from click.types import EmailParamType
+
+    @click.command()
+    @click.option("--email", type=EmailParamType(domain_allowlist=["company.com"]))
+    def cmd(email):
+        click.echo(f"Email: {email}")
+
+    runner = CliRunner()
+
+    # Valid email with allowed domain
+    result = runner.invoke(cmd, ["--email", "user@company.com"])
+    assert result.exit_code == 0
+    assert "Email: user@company.com" in result.output
+
+    # Invalid domain
+    result = runner.invoke(cmd, ["--email", "user@gmail.com"])
+    assert result.exit_code != 0
+    assert "has a domain that is not in the allowed list" in result.output
+
+    # Invalid format
+    result = runner.invoke(cmd, ["--email", "not-an-email"])
+    assert result.exit_code != 0
+    assert "is not a valid email address" in result.output
+=== END ===
+

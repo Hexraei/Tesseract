@@ -1,0 +1,63 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..ba002aa 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -8,6 +8,8 @@ import stat
+ import sys
+ import typing as t
+ import uuid
++import re
++import uuid
+ from datetime import datetime
+ from gettext import gettext as _
+ from gettext import ngettext
+@@ -339,6 +341,49 @@ else:
+         case_sensitive: bool
+ 
+ 
++class RegexParamType(ParamType[str]):
++    """Parameter type that validates a value against a regular expression.
++
++    The value must fully match the pattern (using ``re.fullmatch``).
++
++    :param pattern: A regex pattern string or a compiled ``re.Pattern``.
++    :param flags: Regex flags to use when compiling a pattern string.
++        Ignored if ``pattern`` is already compiled.
++
++    .. versionadded:: 8.6
++    """
++
++    name = "regex"
++
++    def __init__(self, pattern: str | re.Pattern[str], flags: int = 0) -> None:
++        if isinstance(pattern, str):
++            self.pattern = re.compile(pattern, flags)
++            self.pattern_str = pattern
++        else:
++            self.pattern = pattern
++            self.pattern_str = pattern.pattern
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> str:
++        if isinstance(value, str) and self.pattern.fullmatch(value):
++            return value
++        self.fail(f"value does not match regex pattern '{self.pattern_str}'", param, ctx)
++
++    def shell_complete(
++        self, ctx: Context, param: Parameter, incomplete: str
++    ) -> list[CompletionItem]:
++        return []
++
++    def __repr__(self) -> str:
++        return f"REGEX({self.pattern_str!r})"
++
++    def to_info_dict(self) -> ParamTypeInfoDict:
++        info = super().to_info_dict()
++        info["pattern"] = self.pattern_str
++        return info
++
++
+ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+     """The choice type allows a value to be checked against a fixed set
+     of supported values.

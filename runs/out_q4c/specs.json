@@ -1,0 +1,112 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "Option.consume_value",
+        "Option.process_value",
+        "Option.add_to_parser"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/core.py"
+      ],
+      "id": "option_count_flag",
+      "new_symbols": [
+        "Option.count"
+      ],
+      "summary": "Add a `count` parameter to Option that makes the option act as a counter (e.g., `-v`, `-vv`, `-vvv` yields 3). When `count=True`, the option does not accept a value and increments an internal counter each time it appears on the command line. The final count is passed to the command callback.",
+      "title": "Option.count for counter flags"
+    },
+    {
+      "anchors": [
+        "ParamType",
+        "ParamType.convert",
+        "ParamType.get_metavar"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "filesize_param_type",
+      "new_symbols": [
+        "FileSize"
+      ],
+      "summary": "Introduce a `FileSize` parameter type that parses human-readable file sizes (e.g., '10KB', '2.5MB', '1GB') into integer byte values. Supports both SI (kB, MB) and binary (KiB, MiB) suffixes with case-insensitive matching. The `convert` method returns an `int` representing bytes.",
+      "title": "FileSize parameter type for human-readable sizes"
+    },
+    {
+      "anchors": [
+        "option",
+        "command",
+        "group"
+      ],
+      "category": "decorator_api",
+      "files": [
+        "src/click/decorators.py"
+      ],
+      "id": "common_options_decorator",
+      "new_symbols": [
+        "common_options"
+      ],
+      "summary": "Add a `common_options` decorator that takes a list of option decorators and returns a single decorator applying all of them. This reduces boilerplate when multiple commands share the same set of options (e.g., common verbosity, config file, or output format flags).",
+      "title": "@click.common_options for shared option groups"
+    },
+    {
+      "anchors": [
+        "prompt",
+        "confirm",
+        "getchar"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/termui.py"
+      ],
+      "id": "prompt_choices_termui",
+      "new_symbols": [
+        "prompt_choices"
+      ],
+      "summary": "Add a `prompt_choices` function that presents a numbered list of choices to the user and returns the selected item. Supports custom prompt text, default selection index, and an optional flag to show/hide the choice list. Handles invalid input with re-prompting.",
+      "title": "click.prompt_choices for interactive menu selection"
+    },
+    {
+      "anchors": [
+        "Result",
+        "Result.output",
+        "Result.exit_code",
+        "CliRunner.invoke"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "result_assertion_helpers",
+      "new_symbols": [
+        "Result.assert_exit_code",
+        "Result.assert_output_contains",
+        "Result.assert_output_not_contains"
+      ],
+      "summary": "Add fluent assertion methods to `Result` for common test checks: `assert_exit_code(expected)`, `assert_output_contains(text)`, and `assert_output_not_contains(text)`. Each returns `self` for chaining and raises `AssertionError` with helpful messages on failure.",
+      "title": "Result assertion methods for fluent test checks"
+    },
+    {
+      "anchors": [
+        "Option.shell_complete",
+        "ShellComplete.get_completions"
+      ],
+      "category": "shell_completion",
+      "files": [
+        "src/click/core.py",
+        "src/click/shell_completion.py"
+      ],
+      "id": "option_completion_file",
+      "new_symbols": [
+        "Option.completion_file",
+        "ShellComplete.get_completions_from_file"
+      ],
+      "summary": "Add a `completion_file` parameter to Option that accepts a path to a file containing one completion item per line. When shell completion is triggered for this option, items are read from the file and offered as completions. Supports a callable for dynamic file paths.",
+      "title": "Option.completion_file for static file-based completions"
+    }
+  ],
+  "rejected": []
+}

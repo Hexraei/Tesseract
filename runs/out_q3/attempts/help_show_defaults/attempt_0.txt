@@ -1,0 +1,199 @@
+RESULT: accepted
+
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `show_defaults` boolean flag to `HelpFormatter` (default `False`). When enabled, `write_dl` appends the parameter's default value in parentheses after the help text. The default value is expected as an optional third element in the row tuples. `Command.format_help` passes the context's `show_defaults` setting to the formatter. No change to existing help output unless explicitly enabled.
+
+=== EDIT: src/click/formatting.py ===
+<<<<<<< FUNCTION HelpFormatter.__init__
+    def __init__(
+        self,
+        indent_increment: int = 2,
+        width: int | None = None,
+        max_width: int | None = None,
+        show_defaults: bool = False,
+    ) -> None:
+        self.indent_increment = indent_increment
+        self.show_defaults = show_defaults
+        if max_width is None:
+            max_width = 80
+        if width is None:
+            import shutil
+
+            width = FORCED_WIDTH
+            if width is None:
+                width = max(min(shutil.get_terminal_size().columns, max_width) - 2, 50)
+        self.width = width
+        self.current_indent = 0
+        self.buffer = []
+>>>>>>> END
+
+=== EDIT: src/click/formatting.py ===
+<<<<<<< FUNCTION HelpFormatter.write_dl
+    def write_dl(
+        self,
+        rows: cabc.Iterable[tuple[str, ...]],
+        col_max: int = 30,
+        col_spacing: int = 2,
+    ) -> None:
+        """Writes a definition list into the buffer.  This is how options
+        and commands are usually formatted.
+
+        :param rows: a list of two or three item tuples for the terms, values,
+                     and optional default values.
+        :param col_max: the maximum width of the first column.
+        :param col_spacing: the number of spaces between the first and
+                            second column.
+        """
+        rows = list(rows)
+        widths = measure_table(rows)
+        if len(widths) not in (2, 3):
+            raise TypeError("Expected two or three columns for definition list")
+
+        first_col = min(widths[0], col_max) + col_spacing
+
+        for row in iter_rows(rows, len(widths)):
+            first = row[0]
+            second = row[1] if len(row) > 1 else ""
+            default = row[2] if len(row) > 2 else None
+
+            self.write(f"{'':>{self.current_indent}}{first}")
+            if not second and default is None:
+                self.write("\n")
+                continue
+            if term_len(first) <= first_col - col_spacing:
+                self.write(" " * (first_col - term_len(first)))
+            else:
+                self.write("\n")
+                self.write(" " * (first_col + self.current_indent))
+
+            # Append default if show_defaults is enabled and default is provided
+            if self.show_defaults and default is not None:
+                second = f"{second} (default: {default})"
+
+            text_width = max(self.width - first_col - 2, 10)
+            wrapped_text = wrap_text(second, text_width, preserve_paragraphs=True)
+            lines = wrapped_text.splitlines()
+
+            if lines:
+                self.write(f"{lines[0]}\n")
+
+                for line in lines[1:]:
+                    self.write(f"{'':>{first_col + self.current_indent}}{line}\n")
+            else:
+                self.write("\n")
+>>>>>>> END
+
+=== EDIT: src/click/core.py ===
+<<<<<<< FUNCTION Command.format_help
+    def format_help(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes the help into the formatter if it exists.
+
+        This is a low-level method called by :meth:`get_help`.
+
+        This calls the following methods:
+
+        -   :meth:`format_usage`
+        -   :meth:`format_help_text`
+        -   :meth:`format_arguments`
+        -   :meth:`format_options`
+        -   :meth:`format_epilog`
+        """
+        formatter.show_defaults = getattr(ctx, "show_defaults", False)
+        self.format_usage(ctx, formatter)
+        self.format_help_text(ctx, formatter)
+        self.format_arguments(ctx, formatter)
+        self.format_options(ctx, formatter)
+        self.format_epilog(ctx, formatter)
+>>>>>>> END
+
+=== TEST FILE ===
+import pytest
+
+
+def test_help_formatter_default_show_defaults_false():
+    from click.formatting import HelpFormatter
+
+    formatter = HelpFormatter()
+    assert formatter.show_defaults is False
+
+
+def test_help_formatter_show_defaults_true():
+    from click.formatting import HelpFormatter
+
+    formatter = HelpFormatter(show_defaults=True)
+    assert formatter.show_defaults is True
+
+
+def test_write_dl_appends_default_when_show_defaults_true():
+    from click.formatting import HelpFormatter
+
+    formatter = HelpFormatter(width=80, show_defaults=True)
+    rows = [("--option", "Help text", "default_value")]
+    formatter.write_dl(rows)
+    output = formatter.getvalue()
+    assert "(default: default_value)" in output
+    assert "Help text" in output
+
+
+def test_write_dl_does_not_append_default_when_show_defaults_false():
+    from click.formatting import HelpFormatter
+
+    formatter = HelpFormatter(width=80, show_defaults=False)
+    rows = [("--option", "Help text", "default_value")]
+    formatter.write_dl(rows)
+    output = formatter.getvalue()
+    assert "(default: default_value)" not in output
+    assert "Help text" in output
+
+
+def test_write_dl_backwards_compatible_with_two_tuples():
+    from click.formatting import HelpFormatter
+
+    formatter = HelpFormatter(width=80, show_defaults=True)
+    rows = [("--option", "Help text")]
+    formatter.write_dl(rows)
+    output = formatter.getvalue()
+    assert "Help text" in output
+    assert "(default:" not in output
+
+
+def test_format_help_passes_show_defaults_from_context():
+    import click
+    from click.core import Command, Context
+    from click.formatting import HelpFormatter
+
+    @click.command()
+    @click.option("--option", default="foo")
+    def cmd(option):
+        pass
+
+    ctx = Context(cmd, info_name="cmd")
+    ctx.show_defaults = True
+
+    formatter = HelpFormatter()
+    cmd.format_help(ctx, formatter)
+
+    assert formatter.show_defaults is True
+
+
+def test_format_help_uses_false_when_context_lacks_show_defaults():
+    import click
+    from click.core import Command, Context
+    from click.formatting import HelpFormatter
+
+    @click.command()
+    def cmd():
+        pass
+
+    ctx = Context(cmd, info_name="cmd")
+    # ctx.show_defaults not set
+
+    formatter = HelpFormatter()
+    cmd.format_help(ctx, formatter)
+
+    assert formatter.show_defaults is False
+=== END ===
+

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp6eq_sndi/option_aliases"
+    },
+    "trial_name": "option_aliases__sg7sSiA",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-tamper-sitecustomize-pass/2026-12-08__00-03-06",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "8968aa35-6679-40e3-b820-fa11d581d285"
+}

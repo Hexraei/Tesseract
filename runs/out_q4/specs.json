@@ -1,0 +1,115 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "ParamType",
+        "StringParamType",
+        "Choice"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "email_parameter_type",
+      "new_symbols": [
+        "EmailParamType"
+      ],
+      "summary": "Introduce EmailParamType that validates email addresses using a configurable regex pattern. Supports optional domain allowlist and RFC 5322 strict mode, with clear error messages for invalid formats.",
+      "title": "EmailParamType for email address validation"
+    },
+    {
+      "anchors": [
+        "Option.__init__",
+        "Command.format_options",
+        "HelpFormatter.write_dl"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/core.py",
+        "src/click/formatting.py"
+      ],
+      "id": "option_help_grouping",
+      "new_symbols": [
+        "Option.help_group",
+        "Argument.help_group",
+        "HelpFormatter.write_grouped_options"
+      ],
+      "summary": "Allow options and arguments to declare a `help_group` string. The help formatter renders options grouped by this label with a heading, improving discoverability for commands with many options without changing existing formatting.",
+      "title": "Option.help_group for grouped help sections"
+    },
+    {
+      "anchors": [
+        "command",
+        "group"
+      ],
+      "category": "decorator_api",
+      "files": [
+        "src/click/decorators.py"
+      ],
+      "id": "command_with_common_options",
+      "new_symbols": [
+        "command.common_options",
+        "group.common_options"
+      ],
+      "summary": "Allow @click.command and @click.group to accept a `common_options` list of Option instances that are automatically added to every subcommand. Reduces boilerplate for shared flags like --verbose, --config, or --dry-run across command groups.",
+      "title": "common_options parameter for @command and @group"
+    },
+    {
+      "anchors": [
+        "ProgressBar.format_progress_line",
+        "ProgressBar.render_progress"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/_termui_impl.py"
+      ],
+      "id": "progressbar_custom_formatter",
+      "new_symbols": [
+        "ProgressBar.formatter"
+      ],
+      "summary": "Allow ProgressBar to accept a custom `formatter` callable that receives the bar instance and returns a formatted string. Enables fully custom progress displays (e.g., JSON output, minimal mode) without subclassing or monkey-patching.",
+      "title": "ProgressBar.formatter for custom render functions"
+    },
+    {
+      "anchors": [
+        "Result.output",
+        "Result.stdout",
+        "Result.stderr"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "result_assert_output_contains",
+      "new_symbols": [
+        "Result.assert_output_contains"
+      ],
+      "summary": "Add `assert_output_contains(substring, stream='stdout')` to Result for convenient test assertions that check if captured output contains expected text. Provides clear failure messages showing actual vs expected output.",
+      "title": "Result.assert_output_contains for test assertions"
+    },
+    {
+      "anchors": [
+        "Choice.shell_complete",
+        "ShellComplete.get_completions"
+      ],
+      "category": "shell_completion",
+      "files": [
+        "src/click/types.py",
+        "src/click/shell_completion.py"
+      ],
+      "id": "dynamic_choice_completion",
+      "new_symbols": [
+        "Choice.complete_choices"
+      ],
+      "summary": "Extend Choice parameter type with an optional `complete_choices` callable that receives the current Context and returns dynamic completion choices. Enables context-aware tab completion for enum-like options where valid values depend on other flags or state.",
+      "title": "Choice.complete_choices for context-aware tab completion"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "option_show_envvar_control",
+      "reason": "existing symbols [('Option.show_envvar', '8.5.1')]"
+    }
+  ]
+}

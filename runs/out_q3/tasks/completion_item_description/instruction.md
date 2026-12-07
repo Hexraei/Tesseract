@@ -1,0 +1,5 @@
+Extend `CompletionItem` with an optional `description` field that can be displayed alongside completions in shells that support richer metadata (such as fish and zsh). The `description` parameter should be added to `CompletionItem.__init__` after the existing `help` parameter, defaulting to `None`. The `description` value should be stored as a real instance attribute (not in the `_info` dictionary) and included in `__slots__`.
+
+Update `ShellComplete.format_completion` to provide a default implementation that returns the completion value followed by a tab and the description when a description is present. When no description is provided, it should return just the value. This default implementation allows subclasses to inherit the behavior while still being able to override it for shell-specific formatting.
+
+The change must be backwards compatible: existing code that creates `CompletionItem(value, help="...")` or `CompletionItem(value, type="...", help="...")` without a description must continue to work unchanged.

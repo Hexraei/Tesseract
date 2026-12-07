@@ -1,0 +1,51 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..e658e66 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -78,23 +78,27 @@ class CompletionItem(t.Generic[_ValueT_co]):
+     :param type: Tells the shell script to provide special completion
+         support for the type. Click uses ``"dir"`` and ``"file"``.
+     :param help: String shown next to the value if supported.
++    :param description: A longer description shown next to the value
++        in shells that support it (fish, zsh).
+     :param kwargs: Arbitrary metadata. The built-in implementations
+         don't use this, but custom type completions paired with custom
+         shell support could use it.
+     """
+ 
+-    __slots__ = ("value", "type", "help", "_info")
++    __slots__ = ("value", "type", "help", "description", "_info")
+ 
+     def __init__(
+         self,
+         value: _ValueT_co,
+         type: str = "plain",
+         help: str | None = None,
++        description: str | None = None,
+         **kwargs: t.Any,
+     ) -> None:
+         self.value: _ValueT_co = value
+         self.type: str = type
+         self.help: str | None = help
++        self.description: str | None = description
+         self._info = kwargs
+ 
+     def __getattr__(self, name: str) -> t.Any:
+@@ -366,11 +370,15 @@ class ShellComplete:
+ 
+     def format_completion(self, item: CompletionItem[str]) -> str:
+         """Format a completion item into the form recognized by the
+-        shell script. This must be implemented by subclasses.
++        shell script. The default implementation returns the value,
++        with a tab-separated description if present. Subclasses can
++        override to provide shell-specific formatting.
+ 
+         :param item: Completion item to format.
+         """
+-        raise NotImplementedError
++        if item.description:
++            return f"{item.value}\t{item.description}"
++        return item.value
+ 
+     def complete(self) -> str:
+         """Produce the completion data to send back to the shell.

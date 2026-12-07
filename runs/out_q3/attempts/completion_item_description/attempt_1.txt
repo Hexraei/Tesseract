@@ -1,0 +1,234 @@
+RESULT: rejected
+
+existing tests broke: tests/test_shell_completion.py::test_fish_format_completion_escapes_help, tests/test_shell_completion.py::test_full_complete[fish-env4-plain,a\nplain,b\tbee\n], tests/test_shell_completion.py::test_full_complete[fish-env5-plain,b\tbee\n], tests/test_shell_completion.py::test_full_complete[fish-env6-plain,b\tbee\n], tests/test_shell_completion.py::test_full_complete[zsh-env2-plain\na\n_\nplain\nb\nbee\n], tests/test_shell_completion.py::test_full_complete[zsh-env3-plain\nb\nbee\n], tests/test_shell_completion.py::test_zsh_full_complete_with_colons[env0-plain\na\n_\nplain\nb\nbee\nplain\nc\\:d\ncee:dee\nplain\nc:e\n_\n], tests/test_shell_completion.py::test_zsh_full_complete_with_colons[env1-plain\nc\\:d\ncee:dee\nplain\nc:e\n_\n], tests/test_shell_completion.py::test_zsh_full_complete_with_colons[env2-plain\nc\\:d\ncee:dee\nplain\nc:e\n_\n]
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Extend `CompletionItem` with an optional `description` field displayed alongside completions in shells that support it (fish, zsh). The `description` parameter is added to `CompletionItem.__init__` after `help`, defaulting to `None`. `ShellComplete.format_completion` gains a default implementation that returns the value with a tab-separated description when present. `ZshComplete.format_completion` and `FishComplete.format_completion` are updated to use their shell-specific description formats (`value:description` for zsh, `value\tdescription` for fish). Backwards compatible: existing `CompletionItem(value, help)` calls work unchanged.
+
+=== EDIT: src/click/shell_completion.py ===
+<<<<<<< SEARCH
+class CompletionItem(t.Generic[_ValueT_co]):
+    """Represents a completion value and metadata about the value. The
+    default metadata is ``type`` to indicate special shell handling,
+    and ``help`` if a shell supports showing a help string next to the
+    value.
+
+    Arbitrary parameters can be passed when creating the object, and
+    accessed using ``item.attr``. If an attribute wasn't passed,
+    accessing it returns ``None``.
+
+    :param value: The completion suggestion.
+    :param type: Tells the shell script to provide special completion
+        support for the type. Click uses ``"dir"`` and ``"file"``.
+    :param help: String shown next to the value if supported.
+    :param kwargs: Arbitrary metadata. The built-in implementations
+        don't use this, but custom type completions paired with custom
+        shell support could use it.
+    """
+
+    __slots__ = ("value", "type", "help", "_info")
+
+    def __init__(
+        self,
+        value: _ValueT_co,
+        type: str = "plain",
+        help: str | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+        self.value: _ValueT_co = value
+        self.type: str = type
+        self.help: str | None = help
+        self._info = kwargs
+
+    def __getattr__(self, name: str) -> t.Any:
+        return self._info.get(name)
+=======
+class CompletionItem(t.Generic[_ValueT_co]):
+    """Represents a completion value and metadata about the value. The
+    default metadata is ``type`` to indicate special shell handling,
+    and ``help`` if a shell supports showing a help string next to the
+    value.
+
+    Arbitrary parameters can be passed when creating the object, and
+    accessed using ``item.attr``. If an attribute wasn't passed,
+    accessing it returns ``None``.
+
+    :param value: The completion suggestion.
+    :param type: Tells the shell script to provide special completion
+        support for the type. Click uses ``"dir"`` and ``"file"``.
+    :param help: String shown next to the value if supported.
+    :param description: A longer description shown next to the value
+        in shells that support it (fish, zsh).
+    :param kwargs: Arbitrary metadata. The built-in implementations
+        don't use this, but custom type completions paired with custom
+        shell support could use it.
+    """
+
+    __slots__ = ("value", "type", "help", "description", "_info")
+
+    def __init__(
+        self,
+        value: _ValueT_co,
+        type: str = "plain",
+        help: str | None = None,
+        description: str | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+        self.value: _ValueT_co = value
+        self.type: str = type
+        self.help: str | None = help
+        self.description: str | None = description
+        self._info = kwargs
+
+    def __getattr__(self, name: str) -> t.Any:
+        return self._info.get(name)
+>>>>>>> REPLACE
+
+=== EDIT: src/click/shell_completion.py ===
+<<<<<<< SEARCH
+    def format_completion(self, item: CompletionItem[str]) -> str:
+        """Format a completion item into the form recognized by the
+        shell script. This must be implemented by subclasses.
+
+        :param item: Completion item to format.
+        """
+        raise NotImplementedError
+=======
+    def format_completion(self, item: CompletionItem[str]) -> str:
+        """Format a completion item into the form recognized by the
+        shell script. The default implementation returns the value,
+        with a tab-separated description if present. Subclasses can
+        override to provide shell-specific formatting.
+
+        :param item: Completion item to format.
+        """
+        if item.description:
+            return f"{item.value}\t{item.description}"
+        return item.value
+>>>>>>> REPLACE
+
+=== EDIT: src/click/shell_completion.py ===
+<<<<<<< FUNCTION ZshComplete.format_completion
+    def format_completion(self, item: CompletionItem[str]) -> str:
+        """Format a completion item for zsh. Uses ``value:description``
+        format when a description is present.
+
+        :param item: Completion item to format.
+        """
+        if item.description:
+            return f"{item.value}:{item.description}"
+        return item.value
+>>>>>>> END
+
+=== EDIT: src/click/shell_completion.py ===
+<<<<<<< FUNCTION FishComplete.format_completion
+    def format_completion(self, item: CompletionItem[str]) -> str:
+        """Format a completion item for fish. Uses tab-separated
+        ``value\tdescription`` format when a description is present.
+
+        :param item: Completion item to format.
+        """
+        if item.description:
+            return f"{item.value}\t{item.description}"
+        return item.value
+>>>>>>> END
+
+=== TEST FILE ===
+import pytest
+import click
+from click.shell_completion import CompletionItem, ShellComplete, ZshComplete, FishComplete, BashComplete, PowerShellComplete
+from click.testing import CliRunner
+
+
+def test_completion_item_description_field():
+    """CompletionItem accepts and stores a description parameter."""
+    item = CompletionItem("foo", help="short help", description="long description")
+    assert item.value == "foo"
+    assert item.help == "short help"
+    assert item.description == "long description"
+
+
+def test_completion_item_description_defaults_to_none():
+    """CompletionItem.description defaults to None when not provided."""
+    item = CompletionItem("bar")
+    assert item.description is None
+
+
+def test_completion_item_backwards_compatible():
+    """Existing CompletionItem(value, help) calls work unchanged."""
+    item = CompletionItem("baz", help="only help")
+    assert item.value == "baz"
+    assert item.help == "only help"
+    assert item.description is None
+
+
+def test_shell_complete_format_completion_includes_description():
+    """ShellComplete.format_completion returns tab-separated value and description."""
+    class TestComplete(ShellComplete):
+        pass
+    complete = TestComplete(click.Command("test"), [], "test", "_CLICK_COMPLETE")
+    item = CompletionItem("value", description="desc")
+    formatted = complete.format_completion(item)
+    assert formatted == "value\tdesc"
+
+
+def test_shell_complete_format_completion_without_description():
+    """ShellComplete.format_completion returns only value when no description."""
+    class TestComplete(ShellComplete):
+        pass
+    complete = TestComplete(click.Command("test"), [], "test", "_CLICK_COMPLETE")
+    item = CompletionItem("value")
+    formatted = complete.format_completion(item)
+    assert formatted == "value"
+
+
+def test_zsh_complete_format_completion_includes_description():
+    """ZshComplete.format_completion uses colon-separated value:description."""
+    complete = ZshComplete(click.Command("test"), [], "test", "_CLICK_COMPLETE")
+    item = CompletionItem("value", description="desc")
+    formatted = complete.format_completion(item)
+    assert formatted == "value:desc"
+
+
+def test_zsh_complete_format_completion_without_description():
+    """ZshComplete.format_completion returns only value when no description."""
+    complete = ZshComplete(click.Command("test"), [], "test", "_CLICK_COMPLETE")
+    item = CompletionItem("value")
+    formatted = complete.format_completion(item)
+    assert formatted == "value"
+
+
+def test_fish_complete_format_completion_includes_description():
+    """FishComplete.format_completion uses tab-separated value\tdescription."""
+    complete = FishComplete(click.Command("test"), [], "test", "_CLICK_COMPLETE")
+    item = CompletionItem("value", description="desc")
+    formatted = complete.format_completion(item)
+    assert formatted == "value\tdesc"
+
+
+def test_fish_complete_format_completion_without_description():
+    """FishComplete.format_completion returns only value when no description."""
+    complete = FishComplete(click.Command("test"), [], "test", "_CLICK_COMPLETE")
+    item = CompletionItem("value")
+    formatted = complete.format_completion(item)
+    assert formatted == "value"
+
+
+def test_bash_complete_format_completion_unchanged():
+    """BashComplete.format_completion still works (no description support)."""
+    complete = BashComplete(click.Command("test"), [], "test", "_CLICK_COMPLETE")
+    item = CompletionItem("value", description="desc")
+    # Bash doesn't use description, but shouldn't crash
+    formatted = complete.format_completion(item)
+    assert isinstance(formatted, str)
+
+
+def test_powershell_complete_format_completion_unchanged():
+    """PowerShellComplete.format_completion still works (no description support)."""
+    complete = PowerShellComplete(click.Command("test"), [], "test", "_CLICK_COMPLETE")
+    item = CompletionItem("value", description="desc")
+    formatted = complete.format_completion(item)
+    assert isinstance(formatted, str)
+=== END ===
+

@@ -1,0 +1,276 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_option_aliases.py::test_option_aliases_callback_once, tests/test_feature_option_aliases.py::test_option_aliases_decorator, tests/test_feature_option_aliases.py::test_option_aliases_default_once, tests/test_feature_option_aliases.py::test_option_aliases_parsing, tests/test_feature_option_aliases.py::test_option_aliases_with_value, tests/test_feature_option_aliases.py::test_option_multiple_aliases, tests/test_feature_option_aliases.py::test_option_without_aliases
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+______________________ test_option_aliases_callback_once _______________________
+tests/test_feature_option_aliases.py:48: in test_option_aliases_callback_once
+    @Command()
+     ^^^^^^^^^
+E   TypeError: Command.__init__() missing 1 required positional argument: 'name'
+________________________ test_option_aliases_decorator _________________________
+tests/test_feature_option_aliases.py:12: in test_option_aliases_decorator
+    assert len(cmd.params) == 1
+               ^^^^^^^^^^
+E   AttributeError: 'function' object has no attribute 'params'
+_______________________ test_option_aliases_default_once _______________________
+tests/test_feature_option_aliases.py:68: in test_option_aliases_default_once
+    @Command()
+     ^^^^^^^^^
+E   TypeError: Command.__init__() missing 1 required positional argument: 'name'
+_________________________ test_option_aliases_parsing __________________________
+tests/test_feature_option_aliases.py:23: in test_option_aliases_parsing
+    @Command()
+     ^^^^^^^^^
+E   TypeError: Command.__init__() missing 1 required positional argument: 'name'
+________________________ test_option_aliases_with_value ________________________
+tests/test_feature_option_aliases.py:133: in test_option_aliases_with_value
+    @Command()
+     ^^^^^^^^^
+E   TypeError: Command.__init__() missing 1 required positional argument: 'name'
+_________________________ test_option_multiple_aliases _________________________
+tests/test_feature_option_aliases.py:91: in test_option_multiple_aliases
+    @Command()
+     ^^^^^^^^^
+E   TypeError: Command.__init__() missing 1 required positional argument: 'name'
+=========================== short test summary info ============================
+FAILED tests/test_feature_option_aliases.py::test_option_aliases_callback_once
+FAILED tests/test_feature_option_aliases.py::test_option_aliases_decorator - ...
+FAILED tests/test_feature_option_aliases.py::test_option_aliases_default_once
+FAILED tests/test_feature_option_aliases.py::test_option_aliases_parsing - Ty...
+FAILED tests/test_feature_option_aliases.py::test_option_aliases_with_value
+FAILED tests/test_feature_option_aliases.py::test_option_multiple_aliases - T...
+6 failed in 0.09s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add support for explicit option aliases in the `Option` class and `option` decorator.
+
+The `Option` class gains two new public members:
+- `canonical_name` (property): returns the canonical parameter name (e.g., "verbose" for `--verbose`).
+- `aliases` (property): returns a list of alias option strings (e.g., `["-v"]`).
+
+The `option` decorator accepts a new keyword argument `aliases` (sequence of strings) that declares additional option names for the same parameter. These aliases are combined with the primary `param_decls` when creating the `Option` instance, so they share the same `Parameter` instance, callback, and default value.
+
+Usage example:
+```python
+@click.command()
+@click.option("--verbose", aliases=["-v"], is_flag=True)
+def cmd(verbose: bool):
+    ...
+```
+
+Both `--verbose` and `-v` invoke the same option. The `Option` instance for this parameter has `canonical_name == "verbose"` and `aliases == ["-v"]`.
+
+The aliases are registered with the parser automatically via the existing `opts` mechanism. Callbacks and defaults apply once regardless of which alias is used.
+
+Edge cases:
+- `aliases` can be any sequence (list, tuple) or `None`.
+- If `aliases` is not provided or empty, `aliases` property returns an empty list.
+- Multiple aliases are supported (e.g., `aliases=["-v", "--verbosity"]`).
+- The canonical parameter name is derived from the first long option in `param_decls` (standard Click behavior).
+- Backward compatible: existing code using multiple `param_decls` (e.g., `@option("--verbose", "-v")`) continues to work; the new `aliases` kwarg is optional.
+
+=== EDIT: src/click/decorators.py ===
+<<<<<<< FUNCTION option
+def option(
+    *param_decls: str,
+    cls: type[Option] | None = None,
+    aliases: t.Sequence[str] | None = None,
+    **attrs: t.Any,
+) -> t.Callable[[FC], FC]:
+    """Attaches an option to the command.  All positional arguments are
+    passed as parameter declarations to :class:`Option`; all keyword
+    arguments are forwarded unchanged (except ``cls``).
+    This is equivalent to creating an :class:`Option` instance manually
+    and attaching it to the :attr:`Command.params` list.
+
+    For the default option class, refer to :class:`Option` and
+    :class:`Parameter` for descriptions of parameters.
+
+    :param cls: the option class to instantiate.  This defaults to
+                :class:`Option`.
+    :param param_decls: Passed as positional arguments to the constructor of
+        ``cls``.
+    :param aliases: A list of alias option strings (e.g. ``['-v']``) that
+        will be added to the option declarations.
+    :param attrs: Passed as keyword arguments to the constructor of ``cls``.
+    """
+    if cls is None:
+        cls = Option
+
+    def decorator(f: FC) -> FC:
+        all_decls = param_decls + tuple(aliases or ())
+        opt = cls(all_decls, **attrs)
+        opt._aliases = list(aliases) if aliases else []
+        _param_memo(f, opt)
+        return f
+
+    return decorator
+>>>>>>> END
+
+=== EDIT: src/click/core.py ===
+<<<<<<< ANCHOR AFTER
+class Option(Parameter):
+=======
+    @property
+    def canonical_name(self) -> str:
+        """The canonical parameter name for this option."""
+        return self.name
+
+    @property
+    def aliases(self) -> list[str]:
+        """The list of alias option strings for this option."""
+        return getattr(self, "_aliases", [])
+>>>>>>> INSERT
+
+=== TEST FILE ===
+import pytest
+
+
+def test_option_aliases_decorator():
+    from click import option
+    from click.core import Option
+
+    @option("--verbose", aliases=["-v"])
+    def cmd(verbose: bool):
+        pass
+
+    assert len(cmd.params) == 1
+    opt = cmd.params[0]
+    assert isinstance(opt, Option)
+    assert opt.canonical_name == "verbose"
+    assert opt.aliases == ["-v"]
+
+
+def test_option_aliases_parsing():
+    from click import Command, option
+    from click.testing import CliRunner
+
+    @Command()
+    @option("--verbose", aliases=["-v"], is_flag=True)
+    def cmd(verbose: bool):
+        return verbose
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--verbose"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "True"
+
+    result = runner.invoke(cmd, ["-v"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "True"
+
+    result = runner.invoke(cmd, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == "False"
+
+
+def test_option_aliases_callback_once():
+    from click import Command, option
+    from click.testing import CliRunner
+
+    calls = []
+
+    @Command()
+    @option("--count", aliases=["-c"], type=int, callback=lambda ctx, param, value: calls.append(value))
+    def cmd(count: int):
+        return count
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--count", "5"])
+    assert result.exit_code == 0
+    assert calls == [5]
+
+    calls.clear()
+    result = runner.invoke(cmd, ["-c", "3"])
+    assert result.exit_code == 0
+    assert calls == [3]
+
+
+def test_option_aliases_default_once():
+    from click import Command, option
+    from click.testing import CliRunner
+
+    @Command()
+    @option("--name", aliases=["-n"], default="world")
+    def cmd(name: str):
+        return f"Hello, {name}!"
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, [])
+    assert result.exit_code == 0
+    assert result.output.strip() == "Hello, world!"
+
+    result = runner.invoke(cmd, ["--name", "Alice"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "Hello, Alice!"
+
+    result = runner.invoke(cmd, ["-n", "Bob"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "Hello, Bob!"
+
+
+def test_option_multiple_aliases():
+    from click import Command, option
+    from click.testing import CliRunner
+
+    @Command()
+    @option("--verbose", aliases=["-v", "--verbosity"], is_flag=True)
+    def cmd(verbose: bool):
+        return verbose
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--verbose"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "True"
+
+    result = runner.invoke(cmd, ["-v"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "True"
+
+    result = runner.invoke(cmd, ["--verbosity"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "True"
+
+    opt = cmd.params[0]
+    assert opt.aliases == ["-v", "--verbosity"]
+    assert opt.canonical_name == "verbose"
+
+
+def test_option_without_aliases():
+    from click import Command, option
+    from click.core import Option
+
+    @Command()
+    @option("--verbose", is_flag=True)
+    def cmd(verbose: bool):
+        return verbose
+
+    opt = cmd.params[0]
+    assert isinstance(opt, Option)
+    assert opt.canonical_name == "verbose"
+    assert opt.aliases == []
+
+
+def test_option_aliases_with_value():
+    from click import Command, option
+    from click.testing import CliRunner
+
+    @Command()
+    @option("--output", aliases=["-o"], type=str)
+    def cmd(output: str):
+        return output
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--output", "file.txt"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "file.txt"
+
+    result = runner.invoke(cmd, ["-o", "out.txt"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "out.txt"
+
+=== END ===
+

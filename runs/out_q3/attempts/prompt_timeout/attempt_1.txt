@@ -1,0 +1,449 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_prompt_timeout.py::test_confirm_timeout_none_blocks_indefinitely, tests/test_feature_prompt_timeout.py::test_confirm_timeout_raises_abort, tests/test_feature_prompt_timeout.py::test_confirm_timeout_with_valid_input_before_timeout, tests/test_feature_prompt_timeout.py::test_prompt_timeout_none_blocks_indefinitely, tests/test_feature_prompt_timeout.py::test_prompt_timeout_raises_abort, tests/test_feature_prompt_timeout.py::test_prompt_timeout_with_confirmation_prompt, tests/test_feature_prompt_timeout.py::test_prompt_timeout_with_valid_input_before_timeout, tests/test_feature_prompt_timeout.py::test_prompt_timeout_zero_raises_immediately
+^^^^^^^
+E   AttributeError: 'function' object has no attribute 'name'
+_____________ test_confirm_timeout_with_valid_input_before_timeout _____________
+src/click/testing.py:681: in invoke
+    prog_name = extra.pop("prog_name")
+                ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'prog_name'
+
+During handling of the above exception, another exception occurred:
+tests/test_feature_prompt_timeout.py:85: in test_confirm_timeout_with_valid_input_before_timeout
+    result = runner.invoke(
+src/click/testing.py:683: in invoke
+    prog_name = self.get_default_prog_name(cli)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/testing.py:386: in get_default_prog_name
+    return cli.name or "root"
+           ^^^^^^^^
+E   AttributeError: 'function' object has no attribute 'name'
+_________________ test_prompt_timeout_none_blocks_indefinitely _________________
+src/click/testing.py:681: in invoke
+    prog_name = extra.pop("prog_name")
+                ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'prog_name'
+
+During handling of the above exception, another exception occurred:
+tests/test_feature_prompt_timeout.py:42: in test_prompt_timeout_none_blocks_indefinitely
+    result = runner.invoke(
+src/click/testing.py:683: in invoke
+    prog_name = self.get_default_prog_name(cli)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/testing.py:386: in get_default_prog_name
+    return cli.name or "root"
+           ^^^^^^^^
+E   AttributeError: 'function' object has no attribute 'name'
+_______________________ test_prompt_timeout_raises_abort _______________________
+src/click/testing.py:681: in invoke
+    prog_name = extra.pop("prog_name")
+                ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'prog_name'
+
+During handling of the above exception, another exception occurred:
+tests/test_feature_prompt_timeout.py:14: in test_prompt_timeout_raises_abort
+    result = runner.invoke(
+src/click/testing.py:683: in invoke
+    prog_name = self.get_default_prog_name(cli)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/testing.py:386: in get_default_prog_name
+    return cli.name or "root"
+           ^^^^^^^^
+E   AttributeError: 'function' object has no attribute 'name'
+_________________ test_prompt_timeout_with_confirmation_prompt _________________
+src/click/testing.py:681: in invoke
+    prog_name = extra.pop("prog_name")
+                ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'prog_name'
+
+During handling of the above exception, another exception occurred:
+tests/test_feature_prompt_timeout.py:100: in test_prompt_timeout_with_confirmation_prompt
+    result = runner.invoke(
+src/click/testing.py:683: in invoke
+    prog_name = self.get_default_prog_name(cli)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/testing.py:386: in get_default_prog_name
+    return cli.name or "root"
+           ^^^^^^^^
+E   AttributeError: 'function' object has no attribute 'name'
+=========================== short test summary info ============================
+FAILED tests/test_feature_prompt_timeout.py::test_confirm_timeout_none_blocks_indefinitely
+FAILED tests/test_feature_prompt_timeout.py::test_confirm_timeout_raises_abort
+FAILED tests/test_feature_prompt_timeout.py::test_confirm_timeout_with_valid_input_before_timeout
+FAILED tests/test_feature_prompt_timeout.py::test_prompt_timeout_none_blocks_indefinitely
+FAILED tests/test_feature_prompt_timeout.py::test_prompt_timeout_raises_abort
+FAILED tests/test_feature_prompt_timeout.py::test_prompt_timeout_with_confirmation_prompt
+6 failed in 0.11s
+
+
+=== MODEL ANSWER ===
+=== EDIT: src/click/termui.py ===
+<<<<<<< ANCHOR AFTER
+def hidden_prompt_func(prompt: str) -> str:
+    import getpass
+
+    return getpass.getpass(prompt)
+=======
+def hidden_prompt_func(prompt: str) -> str:
+    import getpass
+
+    return getpass.getpass(prompt)
+
+
+def _wait_for_stdin(timeout: float) -> bool:
+    """Wait for stdin to become readable. Returns True if ready, False if timeout."""
+    if sys.platform == "win32":
+        import msvcrt
+        import time
+
+        start = time.time()
+        while time.time() - start < timeout:
+            if msvcrt.kbhit():
+                return True
+            time.sleep(0.01)
+        return False
+    else:
+        import select
+
+        ready, _, _ = select.select([sys.stdin], [], [], timeout)
+        return bool(ready)
+
+
+def _readline_prompt_with_timeout(
+    func: t.Callable[[str], str], text: str, err: bool, timeout: float | None
+) -> str:
+    """Read a line from stdin with an optional timeout."""
+    if timeout is None:
+        return _readline_prompt(func, text, err)
+
+    # Print the prompt first
+    if err:
+        sys.stderr.write(text)
+        sys.stderr.flush()
+    else:
+        sys.stdout.write(text)
+        sys.stdout.flush()
+
+    if not _wait_for_stdin(timeout):
+        raise Abort()
+
+    # Input is ready, read it using the original function with empty prompt
+    return func("")
+>>>>>>> INSERT
+=== EDIT: src/click/termui.py ===
+<<<<<<< FUNCTION confirm
+def confirm(
+    text: str,
+    default: bool | None = False,
+    abort: bool = False,
+    prompt_suffix: str = ": ",
+    show_default: bool = True,
+    err: bool = False,
+    timeout: float | None = None,
+) -> bool:
+    """Prompts for confirmation (yes/no question).
+
+    If the user aborts the input by sending a interrupt signal this
+    function will catch it and raise a :exc:`Abort` exception.
+
+    :param text: the question to ask.
+    :param default: The default value to use when no input is given. If
+        ``None``, repeat until input is given.
+    :param abort: if this is set to `True` a negative answer aborts the
+                  exception by raising :exc:`Abort`.
+    :param prompt_suffix: a suffix that should be added to the prompt.
+    :param show_default: shows or hides the default value in the prompt.
+    :param err: if set to true the file defaults to ``stderr`` instead of
+                ``stdout``, the same as with echo.
+    :param timeout: timeout in seconds. If the user does not respond within
+        this time, an :exc:`Abort` exception is raised.
+
+    .. versionchanged:: 8.3.1
+        A space is no longer appended to the prompt.
+
+    .. versionchanged:: 8.0
+        Repeat until input is given if ``default`` is ``None``.
+
+    .. versionadded:: 4.0
+        Added the ``err`` parameter.
+
+    .. versionadded:: 8.5
+        Added the ``timeout`` parameter.
+    """
+    prompt = _build_prompt(
+        text,
+        prompt_suffix,
+        show_default,
+        "y/n" if default is None else ("Y/n" if default else "y/N"),
+    )
+
+    while True:
+        try:
+            value = _readline_prompt_with_timeout(
+                visible_prompt_func, prompt, err, timeout
+            ).lower().strip()
+        except (KeyboardInterrupt, EOFError):
+            raise Abort() from None
+        if value in ("y", "yes"):
+            rv = True
+        elif value in ("n", "no"):
+            rv = False
+        elif default is not None and value == "":
+            rv = default
+        else:
+            echo(_("Error: invalid input"), err=err)
+            continue
+        break
+    if abort and not rv:
+        raise Abort()
+    return rv
+>>>>>>> END
+=== EDIT: src/click/termui.py ===
+<<<<<<< FUNCTION prompt
+@t.overload
+def prompt(
+    text: str,
+    default: str | None = None,
+    hide_input: bool = False,
+    confirmation_prompt: bool | str = False,
+    type: None = None,
+    value_proc: None = None,
+    prompt_suffix: str = ": ",
+    show_default: bool | str = True,
+    err: bool = False,
+    show_choices: bool = True,
+    timeout: float | None = None,
+) -> str: ...
+
+@t.overload
+def prompt(
+    text: str,
+    default: V | None = None,
+    hide_input: bool = False,
+    confirmation_prompt: bool | str = False,
+    type: t.Callable[[str], V] | ParamType | None = None,
+    value_proc: t.Callable[[str], V] | None = None,
+    prompt_suffix: str = ": ",
+    show_default: bool | str = True,
+    err: bool = False,
+    show_choices: bool = True,
+    timeout: float | None = None,
+) -> V: ...
+
+@t.overload
+def prompt(
+    text: str,
+    default: V | None = None,
+    hide_input: bool = False,
+    confirmation_prompt: bool | str = False,
+    type: t.Callable[[str], V] | ParamType | None = None,
+    value_proc: t.Callable[[str], V] | None = None,
+    prompt_suffix: str = ": ",
+    show_default: bool | str = True,
+    err: bool = False,
+    show_choices: bool = True,
+    timeout: float | None = None,
+) -> V | str: ...
+
+def prompt(
+    text: str,
+    default: V | str | None = None,
+    hide_input: bool = False,
+    confirmation_prompt: bool | str = False,
+    type: t.Callable[[str], V] | ParamType | None = None,
+    value_proc: t.Callable[[str], V] | None = None,
+    prompt_suffix: str = ": ",
+    show_default: bool | str = True,
+    err: bool = False,
+    show_choices: bool = True,
+    timeout: float | None = None,
+) -> V | str:
+    """Prompts a user for input. This is a convenience function that can be
+    used to prompt a user for
+
+    :param text: the text to show as prompt.
+    :param default: the default value to use if no input is provided.
+    :param hide_input: if True, the input will be hidden (password prompt).
+    :param confirmation_prompt: if True, the user will be asked to confirm the input.
+        If a string is provided, it will be used as the confirmation prompt text.
+    :param type: the type to convert the input to.
+    :param value_proc: a callable to process the value.
+    :param prompt_suffix: a suffix to add to the prompt.
+    :param show_default: whether to show the default value in the prompt.
+    :param err: if True, write to stderr instead of stdout.
+    :param show_choices: whether to show choices for Choice types.
+    :param timeout: timeout in seconds. If the user does not respond within
+        this time, an :exc:`Abort` exception is raised.
+
+    .. versionadded:: 8.5
+        Added the ``timeout`` parameter.
+    """
+    prompt_func = hidden_prompt_func if hide_input else visible_prompt_func
+
+    prompt = _build_prompt(text, prompt_suffix, show_default, default, show_choices)
+
+    while True:
+        try:
+            value = _readline_prompt_with_timeout(
+                prompt_func, prompt, err, timeout
+            )
+        except (KeyboardInterrupt, EOFError):
+            raise Abort() from None
+
+        if value == "" and default is not None:
+            value = default
+
+        if value_proc is not None:
+            try:
+                value = value_proc(value)
+            except UsageError as e:
+                echo(_("Error: {0}").format(e.message), err=err)
+                continue
+
+        if type is not None:
+            try:
+                value = convert_type(type, value)
+            except UsageError as e:
+                echo(_("Error: {0}").format(e.message), err=err)
+                continue
+
+        if confirmation_prompt:
+            confirm_text = (
+                confirmation_prompt
+                if isinstance(confirmation_prompt, str)
+                else "Repeat for confirmation"
+            )
+            try:
+                confirm_value = _readline_prompt_with_timeout(
+                    prompt_func, confirm_text + prompt_suffix, err, timeout
+                )
+            except (KeyboardInterrupt, EOFError):
+                raise Abort() from None
+            if value != confirm_value:
+                echo(_("Error: the two entered values do not match"), err=err)
+                continue
+
+        return value
+>>>>>>> END
+=== TEST FILE ===
+import pytest
+import sys
+import time
+from click.testing import CliRunner
+from click import Abort
+
+
+def test_prompt_timeout_raises_abort():
+    """Test that prompt raises Abort when timeout expires."""
+    from click import prompt
+
+    runner = CliRunner()
+    # Simulate no input within timeout
+    result = runner.invoke(
+        lambda: prompt("Enter value", timeout=0.01),
+        input="",  # No input provided
+        catch_exceptions=False,
+    )
+    # Should raise Abort due to timeout
+    assert isinstance(result.exception, Abort)
+
+
+def test_confirm_timeout_raises_abort():
+    """Test that confirm raises Abort when timeout expires."""
+    from click import confirm
+
+    runner = CliRunner()
+    result = runner.invoke(
+        lambda: confirm("Continue?", timeout=0.01),
+        input="",
+        catch_exceptions=False,
+    )
+    assert isinstance(result.exception, Abort)
+
+
+def test_prompt_timeout_none_blocks_indefinitely():
+    """Test that timeout=None (default) preserves blocking behavior."""
+    from click import prompt
+
+    runner = CliRunner()
+    # With timeout=None, it should wait for input
+    result = runner.invoke(
+        lambda: prompt("Enter value", timeout=None),
+        input="hello\n",
+        catch_exceptions=False,
+    )
+    assert result.output.strip() == "hello"
+    assert result.exception is None
+
+
+def test_confirm_timeout_none_blocks_indefinitely():
+    """Test that confirm with timeout=None preserves blocking behavior."""
+    from click import confirm
+
+    runner = CliRunner()
+    result = runner.invoke(
+        lambda: confirm("Continue?", timeout=None),
+        input="y\n",
+        catch_exceptions=False,
+    )
+    assert result.return_value is True
+    assert result.exception is None
+
+
+def test_prompt_timeout_with_valid_input_before_timeout():
+    """Test that prompt returns value if input received before timeout."""
+    from click import prompt
+
+    runner = CliRunner()
+    # Provide input quickly - should succeed
+    result = runner.invoke(
+        lambda: prompt("Enter value", timeout=10.0),
+        input="test\n",
+        catch_exceptions=False,
+    )
+    assert result.output.strip() == "test"
+    assert result.exception is None
+
+
+def test_confirm_timeout_with_valid_input_before_timeout():
+    """Test that confirm returns value if input received before timeout."""
+    from click import confirm
+
+    runner = CliRunner()
+    result = runner.invoke(
+        lambda: confirm("Continue?", timeout=10.0),
+        input="y\n",
+        catch_exceptions=False,
+    )
+    assert result.return_value is True
+    assert result.exception is None
+
+
+def test_prompt_timeout_with_confirmation_prompt():
+    """Test that timeout applies to confirmation prompt as well."""
+    from click import prompt
+
+    runner = CliRunner()
+    # First input provided, but confirmation times out
+    result = runner.invoke(
+        lambda: prompt("Enter value", confirmation_prompt=True, timeout=0.01),
+        input="test\n",  # Only first input, no confirmation
+        catch_exceptions=False,
+    )
+    assert isinstance(result.exception, Abort)
+
+
+def test_prompt_timeout_zero_raises_immediately():
+    """Test that timeout=0 raises Abort immediately if no input ready."""
+    from click import prompt
+
+    runner = CliRunner()
+    result = runner.invoke(
+        lambda: prompt("Enter value", timeout=0),
+        input="",
+        catch_exceptions=False,
+    )
+    assert isinstance(result.exception, Abort)
+=== END ===
+

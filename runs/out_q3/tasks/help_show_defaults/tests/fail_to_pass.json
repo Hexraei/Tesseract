@@ -1,0 +1,9 @@
+[
+  "tests/test_feature_help_show_defaults.py::test_format_help_passes_show_defaults_from_context",
+  "tests/test_feature_help_show_defaults.py::test_format_help_uses_false_when_context_lacks_show_defaults",
+  "tests/test_feature_help_show_defaults.py::test_help_formatter_default_show_defaults_false",
+  "tests/test_feature_help_show_defaults.py::test_help_formatter_show_defaults_true",
+  "tests/test_feature_help_show_defaults.py::test_write_dl_appends_default_when_show_defaults_true",
+  "tests/test_feature_help_show_defaults.py::test_write_dl_backwards_compatible_with_two_tuples",
+  "tests/test_feature_help_show_defaults.py::test_write_dl_does_not_append_default_when_show_defaults_false"
+]

@@ -1,0 +1,9 @@
+[
+  "tests/test_feature_option_aliases.py::test_option_aliases_callback_once",
+  "tests/test_feature_option_aliases.py::test_option_aliases_decorator",
+  "tests/test_feature_option_aliases.py::test_option_aliases_default_once",
+  "tests/test_feature_option_aliases.py::test_option_aliases_parsing",
+  "tests/test_feature_option_aliases.py::test_option_aliases_with_value",
+  "tests/test_feature_option_aliases.py::test_option_multiple_aliases",
+  "tests/test_feature_option_aliases.py::test_option_without_aliases"
+]

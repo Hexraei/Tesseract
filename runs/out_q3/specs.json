@@ -1,0 +1,114 @@
+{
+  "candidates": 10,
+  "chosen": [
+    {
+      "anchors": [
+        "Option",
+        "Option.add_to_parser",
+        "option"
+      ],
+      "category": "option_behavior",
+      "files": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "id": "option_aliases",
+      "new_symbols": [
+        "Option.aliases",
+        "Option.canonical_name"
+      ],
+      "summary": "Allow options to declare aliases (e.g. --verbose/-v) that resolve to a single canonical parameter name. The Option class gains an aliases list and canonical_name property; the option decorator accepts an aliases keyword. Aliases share the same Parameter instance so callbacks and defaults apply once.",
+      "title": "Option aliases with canonical name"
+    },
+    {
+      "anchors": [
+        "ParamType",
+        "StringParamType",
+        "ParamType.convert"
+      ],
+      "category": "parameter_type",
+      "files": [
+        "src/click/types.py"
+      ],
+      "id": "regex_param_type",
+      "new_symbols": [
+        "RegexParamType"
+      ],
+      "summary": "Add a RegexParamType that validates input against a compiled regular expression pattern. The constructor accepts a pattern string or compiled regex and optional flags. On conversion failure it raises a BadParameter with the pattern description. Includes shell_completion that returns no completions (opaque validation).",
+      "title": "Regex pattern parameter type"
+    },
+    {
+      "anchors": [
+        "CompletionItem",
+        "ShellComplete.format_completion",
+        "ShellComplete.get_completions"
+      ],
+      "category": "shell_completion",
+      "files": [
+        "src/click/shell_completion.py"
+      ],
+      "id": "completion_item_description",
+      "new_symbols": [
+        "CompletionItem.description",
+        "CompletionItem.__init__"
+      ],
+      "summary": "Extend CompletionItem with an optional description field displayed alongside completions in shells that support it (fish, zsh). ShellComplete.format_completion includes the description when present. Backwards compatible: existing CompletionItem(value, help) calls work unchanged.",
+      "title": "Rich descriptions for completion items"
+    },
+    {
+      "anchors": [
+        "prompt",
+        "confirm",
+        "hidden_prompt_func"
+      ],
+      "category": "termui_feature",
+      "files": [
+        "src/click/termui.py"
+      ],
+      "id": "prompt_timeout",
+      "new_symbols": [
+        "prompt.timeout",
+        "confirm.timeout"
+      ],
+      "summary": "Add an optional timeout parameter (seconds, float) to prompt() and confirm(). If the user does not respond within the timeout, a click.Abort is raised. Uses a cross-platform implementation with select/poll on stdin. Default None preserves blocking behaviour.",
+      "title": "Timeout for interactive prompts"
+    },
+    {
+      "anchors": [
+        "CliRunner",
+        "CliRunner.invoke",
+        "EchoingStdin"
+      ],
+      "category": "testing_utils",
+      "files": [
+        "src/click/testing.py"
+      ],
+      "id": "clirunner_mixin_stdin",
+      "new_symbols": [
+        "CliRunner.mixin_stdin"
+      ],
+      "summary": "Add a mixin_stdin method to CliRunner that returns a context manager. Inside the context, writes to the returned file-like object are fed as stdin to the next invoke() call. Enables testing interactive prompts without threading. Restores original stdin on exit.",
+      "title": "Mixin stdin for CliRunner invocation"
+    },
+    {
+      "anchors": [
+        "HelpFormatter",
+        "HelpFormatter.write_dl",
+        "Command.format_help"
+      ],
+      "category": "help_formatting",
+      "files": [
+        "src/click/formatting.py",
+        "src/click/core.py"
+      ],
+      "id": "help_show_defaults",
+      "new_symbols": [
+        "HelpFormatter.show_defaults",
+        "HelpFormatter.write_dl"
+      ],
+      "summary": "Add a show_defaults boolean flag to HelpFormatter (default False). When enabled, write_dl appends the parameter's default value in parentheses after the help text. Command.format_help passes the context's show_defaults setting. No change to existing help output unless explicitly enabled.",
+      "title": "Show default values in help output"
+    }
+  ],
+  "rejected": []
+}
