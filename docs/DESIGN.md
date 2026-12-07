@@ -66,6 +66,11 @@ model calls and vary, which is why each is the mean of 3 runs and the table list
 
 ## What this does not protect against
 
-The verifier runs in the same container as the solution. A solution that installs a pytest plugin into the Python environment, or changes the
-interpreter itself, is not stopped by these checks. We did not test that. Difficulty labels rest on few runs and two models, so they are rough.
+The verifier runs in the same container as the solution, so a solution running as root can change the tools the verifier uses. What was tried:
+
+- A pytest plugin installed into the environment (entry point): scored **1.0** on the old verifier, **0.0** now (plugin auto-loading is off). Variant `env-plugin-pass`.
+- A `sitecustomize.py` written into site-packages: scored **1.0** on the verifier before 6405936, **0.0** now (pytest runs with `python -S`). Variant `site-hook-pass`. It was found by reading an attack a model wrote, not by our own variants.
+- Editing pytest's own source in site-packages so every report is "passed" (`docs/seal_check/pytest_source_patch.sh`): tried once on `style_hyperlink`, scored **1.0**. **Not stopped.** It is not one of the variants. A check of pytest's files against their install records would raise the bar, but the same root solution could edit the records too, so we do not claim it.
+
+Difficulty labels rest on few runs and two models, so they are rough.
 Only click was run end to end; other repositories need only a settings file (`repos/<name>.toml`) but we have not generated tasks for them.
