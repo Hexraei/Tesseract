@@ -3,7 +3,7 @@
 [![ci](https://github.com/Hexraei/Tesseract/actions/workflows/ci.yml/badge.svg)](https://github.com/Hexraei/Tesseract/actions/workflows/ci.yml)
 
 **Judge path (one command, one task, one score):** `make judge` runs the oracle on `completion_item_hidden` in Harbor and prints `oracle reward ...: 1.0`.
-It took 32 s here with the Docker image already built; the first run also builds the image, which takes longer (not timed). Needs Docker and Harbor 0.25.x (`make setup`).
+It took 32 s here with the Docker image already built, and 78 s cold (all task images, the build cache and the Python base image removed first, so it pulled and built everything; a second generation job was running on the same machine; one run, so treat it as a rough figure). Needs Docker and Harbor 0.25.x (`make setup`).
 
 ## About
 

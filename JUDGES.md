@@ -1,7 +1,7 @@
 # Judge guide
 
 **Judge path (one command, one task, one score):** `make judge` runs the oracle on `completion_item_hidden` in Harbor and prints `oracle reward ...: 1.0`.
-It took 32 s here with the Docker image already built; the first run also builds the image, which takes longer (not timed). Needs Docker and Harbor 0.25.x (`make setup`).
+It took 32 s here with the Docker image already built, and 78 s cold (all task images, the build cache and the Python base image removed first, so it pulled and built everything; a second generation job was running on the same machine; one run, so treat it as a rough figure). Needs Docker and Harbor 0.25.x (`make setup`).
 
 **What this is:** a pipeline that turns one pinned repository (pallets/click 8.5.1) into Harbor task packages, each checked by five gates.
 **Result:** 6 tasks pass every gate, in 5 categories (`REPORT.md`; per-task table in `README.md`). Task folders: `out/tasks/dynamic_shell_completion`,
