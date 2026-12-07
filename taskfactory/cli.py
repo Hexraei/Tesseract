@@ -62,6 +62,7 @@ def main():
     ap.add_argument("--task", action="append", help="validate / measure: a task directory or task id (repeatable)")
     ap.add_argument("--no-docker", action="store_true", help="skip the harbor nop/oracle runs")
     a = ap.parse_args()
+    signal.signal(signal.SIGINT, signal.SIG_DFL)  # background launches leave SIGINT ignored; click interrupt tests then fail
     if a.cmd in ("run", "report"):
         try:
             cards, var, dropped = build()

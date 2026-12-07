@@ -128,7 +128,11 @@ def generate(clone, spec, p2p):
         ok, info = localcheck.check(clone, spec["id"], gen, p2p) if gen["edits"] and gen["test_file"] else (
             False, {"error": missing_parts(text, gen)})
         attempts.append({"attempt": attempt, "result": "accepted" if ok else info["error"][:400]})
-        log(f"{spec['id']} attempt {attempt}: {'accepted' if ok else 'rejected'}")
+        d = config.OUT / "attempts" / spec["id"]      # full detail of every attempt, for diagnosing why candidates fail
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"attempt_{attempt}.txt").write_text(f"RESULT: {'accepted' if ok else 'rejected'}\n\n{'' if ok else info['error']}\n\n"
+                                                  f"=== MODEL ANSWER ===\n{text}\n")
+        log(f"{spec['id']} attempt {attempt}: " + ("accepted" if ok else "rejected: " + info["error"].splitlines()[0][:150]))
         if ok and os.environ.get("TF_GATE_FEEDBACK") and attempt < config.MAX_REPAIRS:
             # Our own pass marks, checked early: a candidate that would fail the leak or mutation mark goes back to the model.
             leak = checks.leak_check(gen["instruction"], info["patch"])
