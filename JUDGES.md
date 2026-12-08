@@ -4,7 +4,7 @@
 It took 32 s here with the Docker image already built, and 78 s cold (all task images, the build cache and the Python base image removed first, so it pulled and built everything; a second generation job was running on the same machine; one run, so treat it as a rough figure). Needs Docker and Harbor 0.25.x (`make setup`).
 
 **What this is:** a pipeline that turns one pinned repository (pallets/click 8.5.1) into Harbor task packages, each checked by five gates.
-**Result:** 14 tasks pass every gate, in 8 categories (`REPORT.md`; per-task table in `README.md`; every task's folder is listed in `REPORT.md` and `runs/README.md`). Twelve wrong-solution variants per task all scored 0.0 (168 of 168). The older six are in `out/tasks/` and `runs/out_*/tasks/`, the rest in `runs/out_q2` to `runs/out_q5e`; `runs/out_*` also hold every other run and are kept as evidence.
+**Result:** 14 tasks pass every gate, in 7 categories (`REPORT.md`; per-task table in `README.md`; every task's folder is listed in `REPORT.md` and `runs/README.md`). Twelve wrong-solution variants per task all scored 0.0 (168 of 168). The older six are in `out/tasks/` and `runs/out_*/tasks/`, the rest in `runs/out_q2` to `runs/out_q5e`; `runs/out_*` also hold every other run and are kept as evidence.
 
 ## Check one task (needs Docker and `pip install "harbor==0.25.*"`)
 
@@ -24,14 +24,13 @@ make lint          # ruff
 
 ## What a fresh `make all` does
 
-With a model key (see "Run it" in the README) it runs the whole factory. With no key it replays the recorded answers for the **first 6** shipped tasks (`dynamic_shell_completion`, `typed_context_object`, `enum_param_type`, `completion_item_hidden`,
-`custom_help_sections`, `runner_assert_exit_code_helper`) through the same gates (`make replay`, output in `out_replay/`). The rebuilt patches are byte-identical to the shipped ones. Tasks 7 to 15 have no replay entry.
+With a model key (see "Run it" in the README) it runs the whole factory. With no key it replays the recorded answers for all 14 shipped tasks (`replay/answers/`, specs in `replay/specs.json`) through the same gates (`make replay`, output in `out_replay/`). The rebuilt patches matched the shipped ones byte for byte when each entry was added. This shows the gates and packaging repeat; it does not show a model would write the same tasks again.
 
 ## Where things are
 
 | Path | What |
 |---|---|
-| `taskfactory/` | the pipeline (about 1,400 lines of Python) |
+| `taskfactory/` | the pipeline (about 1,700 lines of Python) |
 | `repos/click.toml` | the target repository, one settings file (`TF_REPO` switches it; only click was run end to end) |
 | `REPORT.md`, `REPORT_tamper.json` | every candidate, every gate result, tamper results |
 | `cache/` | every recorded model answer |
