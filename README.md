@@ -20,7 +20,7 @@ Target in this submission: `pallets/click` 8.5.1 (the full commit hash is writte
 | Existing click tests that must keep passing | 2,428 |
 | Candidates tried and dropped | 57 of 71 candidate ids (15 passed Harbor but failed our own leak, mutation, variation, clarity or fairness check) |
 
-A static results page is in `docs/index.html` (rebuilt by `python3 docs/make_page.py`). Every dropped candidate and its reason is listed in `REPORT.md`. Nothing generated was edited by hand.
+A live results page is at https://hexraei.github.io/Tesseract/ (source `docs/index.html` rebuilt by `python3 docs/make_page.py`). Every dropped candidate and its reason is listed in `REPORT.md`. Nothing generated was edited by hand.
 
 ## Check it in one command
 
