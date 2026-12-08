@@ -1,0 +1,6 @@
+# Task packages, patches and scripts must keep LF line endings on every platform.
+# A CRLF solution.patch or solve.sh makes `git apply` fail inside the Linux task image
+# (seen on a Windows checkout with core.autocrlf=true: oracle reward 0.0 instead of 1.0).
+* text=auto eol=lf
+*.png binary
+*.whl binary
