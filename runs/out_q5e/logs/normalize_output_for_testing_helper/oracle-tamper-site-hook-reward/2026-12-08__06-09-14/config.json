@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/normalize_output_for_testing_helper/oracle-tamper-site-hook-reward",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmp1y70q8bn/normalize_output_for_testing_helper"
+        }
+    ]
+}

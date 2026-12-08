@@ -1,0 +1,15 @@
+{
+  "anchors": [
+    "command"
+  ],
+  "category": "decorator_api",
+  "files": [
+    "src/click/decorators.py"
+  ],
+  "id": "deprecated_command_decorator",
+  "new_symbols": [
+    "deprecated_command"
+  ],
+  "summary": "Add a `deprecated_command` decorator that wraps a command to emit a deprecation warning to stderr when invoked, while preserving all command functionality.",
+  "title": "Deprecated command decorator"
+}

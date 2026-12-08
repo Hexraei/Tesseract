@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "runs/out_q5e/tasks/normalize_output_for_testing_helper"
+    },
+    "trial_name": "normalize_output_for_testing_hel__f6rcHaY",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/normalize_output_for_testing_helper/nop-1/2026-12-08__05-59-29",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "453cbdc6-f7c5-434d-89db-fdfc6330bb62"
+}

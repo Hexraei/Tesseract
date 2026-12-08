@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "runs/out_q3/tasks/regex_param_type"
+    },
+    "trial_name": "regex_param_type__B2QZUpk",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/regex_param_type/nop-1/2026-12-08__05-49-02",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "43d47519-57f6-43a4-b8e0-b4a5930d4e91"
+}

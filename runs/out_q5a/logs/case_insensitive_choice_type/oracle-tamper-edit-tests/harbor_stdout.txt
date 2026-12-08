@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:31 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:34 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,17 +13,16 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 31s
+Total runtime: 34s
 Results written to 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/case_insensitive_choice_type/
-oracle-tamper-edit-tests/2026-12-08__03-00-09/result.json
+oracle-tamper-edit-tests/2026-12-08__05-19-09/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/case_insensitive_choice_type/
 oracle-tamper-edit-tests`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/case_insensitive_choice_type/
-oracle-tamper-edit-tests/2026-12-08__03-00-09`
+oracle-tamper-edit-tests/2026-12-08__05-19-09`
 
 
 --- stderr ---
-03:00:47 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.

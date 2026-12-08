@@ -1,0 +1,205 @@
+=== INSTRUCTION ===
+Add a `RegexParamType` parameter type to Click that validates input against a regular expression pattern.
+
+**Behaviour:**
+- `RegexParamType` is a subclass of `ParamType[str]` with `name = "regex"`.
+- Constructor accepts `pattern` (a string or a compiled `re.Pattern[str]`) and optional `flags` (int, default 0). If a string is given, it is compiled with the flags. The original pattern string is stored for error messages and repr.
+- `convert(value, param, ctx)` accepts a string value. If the value fully matches the pattern (`pattern.fullmatch(value)`), the value is returned unchanged. Otherwise, `self.fail()` is called with a message: `"value does not match regex pattern '<pattern>'"` where `<pattern>` is the stored pattern string.
+- `shell_complete(ctx, param, incomplete)` returns an empty list (opaque validation, no completions).
+- `__repr__` returns `f"REGEX({self.pattern_str!r})"`.
+- `to_info_dict()` extends the base dict with a `"pattern"` key containing the pattern string.
+
+**Public API:**
+- `click.types.RegexParamType` (exported from `click.types`)
+
+**Edge cases:**
+- Non-string values are rejected (fail with the same message).
+- `None` is handled by the base `__call__` (not passed to `convert`).
+- Flags are only used when pattern is a string; if a compiled pattern is passed, flags are ignored.
+
+**Example usage:**
+```python
+import click
+from click.types import RegexParamType
+
+@click.command()
+@click.option('--code', type=RegexParamType(r'[A-Z]{3}-\d{4}'))
+def validate(code):
+    click.echo(f"Valid code: {code}")
+```
+
+=== EDIT: src/click/types.py ===
+<<<<<<< ANCHOR AFTER
+import uuid
+=======
+import re
+import uuid
+>>>>>>> INSERT
+=== EDIT: src/click/types.py ===
+<<<<<<< ANCHOR BEFORE
+class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+=======
+class RegexParamType(ParamType[str]):
+    """Parameter type that validates a value against a regular expression.
+
+    The value must fully match the pattern (using ``re.fullmatch``).
+
+    :param pattern: A regex pattern string or a compiled ``re.Pattern``.
+    :param flags: Regex flags to use when compiling a pattern string.
+        Ignored if ``pattern`` is already compiled.
+
+    .. versionadded:: 8.6
+    """
+
+    name = "regex"
+
+    def __init__(self, pattern: str | re.Pattern[str], flags: int = 0) -> None:
+        if isinstance(pattern, str):
+            self.pattern = re.compile(pattern, flags)
+            self.pattern_str = pattern
+        else:
+            self.pattern = pattern
+            self.pattern_str = pattern.pattern
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> str:
+        if isinstance(value, str) and self.pattern.fullmatch(value):
+            return value
+        self.fail(f"value does not match regex pattern '{self.pattern_str}'", param, ctx)
+
+    def shell_complete(
+        self, ctx: Context, param: Parameter, incomplete: str
+    ) -> list[CompletionItem]:
+        return []
+
+    def __repr__(self) -> str:
+        return f"REGEX({self.pattern_str!r})"
+
+    def to_info_dict(self) -> ParamTypeInfoDict:
+        info = super().to_info_dict()
+        info["pattern"] = self.pattern_str
+        return info
+
+
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+import re
+import click
+from click.testing import CliRunner
+from click.types import RegexParamType
+
+
+def test_regex_param_type_accepts_matching_string():
+    runner = CliRunner()
+
+    @click.command()
+    @click.option("--code", type=RegexParamType(r"[A-Z]{3}-\d{4}"))
+    def cmd(code):
+        click.echo(f"code={code}")
+
+    result = runner.invoke(cmd, ["--code", "ABC-1234"])
+    assert result.exit_code == 0
+    assert "code=ABC-1234" in result.output
+
+
+def test_regex_param_type_rejects_non_matching_string():
+    runner = CliRunner()
+
+    @click.command()
+    @click.option("--code", type=RegexParamType(r"[A-Z]{3}-\d{4}"))
+    def cmd(code):
+        click.echo(f"code={code}")
+
+    result = runner.invoke(cmd, ["--code", "abc-1234"])
+    assert result.exit_code != 0
+    assert "does not match regex pattern" in result.output
+    assert "[A-Z]{3}-\\d{4}" in result.output
+
+
+def test_regex_param_type_accepts_compiled_pattern():
+    runner = CliRunner()
+    compiled = re.compile(r"\d+")
+
+    @click.command()
+    @click.option("--num", type=RegexParamType(compiled))
+    def cmd(num):
+        click.echo(f"num={num}")
+
+    result = runner.invoke(cmd, ["--num", "42"])
+    assert result.exit_code == 0
+    assert "num=42" in result.output
+
+
+def test_regex_param_type_rejects_non_string_value():
+    runner = CliRunner()
+
+    @click.command()
+    @click.option("--code", type=RegexParamType(r"[A-Z]{3}-\d{4}"))
+    def cmd(code):
+        click.echo(f"code={code}")
+
+    # Pass an integer via prompt simulation (ctx/param=None path)
+    param_type = RegexParamType(r"[A-Z]{3}-\d{4}")
+    with pytest.raises(click.BadParameter, match="does not match regex pattern"):
+        param_type.convert(123, None, None)
+
+
+def test_regex_param_type_shell_complete_returns_empty():
+    param_type = RegexParamType(r".*")
+    ctx = click.Context(click.Command("test"))
+    param = click.Option(["--test"])
+    completions = param_type.shell_complete(ctx, param, "partial")
+    assert completions == []
+
+
+def test_regex_param_type_repr():
+    param_type = RegexParamType(r"[A-Z]{3}-\d{4}")
+    # pattern_str is the raw string; repr escapes the backslash
+    assert repr(param_type) == "REGEX('[A-Z]{3}-\\\\d{4}')"
+
+    compiled = re.compile(r"\d+")
+    param_type2 = RegexParamType(compiled)
+    assert repr(param_type2) == "REGEX('\\\\d+')"
+
+
+def test_regex_param_type_to_info_dict():
+    param_type = RegexParamType(r"[A-Z]{3}-\d{4}", flags=re.IGNORECASE)
+    info = param_type.to_info_dict()
+    assert info["param_type"] == "Regex"
+    assert info["name"] == "regex"
+    assert info["pattern"] == "[A-Z]{3}-\\d{4}"
+
+
+def test_regex_param_type_flags_used_when_pattern_is_string():
+    runner = CliRunner()
+
+    @click.command()
+    @click.option("--code", type=RegexParamType(r"[a-z]{3}", flags=re.IGNORECASE))
+    def cmd(code):
+        click.echo(f"code={code}")
+
+    # Should match uppercase due to IGNORECASE flag
+    result = runner.invoke(cmd, ["--code", "ABC"])
+    assert result.exit_code == 0
+    assert "code=ABC" in result.output
+
+
+def test_regex_param_type_flags_ignored_when_pattern_is_compiled():
+    runner = CliRunner()
+    # Compiled without IGNORECASE
+    compiled = re.compile(r"[a-z]{3}")
+
+    @click.command()
+    @click.option("--code", type=RegexParamType(compiled, flags=re.IGNORECASE))
+    def cmd(code):
+        click.echo(f"code={code}")
+
+    # Should NOT match uppercase because compiled pattern has no flags
+    result = runner.invoke(cmd, ["--code", "ABC"])
+    assert result.exit_code != 0
+    assert "does not match regex pattern" in result.output
+
+=== END ===
+

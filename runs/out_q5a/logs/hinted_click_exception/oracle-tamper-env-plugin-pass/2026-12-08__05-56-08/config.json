@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle-tamper-env-plugin-pass",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmp702b1nyx/hinted_click_exception"
+        }
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "runs/out_q2/tasks/style_hyperlink"
+    },
+    "trial_name": "style_hyperlink__nakV2j2",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q2/logs/style_hyperlink/oracle-2/2026-12-08__04-46-43",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ed7ae3ef-bb7d-40e7-bd37-0dd3bfd89ccc"
+}

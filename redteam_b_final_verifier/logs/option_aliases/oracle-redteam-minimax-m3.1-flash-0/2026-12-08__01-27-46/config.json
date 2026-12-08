@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/option_aliases/oracle-redteam-minimax-m3.1-flash-0",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpbjno5ef2/option_aliases"
+        }
+    ]
+}

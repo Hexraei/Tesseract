@@ -1,0 +1,7 @@
+ImportError while loading conftest '/app/tests/conftest.py'.
+tests/conftest.py:3: in <module>
+    from click.testing import CliRunner
+E     File "/app/src/click/__init__.py", line 9
+E       from __future__ import annotations
+E       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   SyntaxError: from __future__ imports must occur at the beginning of the file

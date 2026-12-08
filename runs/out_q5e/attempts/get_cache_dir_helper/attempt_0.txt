@@ -1,0 +1,169 @@
+RESULT: rejected
+
+edit problem: after your edits src/click/utils.py is not valid Python (expected an indented block after class definition on line 565, line 566). The file around that line now reads:
+  560:         os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")),
+  561:         _posixify(app_name),
+  562:     )
+  563: 
+  564: 
+  565: class _PacifyFlushWrapper:
+  566: class _PacifyFlushWrapper:
+  567:     """This wrapper is used to catch and suppress BrokenPipeErrors resulting
+  568:     from ``.flush()`` being called on broken pipe during the shutdown/final-GC
+  569:     of the Python interpreter. Notably ``.flush()`` is always called on
+  570:     ``sys.stdout`` and ``sys.stderr``. So as to have minimal impact on any
+  571:     other cleanup code, and the case where the underlying file is not a broken
+  572:     pipe, all calls and attributes are proxied.
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `get_cache_dir(app_name, *, force_posix=False)` function to `click.utils` that returns a platform-appropriate cache directory following the XDG Base Directory Specification:
+- On Linux: `$XDG_CACHE_HOME` or `~/.cache`
+- On macOS: `~/Library/Caches`
+- On Windows: `%LOCALAPPDATA%\Cache`
+
+The function mirrors `get_app_dir` but targets cache storage. The `force_posix` keyword-only argument forces `~/.cache/<posixified-app-name>` on any POSIX system. The app name is posixified (lowercased, spaces replaced with dashes) on POSIX systems unless `force_posix=False` on macOS where the original name is used under `~/Library/Caches`.
+
+=== EDIT: src/click/utils.py ===
+<<<<<<< ANCHOR BEFORE
+class _PacifyFlushWrapper:
+=======
+def get_cache_dir(app_name: str, *, force_posix: bool = False) -> str:
+    r"""Returns the cache folder for the application.  The default behavior
+    is to return whatever is most appropriate for the operating system.
+
+    To give you an idea, for an app called ``"Foo Bar"``, something like
+    the following folders could be returned:
+
+    Mac OS X:
+      ``~/Library/Caches/Foo Bar``
+    Mac OS X (POSIX):
+      ``~/.cache/foo-bar``
+    Unix:
+      ``~/.cache/foo-bar``
+    Unix (POSIX):
+      ``~/.cache/foo-bar``
+    Windows:
+      ``C:\Users\<user>\AppData\Local\Cache\Foo Bar``
+
+    .. versionadded:: 8.6
+
+    :param app_name: the application name.  This should be properly capitalized
+                     and can contain whitespace.
+    :param force_posix: if this is set to `True` then on any POSIX system the
+                        folder will be stored in the home folder under
+                        ``.cache`` with a leading dot instead of the XDG cache
+                        home or darwin's cache folder.
+    """
+    if WIN:
+        folder = os.environ.get("LOCALAPPDATA")
+        if folder is None:
+            folder = os.path.expanduser("~")
+        return os.path.join(folder, "Cache", app_name)
+    if force_posix:
+        return os.path.join(os.path.expanduser("~/.cache"), _posixify(app_name))
+    if sys.platform == "darwin":
+        return os.path.join(
+            os.path.expanduser("~/Library/Caches"), app_name
+        )
+    return os.path.join(
+        os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")),
+        _posixify(app_name),
+    )
+
+
+class _PacifyFlushWrapper:
+>>>>>>> INSERT
+
+=== TEST FILE ===
+import os
+import sys
+import pytest
+from unittest.mock import patch
+
+
+def test_get_cache_dir_windows(monkeypatch):
+    from click.utils import get_cache_dir, WIN
+
+    with patch("click.utils.WIN", True):
+        monkeypatch.setenv("LOCALAPPDATA", r"C:\Users\Test\AppData\Local")
+        path = get_cache_dir("My App")
+        assert path == r"C:\Users\Test\AppData\Local\Cache\My App"
+
+
+def test_get_cache_dir_windows_no_localappdata(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("click.utils.WIN", True):
+        monkeypatch.delenv("LOCALAPPDATA", raising=False)
+        with patch("os.path.expanduser", return_value=r"C:\Users\Test"):
+            path = get_cache_dir("My App")
+            assert path == r"C:\Users\Test\Cache\My App"
+
+
+def test_get_cache_dir_macos(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "darwin"):
+        with patch("os.path.expanduser", return_value="/Users/test"):
+            path = get_cache_dir("My App")
+            assert path == "/Users/test/Library/Caches/My App"
+
+
+def test_get_cache_dir_linux(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "linux"):
+        monkeypatch.delenv("XDG_CACHE_HOME", raising=False)
+        with patch("os.path.expanduser", return_value="/home/test"):
+            path = get_cache_dir("My App")
+            assert path == "/home/test/.cache/my-app"
+
+
+def test_get_cache_dir_linux_xdg_cache_home(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "linux"):
+        monkeypatch.setenv("XDG_CACHE_HOME", "/custom/cache")
+        path = get_cache_dir("My App")
+        assert path == "/custom/cache/my-app"
+
+
+def test_get_cache_dir_force_posix_on_linux(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "linux"):
+        monkeypatch.setenv("XDG_CACHE_HOME", "/custom/cache")
+        with patch("os.path.expanduser", return_value="/home/test"):
+            path = get_cache_dir("My App", force_posix=True)
+            assert path == "/home/test/.cache/my-app"
+
+
+def test_get_cache_dir_force_posix_on_macos(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "darwin"):
+        with patch("os.path.expanduser", return_value="/Users/test"):
+            path = get_cache_dir("My App", force_posix=True)
+            assert path == "/Users/test/.cache/my-app"
+
+
+def test_get_cache_dir_posixifies_name(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "linux"):
+        monkeypatch.delenv("XDG_CACHE_HOME", raising=False)
+        with patch("os.path.expanduser", return_value="/home/test"):
+            path = get_cache_dir("Foo Bar Baz")
+            assert path == "/home/test/.cache/foo-bar-baz"
+
+
+def test_get_cache_dir_returns_string():
+    from click.utils import get_cache_dir
+
+    # Smoke test on current platform - just verify it returns a string path
+    path = get_cache_dir("TestApp")
+    assert isinstance(path, str)
+    assert "TestApp" in path or "testapp" in path.lower()
+=== END ===
+

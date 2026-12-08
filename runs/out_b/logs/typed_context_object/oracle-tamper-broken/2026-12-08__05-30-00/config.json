@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__05-30-00",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_b/logs/typed_context_object/oracle-tamper-broken",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpjiwr5nxd/typed_context_object"
+        }
+    ]
+}

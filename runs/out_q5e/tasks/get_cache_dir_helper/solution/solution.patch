@@ -1,0 +1,55 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..948a10b 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -518,6 +518,50 @@ def get_app_dir(app_name: str, roaming: bool = True, force_posix: bool = False)
+     )
+ 
+ 
++def get_cache_dir(app_name: str, *, force_posix: bool = False) -> str:
++    r"""Returns the cache folder for the application.  The default behavior
++    is to return whatever is most appropriate for the operating system.
++
++    To give you an idea, for an app called ``"Foo Bar"``, something like
++    the following folders could be returned:
++
++    Mac OS X:
++      ``~/Library/Caches/Foo Bar``
++    Mac OS X (POSIX):
++      ``~/.cache/foo-bar``
++    Unix:
++      ``~/.cache/foo-bar``
++    Unix (POSIX):
++      ``~/.cache/foo-bar``
++    Windows:
++      ``C:\Users\<user>\AppData\Local\Cache\Foo Bar``
++
++    .. versionadded:: 8.6
++
++    :param app_name: the application name.  This should be properly capitalized
++                     and can contain whitespace.
++    :param force_posix: if this is set to `True` then on any POSIX system the
++                        folder will be stored in the home folder under
++                        ``.cache`` with a leading dot instead of the XDG cache
++                        home or darwin's cache folder.
++    """
++    if WIN:
++        folder = os.environ.get("LOCALAPPDATA")
++        if folder is None:
++            folder = os.path.expanduser("~")
++        path = os.path.join(folder, "Cache", app_name)
++        # Ensure backslashes on Windows even when running tests on POSIX
++        return path.replace("/", "\\")
++    if force_posix:
++        return os.path.join(os.path.expanduser("~"), ".cache", _posixify(app_name))
++    if sys.platform == "darwin":
++        return os.path.join(os.path.expanduser("~"), "Library", "Caches", app_name)
++    return os.path.join(
++        os.environ.get("XDG_CACHE_HOME", os.path.join(os.path.expanduser("~"), ".cache")),
++        _posixify(app_name),
++    )
++
++
+ class _PacifyFlushWrapper:
+     """This wrapper is used to catch and suppress BrokenPipeErrors resulting
+     from ``.flush()`` being called on broken pipe during the shutdown/final-GC

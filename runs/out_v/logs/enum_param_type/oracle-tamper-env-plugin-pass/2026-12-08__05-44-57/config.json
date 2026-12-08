@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__05-44-57",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_v/logs/enum_param_type/oracle-tamper-env-plugin-pass",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpkci8ti5c/enum_param_type"
+        }
+    ]
+}

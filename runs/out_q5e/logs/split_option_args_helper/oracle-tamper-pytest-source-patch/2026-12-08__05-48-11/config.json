@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/split_option_args_helper/oracle-tamper-pytest-source-patch",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpewqlm9an/split_option_args_helper"
+        }
+    ]
+}

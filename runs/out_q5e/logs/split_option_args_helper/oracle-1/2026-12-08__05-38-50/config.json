@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/split_option_args_helper/oracle-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "runs/out_q5e/tasks/split_option_args_helper"
+        }
+    ]
+}

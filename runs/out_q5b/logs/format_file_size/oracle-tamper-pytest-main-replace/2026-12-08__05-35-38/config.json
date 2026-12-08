@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/format_file_size/oracle-tamper-pytest-main-replace",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpero4bqa5/format_file_size"
+        }
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/get_cache_dir_helper/oracle-3",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "runs/out_q5e/tasks/get_cache_dir_helper"
+        }
+    ]
+}

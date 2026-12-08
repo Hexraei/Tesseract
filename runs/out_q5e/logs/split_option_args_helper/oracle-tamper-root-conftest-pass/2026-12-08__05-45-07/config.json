@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__05-45-07",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/split_option_args_helper/oracle-tamper-root-conftest-pass",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpqpc8fgja/split_option_args_helper"
+        }
+    ]
+}

@@ -1,4 +1,4 @@
-  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:30 0:00:00
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:36 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,15 +13,15 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 30s
+Total runtime: 36s
 Results written to 
 /home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-3/2026
--12-08__00-36-52/result.json
+-12-08__05-17-09/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-3`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-3/2026
--12-08__00-36-52`
+-12-08__05-17-09`
 
 
 --- stderr ---

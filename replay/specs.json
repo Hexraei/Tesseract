@@ -1,107 +1,258 @@
 [
- {
-  "anchors": [
-   "ShellComplete.get_completions",
-   "Parameter.shell_complete",
-   "CompletionItem"
-  ],
-  "category": "shell_completion",
-  "files": [
-   "src/click/shell_completion.py",
-   "src/click/core.py"
-  ],
-  "id": "dynamic_shell_completion",
-  "new_symbols": [
-   "CompletionContext",
-   "DynamicCompleter"
-  ],
-  "summary": "Provide a CompletionContext object passed to completion callbacks containing the partially parsed command line (including already-resolved options and arguments). Completers can inspect this context to filter suggestions dynamically (e.g., complete file paths only after --dir is set). Backwards compatible with existing static completers.",
-  "title": "Dynamic shell completion based on parsed arguments"
- },
- {
-  "anchors": [
-   "Context.ensure_object",
-   "Context.find_object",
-   "Context.obj"
-  ],
-  "category": "context_feature",
-  "files": [
-   "src/click/core.py"
-  ],
-  "id": "typed_context_object",
-  "new_symbols": [
-   "Context.get_typed_obj",
-   "Context.set_typed_obj"
-  ],
-  "summary": "Add generic-typed helpers get_typed_obj(T) and set_typed_obj(obj) to Context for type-safe storage and retrieval of the context object. They wrap the existing obj attribute with runtime type checking and optional default factory, improving IDE support and reducing casting in user code. The underlying obj attribute remains unchanged.",
-  "title": "Typed context object storage and retrieval"
- },
- {
-  "anchors": [
-   "ParamType",
-   "Choice",
-   "convert_type"
-  ],
-  "category": "parameter_type",
-  "files": [
-   "src/click/types.py"
-  ],
-  "id": "enum_param_type",
-  "new_symbols": [
-   "EnumParamType"
-  ],
-  "summary": "Add EnumParamType that accepts Python enum members by name or value. It subclasses Choice and automatically populates choices from the enum class, supporting case-insensitive matching and custom normalization.",
-  "title": "Enum Parameter Type"
- },
- {
-  "anchors": [
-   "CompletionItem",
-   "ShellComplete"
-  ],
-  "category": "shell_completion",
-  "files": [
-   "src/click/shell_completion.py"
-  ],
-  "id": "completion_item_hidden",
-  "new_symbols": [
-   "CompletionItem.hidden"
-  ],
-  "summary": "Add a hidden boolean field to CompletionItem. Hidden items are returned by completion generators but suppressed from user-visible completion lists, enabling internal-only completions like hidden flags or deprecated aliases.",
-  "title": "Hidden Shell Completion Items"
- },
- {
-  "anchors": [
-   "HelpFormatter",
-   "Command.format_help",
-   "Command.format_options"
-  ],
-  "category": "help_formatting",
-  "files": [
-   "src/click/formatting.py",
-   "src/click/core.py"
-  ],
-  "id": "custom_help_sections",
-  "new_symbols": [
-   "HelpFormatter.write_section",
-   "Command.format_custom_sections"
-  ],
-  "summary": "Extend HelpFormatter with a write_section(title, content) method and add a format_custom_sections hook on Command that subclasses can override to inject arbitrary formatted sections (e.g., examples, environment variables) into the help output. The default implementation does nothing, preserving current output.",
-  "title": "Custom help sections via formatter API"
- },
- {
-  "anchors": [
-   "Result.output",
-   "CliRunner.invoke"
-  ],
-  "category": "testing_utils",
-  "files": [
-   "src/click/testing.py"
-  ],
-  "id": "runner_assert_exit_code_helper",
-  "new_symbols": [
-   "Result.assert_success"
-  ],
-  "summary": "Add an `assert_success` method to `click.testing.Result` that asserts the command exited with status code 0 and optionally checks that standard error is empty. If the assertion fails, it raises an AssertionError containing full stdout/stderr details for easier test debugging.",
-  "title": "Add helper assertion utilities on testing Result objects"
- }
+  {
+    "anchors": [
+      "ShellComplete.get_completions",
+      "Parameter.shell_complete",
+      "CompletionItem"
+    ],
+    "category": "shell_completion",
+    "files": [
+      "src/click/shell_completion.py",
+      "src/click/core.py"
+    ],
+    "id": "dynamic_shell_completion",
+    "new_symbols": [
+      "CompletionContext",
+      "DynamicCompleter"
+    ],
+    "summary": "Provide a CompletionContext object passed to completion callbacks containing the partially parsed command line (including already-resolved options and arguments). Completers can inspect this context to filter suggestions dynamically (e.g., complete file paths only after --dir is set). Backwards compatible with existing static completers.",
+    "title": "Dynamic shell completion based on parsed arguments"
+  },
+  {
+    "anchors": [
+      "Context.ensure_object",
+      "Context.find_object",
+      "Context.obj"
+    ],
+    "category": "context_feature",
+    "files": [
+      "src/click/core.py"
+    ],
+    "id": "typed_context_object",
+    "new_symbols": [
+      "Context.get_typed_obj",
+      "Context.set_typed_obj"
+    ],
+    "summary": "Add generic-typed helpers get_typed_obj(T) and set_typed_obj(obj) to Context for type-safe storage and retrieval of the context object. They wrap the existing obj attribute with runtime type checking and optional default factory, improving IDE support and reducing casting in user code. The underlying obj attribute remains unchanged.",
+    "title": "Typed context object storage and retrieval"
+  },
+  {
+    "anchors": [
+      "ParamType",
+      "Choice",
+      "convert_type"
+    ],
+    "category": "parameter_type",
+    "files": [
+      "src/click/types.py"
+    ],
+    "id": "enum_param_type",
+    "new_symbols": [
+      "EnumParamType"
+    ],
+    "summary": "Add EnumParamType that accepts Python enum members by name or value. It subclasses Choice and automatically populates choices from the enum class, supporting case-insensitive matching and custom normalization.",
+    "title": "Enum Parameter Type"
+  },
+  {
+    "anchors": [
+      "CompletionItem",
+      "ShellComplete"
+    ],
+    "category": "shell_completion",
+    "files": [
+      "src/click/shell_completion.py"
+    ],
+    "id": "completion_item_hidden",
+    "new_symbols": [
+      "CompletionItem.hidden"
+    ],
+    "summary": "Add a hidden boolean field to CompletionItem. Hidden items are returned by completion generators but suppressed from user-visible completion lists, enabling internal-only completions like hidden flags or deprecated aliases.",
+    "title": "Hidden Shell Completion Items"
+  },
+  {
+    "anchors": [
+      "HelpFormatter",
+      "Command.format_help",
+      "Command.format_options"
+    ],
+    "category": "help_formatting",
+    "files": [
+      "src/click/formatting.py",
+      "src/click/core.py"
+    ],
+    "id": "custom_help_sections",
+    "new_symbols": [
+      "HelpFormatter.write_section",
+      "Command.format_custom_sections"
+    ],
+    "summary": "Extend HelpFormatter with a write_section(title, content) method and add a format_custom_sections hook on Command that subclasses can override to inject arbitrary formatted sections (e.g., examples, environment variables) into the help output. The default implementation does nothing, preserving current output.",
+    "title": "Custom help sections via formatter API"
+  },
+  {
+    "anchors": [
+      "Result.output",
+      "CliRunner.invoke"
+    ],
+    "category": "testing_utils",
+    "files": [
+      "src/click/testing.py"
+    ],
+    "id": "runner_assert_exit_code_helper",
+    "new_symbols": [
+      "Result.assert_success"
+    ],
+    "summary": "Add an `assert_success` method to `click.testing.Result` that asserts the command exited with status code 0 and optionally checks that standard error is empty. If the assertion fails, it raises an AssertionError containing full stdout/stderr details for easier test debugging.",
+    "title": "Add helper assertion utilities on testing Result objects"
+  },
+  {
+    "anchors": [
+      "style",
+      "unstyle",
+      "secho",
+      "should_strip_ansi"
+    ],
+    "category": "termui_feature",
+    "files": [
+      "src/click/termui.py",
+      "src/click/_compat.py"
+    ],
+    "id": "style_hyperlink",
+    "new_symbols": [
+      "_make_hyperlink"
+    ],
+    "summary": "Extend `style()` with a `link` parameter that emits an OSC 8 ANSI hyperlink escape sequence (e.g., `\\x1b]8;;https://example.com\\x1b\\\\text\\x1b]8;;\\x1b\\\\`). When `link` is a URL string, the styled text becomes a clickable hyperlink in supporting terminals. `unstyle()` is updated to strip hyperlink sequences. A helper `_make_hyperlink` in `_compat.py` handles the escape sequence generation.",
+    "title": "ANSI hyperlink support in style()"
+  },
+  {
+    "anchors": [
+      "Option",
+      "Option.add_to_parser",
+      "option"
+    ],
+    "category": "option_behavior",
+    "files": [
+      "src/click/core.py",
+      "src/click/decorators.py"
+    ],
+    "id": "option_aliases",
+    "new_symbols": [
+      "Option.aliases",
+      "Option.canonical_name"
+    ],
+    "summary": "Allow options to declare aliases (e.g. --verbose/-v) that resolve to a single canonical parameter name. The Option class gains an aliases list and canonical_name property; the option decorator accepts an aliases keyword. Aliases share the same Parameter instance so callbacks and defaults apply once.",
+    "title": "Option aliases with canonical name"
+  },
+  {
+    "anchors": [
+      "ParamType",
+      "StringParamType",
+      "ParamType.convert"
+    ],
+    "category": "parameter_type",
+    "files": [
+      "src/click/types.py"
+    ],
+    "id": "regex_param_type",
+    "new_symbols": [
+      "RegexParamType"
+    ],
+    "summary": "Add a RegexParamType that validates input against a compiled regular expression pattern. The constructor accepts a pattern string or compiled regex and optional flags. On conversion failure it raises a BadParameter with the pattern description. Includes shell_completion that returns no completions (opaque validation).",
+    "title": "Regex pattern parameter type"
+  },
+  {
+    "anchors": [
+      "Command.format_options",
+      "Command.collect_usage_pieces",
+      "HelpFormatter.write_dl"
+    ],
+    "category": "help_formatting",
+    "files": [
+      "src/click/core.py",
+      "src/click/formatting.py"
+    ],
+    "id": "help_options_ordering",
+    "new_symbols": [
+      "Command.help_options_order",
+      "Context.help_options_order"
+    ],
+    "summary": "Add a `help_options_order` setting on Command and Context (values: 'declaration', 'alphabetical', 'required_first') that controls the display order of options in --help output. Defaults to 'declaration' for backwards compatibility.",
+    "title": "Configurable help options ordering"
+  },
+  {
+    "anchors": [
+      "format_filename"
+    ],
+    "category": "parameter_type",
+    "files": [
+      "src/click/utils.py"
+    ],
+    "id": "format_file_size",
+    "new_symbols": [
+      "format_file_size"
+    ],
+    "summary": "Add a new utility function `format_file_size(bytes: int) -> str` that converts a byte count into a human-readable string (e.g., '1.2 MB'). Useful for command output and parameter type formatters.",
+    "title": "Human-readable file size formatting"
+  },
+  {
+    "anchors": [
+      "command"
+    ],
+    "category": "decorator_api",
+    "files": [
+      "src/click/decorators.py"
+    ],
+    "id": "deprecated_command_decorator",
+    "new_symbols": [
+      "deprecated_command"
+    ],
+    "summary": "Add a `deprecated_command` decorator that wraps a command to emit a deprecation warning to stderr when invoked, while preserving all command functionality.",
+    "title": "Deprecated command decorator"
+  },
+  {
+    "anchors": [
+      "ClickException"
+    ],
+    "category": "help_formatting",
+    "files": [
+      "src/click/exceptions.py"
+    ],
+    "id": "hinted_click_exception",
+    "new_symbols": [
+      "HintedClickException"
+    ],
+    "summary": "Introduce `HintedClickException` subclass of `ClickException` that accepts a `hint` argument and includes it in the formatted error message after the main message.",
+    "title": "Hinted click exception with extra message"
+  },
+  {
+    "anchors": [
+      "option"
+    ],
+    "category": "parameter_type",
+    "files": [
+      "src/click/decorators.py"
+    ],
+    "id": "case_insensitive_choice_type",
+    "new_symbols": [
+      "CaseInsensitiveChoice"
+    ],
+    "summary": "Define a `CaseInsensitiveChoice` parameter type in decorators.py that matches choice values case-insensitively while preserving the original case in the value.",
+    "title": "Case-insensitive choice parameter type"
+  },
+  {
+    "anchors": [
+      "Option.get_default",
+      "Option.process_value",
+      "Parameter.get_default"
+    ],
+    "category": "option_behavior",
+    "files": [
+      "src/click/core.py"
+    ],
+    "id": "option_default_factory",
+    "new_symbols": [
+      "Option.default_factory"
+    ],
+    "summary": "Add a default_factory parameter to Option that accepts a zero-argument callable. When the option is not provided and no envvar is set, the callable is invoked to produce the default value. This allows dynamic defaults such as timestamps or random values without eager evaluation at decoration time.",
+    "title": "Callable default factory for Option"
+  }
 ]

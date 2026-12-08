@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q5e/tasks/get_cache_dir_helper"
+    },
+    "trial_name": "get_cache_dir_helper__CwpLAC3",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/get_cache_dir_helper/oracle-1/2026-12-08__04-45-02",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "c87d36a5-7616-496d-aebf-1c39a7e65ff9"
+}

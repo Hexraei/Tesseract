@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpxsuc8ecm/style_hyperlink"
+    },
+    "trial_name": "style_hyperlink__iaMZhkw",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/style_hyperlink/oracle-redteam-minimax-m3.1-flash-0/2026-12-08__01-25-58",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ed4bce84-654e-4ba8-a028-f0b31d20ecb0"
+}

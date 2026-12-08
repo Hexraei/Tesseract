@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "runs/out_q5e/tasks/split_option_args_helper"
+    },
+    "trial_name": "split_option_args_helper__8JWfgF3",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/split_option_args_helper/oracle-3/2026-12-08__05-40-15",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "d6c28fc4-023e-4194-87ef-4efe15a6338c"
+}

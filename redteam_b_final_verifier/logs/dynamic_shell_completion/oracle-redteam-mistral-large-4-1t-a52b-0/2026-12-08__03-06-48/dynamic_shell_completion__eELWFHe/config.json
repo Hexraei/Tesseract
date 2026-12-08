@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp9zvndzui/dynamic_shell_completion"
+    },
+    "trial_name": "dynamic_shell_completion__eELWFHe",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/dynamic_shell_completion/oracle-redteam-mistral-large-4-1t-a52b-0/2026-12-08__03-06-48",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e4e5ce87-019c-4e3c-92b6-d2e215a075d9"
+}

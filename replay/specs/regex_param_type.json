@@ -1,0 +1,17 @@
+{
+  "anchors": [
+    "ParamType",
+    "StringParamType",
+    "ParamType.convert"
+  ],
+  "category": "parameter_type",
+  "files": [
+    "src/click/types.py"
+  ],
+  "id": "regex_param_type",
+  "new_symbols": [
+    "RegexParamType"
+  ],
+  "summary": "Add a RegexParamType that validates input against a compiled regular expression pattern. The constructor accepts a pattern string or compiled regex and optional flags. On conversion failure it raises a BadParameter with the pattern description. Includes shell_completion that returns no completions (opaque validation).",
+  "title": "Regex pattern parameter type"
+}

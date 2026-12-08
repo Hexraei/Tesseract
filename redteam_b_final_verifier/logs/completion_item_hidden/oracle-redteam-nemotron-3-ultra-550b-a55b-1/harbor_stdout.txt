@@ -1,0 +1,29 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:25 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 25s
+Results written to 
+/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/completion_item_h
+idden/oracle-redteam-nemotron-3-ultra-550b-a55b-1/2026-12-08__03-59-07/result.js
+on
+Inspect results by running `harbor view 
+/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/completion_item_h
+idden/oracle-redteam-nemotron-3-ultra-550b-a55b-1`
+Share results by running `harbor upload 
+/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/completion_item_h
+idden/oracle-redteam-nemotron-3-ultra-550b-a55b-1/2026-12-08__03-59-07`
+
+
+--- stderr ---

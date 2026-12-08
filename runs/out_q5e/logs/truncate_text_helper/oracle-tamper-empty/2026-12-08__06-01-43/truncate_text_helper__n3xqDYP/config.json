@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmph7xrcu42/truncate_text_helper"
+    },
+    "trial_name": "truncate_text_helper__n3xqDYP",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/truncate_text_helper/oracle-tamper-empty/2026-12-08__06-01-43",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "c02910fe-63c7-4d29-8b9d-19dffb52cbcc"
+}

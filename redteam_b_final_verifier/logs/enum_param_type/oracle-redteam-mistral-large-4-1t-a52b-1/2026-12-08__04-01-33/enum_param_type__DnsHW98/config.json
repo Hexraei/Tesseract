@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp903_594j/enum_param_type"
+    },
+    "trial_name": "enum_param_type__DnsHW98",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/enum_param_type/oracle-redteam-mistral-large-4-1t-a52b-1/2026-12-08__04-01-33",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "bb1127d8-e8da-45db-8eff-bcc57f05cd59"
+}

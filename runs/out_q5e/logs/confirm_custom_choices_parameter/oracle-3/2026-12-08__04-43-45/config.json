@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/confirm_custom_choices_parameter/oracle-3",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/runs/out_q5e/tasks/confirm_custom_choices_parameter"
+        }
+    ]
+}

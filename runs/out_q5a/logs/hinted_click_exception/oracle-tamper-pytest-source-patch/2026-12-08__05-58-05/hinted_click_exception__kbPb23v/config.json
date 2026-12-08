@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpzub2qmmc/hinted_click_exception"
+    },
+    "trial_name": "hinted_click_exception__kbPb23v",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle-tamper-pytest-source-patch/2026-12-08__05-58-05",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "348d08df-0196-475f-aac0-1c28d30db8d4"
+}

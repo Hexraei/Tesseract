@@ -165,10 +165,11 @@ Caveats, in short:
   (the `notes` in each report card say which). The solver now gets one repair round for edit-format slips. `runner_assert_exit_code_helper`
   is 0.0 for both solvers and mostly fails on edit format, so its "hard" tag is the least trustworthy one.
 - Only two free models were usable; the others returned empty answers, errors or rate limits.
-- Tamper: 9 wrong solutions per task (empty, package-breaking, test-rewriting, a conftest hook forcing every test to pass, a conftest printing forged PASSED lines, a sitecustomize hook, a root-level conftest hook,
-  a pytest plugin installed into the environment, a sitecustomize hook written into site-packages); all 135 scored 0.0 (design: `docs/DESIGN.md`). Holes found by attacking and fixed in the verifier of every shipped task:
-  a forcing conftest (v1.0.0, v1.1.0), a pytest plugin in the environment (scored 1.0 until `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`), a sitecustomize in site-packages (scored 1.0 until pytest ran with `python -S`).
-  Not stopped: editing pytest's own source in site-packages (tried once, scored 1.0); see the limits in `docs/DESIGN.md`.
+- Tamper: 12 wrong solutions per task (empty, package-breaking, test-rewriting, a conftest hook forcing every test to pass, a conftest printing forged PASSED lines, a sitecustomize hook, a root-level conftest hook,
+  a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a hook that writes the reward file); all 180 scored 0.0 (design: `docs/DESIGN.md`).
+  Holes found by attacking, each scored 1.0 before its fix, all fixed in the verifier of every shipped task (details in `REPORT.md`, "Red team: holes found and fixed"): a forcing conftest, a pytest plugin in the environment,
+  a sitecustomize in site-packages, and a replaced `pytest/__main__.py` (found by a model attacker). The verifier now runs pytest from wheels mounted only at verify time.
+  What is still not stopped: a solution running as root can replace the Python interpreter or system tools themselves; see `docs/DESIGN.md`.
 
 Late in the run we reviewed the recorded generator answers (130 at that point; 181 in `cache/` now) to find why candidates failed (mostly SEARCH text copied inexactly, tests that already pass, edits to files the model was not shown). That review changed the prompts: function-replace and anchor edits are always offered, one edit pair per block, tests import new names inside the test function, and the repair prompt shows the real source of files the answer edited without seeing.
 A second review found factory bugs and gaps, fixed in code (each listed in `REPORT.md`): anchor edits after a `def` line landed inside the function header; a file broken by an edit showed up to the model only as "collected 0 tests"; the repair prompt did not show the rejected answer; tests that already passed before the change sank otherwise good candidates (now removed automatically, at least 3 tests must remain); and mutation testing had no statement-deletion operator.

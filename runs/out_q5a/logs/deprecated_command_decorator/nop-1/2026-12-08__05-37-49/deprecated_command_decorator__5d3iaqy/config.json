@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "runs/out_q5a/tasks/deprecated_command_decorator"
+    },
+    "trial_name": "deprecated_command_decorator__5d3iaqy",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/deprecated_command_decorator/nop-1/2026-12-08__05-37-49",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b6b01dbe-000b-4b96-a957-f58306351ee0"
+}

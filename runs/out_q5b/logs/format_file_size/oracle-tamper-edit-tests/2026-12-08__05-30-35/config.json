@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__05-30-35",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/format_file_size/oracle-tamper-edit-tests",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpl9w6ga9p/format_file_size"
+        }
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__06-05-15",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/normalize_output_for_testing_helper/oracle-tamper-sitecustomize-pass",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpwfs1z4zc/normalize_output_for_testing_helper"
+        }
+    ]
+}

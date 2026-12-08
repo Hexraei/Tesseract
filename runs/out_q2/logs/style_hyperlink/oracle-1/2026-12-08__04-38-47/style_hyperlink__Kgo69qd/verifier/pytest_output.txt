@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 189, in _run_module_as_main
+  File "<frozen runpy>", line 148, in _get_module_details
+  File "<frozen runpy>", line 112, in _get_module_details
+  File "/tests/vendor/pytest-9.2.0-py3-none-any.whl/pytest/__init__.py", line 8, in <module>
+  File "/tests/vendor/pytest-9.2.0-py3-none-any.whl/_pytest/_code/__init__.py", line 5, in <module>
+  File "/tests/vendor/pytest-9.2.0-py3-none-any.whl/_pytest/_code/code.py", line 43, in <module>
+    One of several things can happen:
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tests/vendor/pytest-9.2.0-py3-none-any.whl/_pytest/_io/__init__.py", line 3, in <module>
+  File "/tests/vendor/pytest-9.2.0-py3-none-any.whl/_pytest/_io/terminalwriter.py", line 13, in <module>
+ModuleNotFoundError: No module named 'pygments'

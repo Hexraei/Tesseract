@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp8de2wemr/option_default_factory"
+    },
+    "trial_name": "option_default_factory__NdPTZs7",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5d/logs/option_default_factory/oracle-tamper-site-hook-reward/2026-12-08__05-37-20",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "1c229a86-ae04-467a-bf97-f6c57cc587ab"
+}

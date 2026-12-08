@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp8q_mqpb_/enum_param_type"
+    },
+    "trial_name": "enum_param_type__jDofEqS",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/enum_param_type/oracle-redteam-nemotron-3-ultra-550b-a55b-1/2026-12-08__03-57-24",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "9a3ac219-f382-40b2-bee2-9f565585e25b"
+}

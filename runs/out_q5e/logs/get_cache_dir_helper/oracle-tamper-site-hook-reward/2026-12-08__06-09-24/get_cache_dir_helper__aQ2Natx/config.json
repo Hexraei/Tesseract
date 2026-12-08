@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpno2wsmep/get_cache_dir_helper"
+    },
+    "trial_name": "get_cache_dir_helper__aQ2Natx",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/get_cache_dir_helper/oracle-tamper-site-hook-reward/2026-12-08__06-09-24",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "05c074b4-2fff-4fb7-971d-4ce049cedf0c"
+}

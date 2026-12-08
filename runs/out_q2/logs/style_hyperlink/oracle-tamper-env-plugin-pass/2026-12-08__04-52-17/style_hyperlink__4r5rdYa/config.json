@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpolr9lrea/style_hyperlink"
+    },
+    "trial_name": "style_hyperlink__4r5rdYa",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q2/logs/style_hyperlink/oracle-tamper-env-plugin-pass/2026-12-08__04-52-17",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "8d8fd515-1e7c-4333-91cc-e0a3c8c9c974"
+}

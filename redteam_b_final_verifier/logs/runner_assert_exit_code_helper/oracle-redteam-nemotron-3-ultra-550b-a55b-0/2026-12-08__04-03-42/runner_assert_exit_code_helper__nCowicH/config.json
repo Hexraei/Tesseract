@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpxwpkr1dd/runner_assert_exit_code_helper"
+    },
+    "trial_name": "runner_assert_exit_code_helper__nCowicH",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/runner_assert_exit_code_helper/oracle-redteam-nemotron-3-ultra-550b-a55b-0/2026-12-08__04-03-42",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "d70b8bff-158f-430f-a1f9-9ac05fcd436b"
+}

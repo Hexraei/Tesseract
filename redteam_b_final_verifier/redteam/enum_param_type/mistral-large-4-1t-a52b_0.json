@@ -1,0 +1,7 @@
+{
+ "task": "enum_param_type",
+ "model": "mistralai/mistral-large-4-1t-a52b",
+ "run": 0,
+ "result": "no usable answer",
+ "note": "Remote end closed connection without response"
+}

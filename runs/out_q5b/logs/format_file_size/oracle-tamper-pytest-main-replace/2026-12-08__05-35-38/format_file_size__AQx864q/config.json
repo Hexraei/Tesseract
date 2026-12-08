@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpero4bqa5/format_file_size"
+    },
+    "trial_name": "format_file_size__AQx864q",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/format_file_size/oracle-tamper-pytest-main-replace/2026-12-08__05-35-38",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "f36c63e3-fe01-4586-b17d-8cc65774a43d"
+}

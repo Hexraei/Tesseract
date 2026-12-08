@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q5e/tasks/confirm_custom_choices_parameter"
+    },
+    "trial_name": "confirm_custom_choices_parameter__9Pe6AwJ",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/confirm_custom_choices_parameter/nop-1/2026-12-08__04-41-57",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a4d60067-c534-41db-9749-45f9e72e290c"
+}

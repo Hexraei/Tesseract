@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp89r02em_/completion_item_hidden"
+    },
+    "trial_name": "completion_item_hidden__nJ2GnZu",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/completion_item_hidden/oracle-redteam-mistral-large-4-1t-a52b-0/2026-12-08__04-30-47",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "cd372221-c3f0-4b42-bf5b-a5535d2b5501"
+}

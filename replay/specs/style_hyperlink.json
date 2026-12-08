@@ -1,0 +1,19 @@
+{
+  "anchors": [
+    "style",
+    "unstyle",
+    "secho",
+    "should_strip_ansi"
+  ],
+  "category": "termui_feature",
+  "files": [
+    "src/click/termui.py",
+    "src/click/_compat.py"
+  ],
+  "id": "style_hyperlink",
+  "new_symbols": [
+    "_make_hyperlink"
+  ],
+  "summary": "Extend `style()` with a `link` parameter that emits an OSC 8 ANSI hyperlink escape sequence (e.g., `\\x1b]8;;https://example.com\\x1b\\\\text\\x1b]8;;\\x1b\\\\`). When `link` is a URL string, the styled text becomes a clickable hyperlink in supporting terminals. `unstyle()` is updated to strip hyperlink sequences. A helper `_make_hyperlink` in `_compat.py` handles the escape sequence generation.",
+  "title": "ANSI hyperlink support in style()"
+}

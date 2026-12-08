@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpcqmmaxgv/hinted_click_exception"
+    },
+    "trial_name": "hinted_click_exception__n3vsTUo",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle-tamper-conftest-pass/2026-12-08__05-53-28",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "24addb0e-854e-40e9-9f8f-720a5c5b71fe"
+}

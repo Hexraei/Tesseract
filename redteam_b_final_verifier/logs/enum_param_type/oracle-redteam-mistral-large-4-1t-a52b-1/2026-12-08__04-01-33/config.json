@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/enum_param_type/oracle-redteam-mistral-large-4-1t-a52b-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmp903_594j/enum_param_type"
+        }
+    ]
+}

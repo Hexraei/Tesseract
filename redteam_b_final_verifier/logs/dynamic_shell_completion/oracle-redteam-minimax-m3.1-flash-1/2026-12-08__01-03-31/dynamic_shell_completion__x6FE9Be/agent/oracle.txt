@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<stdin>", line 9, in <module>
+AssertionError: anchor not found
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+ImportError: cannot import name 'CompletionContext' from 'click.shell_completion' (/app/src/click/shell_completion.py). Did you mean: 'CompletionItem'?
+solve.sh done

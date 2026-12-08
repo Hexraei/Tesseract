@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_b/logs/typed_context_object/nop-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "runs/out_b/tasks/typed_context_object"
+        }
+    ]
+}

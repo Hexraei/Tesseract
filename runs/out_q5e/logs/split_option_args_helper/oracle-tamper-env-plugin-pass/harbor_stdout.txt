@@ -1,0 +1,28 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:36 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 36s
+Results written to 
+/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/split_option_args_helper/orac
+le-tamper-env-plugin-pass/2026-12-08__05-45-50/result.json
+Inspect results by running `harbor view 
+/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/split_option_args_helper/orac
+le-tamper-env-plugin-pass`
+Share results by running `harbor upload 
+/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/split_option_args_helper/orac
+le-tamper-env-plugin-pass/2026-12-08__05-45-50`
+
+
+--- stderr ---

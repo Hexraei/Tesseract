@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpy0i017t0/normalize_output_for_testing_helper"
+    },
+    "trial_name": "normalize_output_for_testing_hel__vkm2PHX",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/normalize_output_for_testing_helper/oracle-tamper-pytest-source-patch/2026-12-08__06-08-34",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b8bb52d5-970c-4b5c-bba9-f03ee37befc5"
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpt6ftpnii/normalize_output_for_testing_helper"
+    },
+    "trial_name": "normalize_output_for_testing_hel__hGvi26s",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/normalize_output_for_testing_helper/oracle-tamper-edit-tests/2026-12-08__06-03-17",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2c4d513e-4e9e-4929-8fb1-9cbf969e64bb"
+}

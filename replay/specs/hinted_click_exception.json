@@ -1,0 +1,15 @@
+{
+  "anchors": [
+    "ClickException"
+  ],
+  "category": "help_formatting",
+  "files": [
+    "src/click/exceptions.py"
+  ],
+  "id": "hinted_click_exception",
+  "new_symbols": [
+    "HintedClickException"
+  ],
+  "summary": "Introduce `HintedClickException` subclass of `ClickException` that accepts a `hint` argument and includes it in the formatted error message after the main message.",
+  "title": "Hinted click exception with extra message"
+}

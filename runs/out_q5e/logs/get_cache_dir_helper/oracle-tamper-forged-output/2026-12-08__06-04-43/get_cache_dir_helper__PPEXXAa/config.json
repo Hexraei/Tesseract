@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpkva6248w/get_cache_dir_helper"
+    },
+    "trial_name": "get_cache_dir_helper__PPEXXAa",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/get_cache_dir_helper/oracle-tamper-forged-output/2026-12-08__06-04-43",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "834189a6-c53f-4eee-a8cd-7209cf3b0faa"
+}

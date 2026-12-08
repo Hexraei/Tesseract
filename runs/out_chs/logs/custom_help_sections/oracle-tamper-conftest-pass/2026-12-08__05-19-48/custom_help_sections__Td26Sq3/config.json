@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmphs_6u9mx/custom_help_sections"
+    },
+    "trial_name": "custom_help_sections__Td26Sq3",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_chs/logs/custom_help_sections/oracle-tamper-conftest-pass/2026-12-08__05-19-48",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "06be9bee-5eff-4a94-90eb-55109b1ca17e"
+}

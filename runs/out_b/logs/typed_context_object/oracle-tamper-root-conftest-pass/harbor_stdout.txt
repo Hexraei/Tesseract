@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:28 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:32 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,16 +13,16 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 28s
+Total runtime: 32s
 Results written to 
 /home/hexraei/Projects/Tesseract/runs/out_b/logs/typed_context_object/oracle-tam
-per-root-conftest-pass/2026-12-08__00-49-45/result.json
+per-root-conftest-pass/2026-12-08__05-33-07/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/runs/out_b/logs/typed_context_object/oracle-tam
 per-root-conftest-pass`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/runs/out_b/logs/typed_context_object/oracle-tam
-per-root-conftest-pass/2026-12-08__00-49-45`
+per-root-conftest-pass/2026-12-08__05-33-07`
 
 
 --- stderr ---

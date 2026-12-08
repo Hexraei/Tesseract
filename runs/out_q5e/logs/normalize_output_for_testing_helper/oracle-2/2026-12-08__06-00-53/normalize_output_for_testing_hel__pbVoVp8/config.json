@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "runs/out_q5e/tasks/normalize_output_for_testing_helper"
+    },
+    "trial_name": "normalize_output_for_testing_hel__pbVoVp8",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/normalize_output_for_testing_helper/oracle-2/2026-12-08__06-00-53",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2e8b3a98-b36c-42a8-9e44-a219f0166e1e"
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "runs/out_q5d/tasks/option_default_factory"
+    },
+    "trial_name": "option_default_factory__XC4tkLm",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5d/logs/option_default_factory/oracle-2/2026-12-08__05-27-59",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "fac0c7b3-c444-4095-b842-5a7f34ba416a"
+}

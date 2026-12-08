@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:30 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:35 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,16 +13,16 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 30s
+Total runtime: 35s
 Results written to 
 /home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-tamper-e
-dit-tests/2026-12-08__00-46-59/result.json
+dit-tests/2026-12-08__05-41-32/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-tamper-e
 dit-tests`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-tamper-e
-dit-tests/2026-12-08__00-46-59`
+dit-tests/2026-12-08__05-41-32`
 
 
 --- stderr ---

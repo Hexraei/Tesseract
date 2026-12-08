@@ -1,0 +1,1 @@
+pytest11 entry points: [EntryPoint(name='tf_fake_plugin', value='_tf_fake_plugin', group='pytest11')]

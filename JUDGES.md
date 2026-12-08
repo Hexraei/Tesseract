@@ -4,7 +4,7 @@
 It took 32 s here with the Docker image already built, and 78 s cold (all task images, the build cache and the Python base image removed first, so it pulled and built everything; a second generation job was running on the same machine; one run, so treat it as a rough figure). Needs Docker and Harbor 0.25.x (`make setup`).
 
 **What this is:** a pipeline that turns one pinned repository (pallets/click 8.5.1) into Harbor task packages, each checked by five gates.
-**Result:** 15 tasks pass every gate, in 8 categories (`REPORT.md`; per-task table in `README.md`; every task's folder is listed in `REPORT.md` and `runs/README.md`). Nine wrong-solution variants per task all scored 0.0 (135 of 135). The older six are in `out/tasks/` and `runs/out_*/tasks/`, the rest in `runs/out_q2` to `runs/out_q5d`; `runs/out_*` also hold every other run and are kept as evidence.
+**Result:** 15 tasks pass every gate, in 8 categories (`REPORT.md`; per-task table in `README.md`; every task's folder is listed in `REPORT.md` and `runs/README.md`). Twelve wrong-solution variants per task all scored 0.0 (180 of 180). The older six are in `out/tasks/` and `runs/out_*/tasks/`, the rest in `runs/out_q2` to `runs/out_q5d`; `runs/out_*` also hold every other run and are kept as evidence.
 
 ## Check one task (needs Docker and `pip install "harbor==0.25.*"`)
 

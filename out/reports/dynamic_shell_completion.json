@@ -67,9 +67,9 @@
   "extra_solvers": {
     "mistralai/mistral-large-4-1t-a52b": {
       "notes": [
-        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:0:0); finish_reason=stop, reasoning_chars=219 (finish_reason=length means reas",
-        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:1:0); finish_reason=stop, reasoning_chars=179 (finish_reason=length means reas",
-        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:2:0); finish_reason=stop, reasoning_chars=154 (finish_reason=length means reas"
+        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:0:0); finish_reason=stop, reasoning_chars=75 (finish_reason=length means reaso",
+        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:1:0); finish_reason=stop, reasoning_chars=156 (finish_reason=length means reas",
+        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:2:0); finish_reason=stop, reasoning_chars=156 (finish_reason=length means reas"
       ],
       "rewards": [
         0.0,
@@ -79,9 +79,9 @@
     },
     "z-ai/glm-5.3-flash": {
       "notes": [
-        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:0:0); finish_reason=length, reasoning_chars=68507 (finish_reason=length means ",
-        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:1:0); finish_reason=length, reasoning_chars=69587 (finish_reason=length means ",
-        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:2:0); finish_reason=length, reasoning_chars=68053 (finish_reason=length means "
+        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:0:0); finish_reason=length, reasoning_chars=69344 (finish_reason=length means ",
+        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:1:0); finish_reason=length, reasoning_chars=68830 (finish_reason=length means ",
+        "model error: model returned an empty answer (solve:extra:dynamic_shell_completion:2:0); finish_reason=length, reasoning_chars=69800 (finish_reason=length means "
       ],
       "rewards": [
         0.0,

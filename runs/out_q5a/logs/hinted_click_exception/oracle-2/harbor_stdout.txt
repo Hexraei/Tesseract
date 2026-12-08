@@ -1,4 +1,4 @@
-  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:26 0:00:00
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:32 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,16 +13,16 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 26s
+Total runtime: 32s
 Results written to 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle
--2/2026-12-08__02-51-07/result.json
+-2/2026-12-08__05-50-24/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle
 -2`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle
--2/2026-12-08__02-51-07`
+-2/2026-12-08__05-50-24`
 
 
 --- stderr ---

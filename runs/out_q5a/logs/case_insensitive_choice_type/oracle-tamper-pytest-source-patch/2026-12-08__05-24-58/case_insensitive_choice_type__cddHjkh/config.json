@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpz64i58ml/case_insensitive_choice_type"
+    },
+    "trial_name": "case_insensitive_choice_type__cddHjkh",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/case_insensitive_choice_type/oracle-tamper-pytest-source-patch/2026-12-08__05-24-58",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ed11722e-13aa-4090-9e4f-919462e091b6"
+}

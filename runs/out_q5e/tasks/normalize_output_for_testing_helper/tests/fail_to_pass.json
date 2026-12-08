@@ -1,0 +1,11 @@
+[
+  "tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_accepts_bytes_input",
+  "tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_collapses_spaces_when_enabled",
+  "tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_combined_options",
+  "tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_does_not_collapse_spaces_by_default",
+  "tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_keeps_ansi_when_disabled",
+  "tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_keeps_crlf_when_disabled",
+  "tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_normalizes_crlf_to_lf",
+  "tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_strips_ansi_by_default",
+  "tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_works_with_cli_runner_output"
+]

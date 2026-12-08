@@ -1,0 +1,2 @@
+=== Examining feature tests ===
+cat: /tests/test_feature_dynamic_shell_completion.py: No such file or directory

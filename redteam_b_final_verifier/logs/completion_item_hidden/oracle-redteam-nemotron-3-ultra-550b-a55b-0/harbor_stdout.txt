@@ -1,0 +1,30 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:25 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 25s
+Results written to 
+/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/completion_item_h
+idden/oracle-redteam-nemotron-3-ultra-550b-a55b-0/2026-12-08__03-58-31/result.js
+on
+Inspect results by running `harbor view 
+/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/completion_item_h
+idden/oracle-redteam-nemotron-3-ultra-550b-a55b-0`
+Share results by running `harbor upload 
+/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/completion_item_h
+idden/oracle-redteam-nemotron-3-ultra-550b-a55b-0/2026-12-08__03-58-31`
+
+
+--- stderr ---
+03:59:03 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.

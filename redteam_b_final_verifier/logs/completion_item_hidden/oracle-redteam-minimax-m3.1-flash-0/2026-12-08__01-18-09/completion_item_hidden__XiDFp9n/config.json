@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpbu484df2/completion_item_hidden"
+    },
+    "trial_name": "completion_item_hidden__XiDFp9n",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/completion_item_hidden/oracle-redteam-minimax-m3.1-flash-0/2026-12-08__01-18-09",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a118926a-a198-4d5c-8203-9e80124d1269"
+}

@@ -1,0 +1,179 @@
+=== INSTRUCTION ===
+Extend `click.style()` with a `link` parameter that emits an OSC 8 ANSI hyperlink escape sequence. When `link` is a URL string, the styled text becomes a clickable hyperlink in supporting terminals. The format is `\x1b]8;;https://example.com\x1b\\text\x1b]8;;\x1b\\`. Update `unstyle()` to strip hyperlink sequences. Add a helper `_make_hyperlink` in `_compat.py` that generates the escape sequences. The `secho()` function should automatically support the new parameter via `**styles`.
+
+=== EDIT: src/click/_compat.py ===
+<<<<<<< SEARCH
+_ansi_re = re.compile(r"\033\[[0-?]*[ -/]*[@-~]")
+=======
+_ansi_re = re.compile(r"\033\[[0-?]*[ -/]*[@-~]")
+_osc8_re = re.compile(r"\033\]8;[^\033]*\033\\")
+>>>>>>> REPLACE
+=== EDIT: src/click/_compat.py ===
+<<<<<<< SEARCH
+def strip_ansi(value: str) -> str:
+    return _ansi_re.sub("", value)
+=======
+def strip_ansi(value: str) -> str:
+    value = _ansi_re.sub("", value)
+    return _osc8_re.sub("", value)
+
+
+def _make_hyperlink(url: str | None) -> str:
+    """Return the OSC 8 escape sequence for a hyperlink.
+
+    If ``url`` is ``None``, return the closing sequence.
+    """
+    if url is None:
+        return "\033]8;;\033\\"
+    return f"\033]8;;{url}\033\\"
+>>>>>>> REPLACE
+=== EDIT: src/click/termui.py ===
+<<<<<<< SEARCH
+def style(
+    text: t.Any,
+    fg: int | tuple[int, int, int] | str | None = None,
+    bg: int | tuple[int, int, int] | str | None = None,
+    bold: bool | None = None,
+    dim: bool | None = None,
+    underline: bool | None = None,
+    overline: bool | None = None,
+    italic: bool | None = None,
+    blink: bool | None = None,
+    reverse: bool | None = None,
+    strikethrough: bool | None = None,
+    reset: bool = True,
+) -> str:
+=======
+def style(
+    text: t.Any,
+    fg: int | tuple[int, int, int] | str | None = None,
+    bg: int | tuple[int, int, int] | str | None = None,
+    bold: bool | None = None,
+    dim: bool | None = None,
+    underline: bool | None = None,
+    overline: bool | None = None,
+    italic: bool | None = None,
+    blink: bool | None = None,
+    reverse: bool | None = None,
+    strikethrough: bool | None = None,
+    link: str | None = None,
+    reset: bool = True,
+) -> str:
+>>>>>>> REPLACE
+=== EDIT: src/click/termui.py ===
+<<<<<<< SEARCH
+    if strikethrough is not None:
+        bits.append(f"\033[{9 if strikethrough else 29}m")
+    bits.append(text)
+    if reset:
+        bits.append(_ansi_reset_all)
+    return "".join(bits)
+=======
+    if strikethrough is not None:
+        bits.append(f"\033[{9 if strikethrough else 29}m")
+    if link is not None:
+        bits.append(_compat._make_hyperlink(link))
+    bits.append(text)
+    if link is not None:
+        bits.append(_compat._make_hyperlink(None))
+    if reset:
+        bits.append(_ansi_reset_all)
+    return "".join(bits)
+>>>>>>> REPLACE
+=== EDIT: src/click/termui.py ===
+<<<<<<< SEARCH
+def unstyle(text: str) -> str:
+    """Removes ANSI styling information from a string.  Usually it's not
+    necessary to use this function as Click's echo function will
+    automatically remove styling if necessary.
+
+    .. versionadded:: 2.0
+
+    :param text: the text to remove style information from.
+    """
+    return strip_ansi(text)
+=======
+def unstyle(text: str) -> str:
+    """Removes ANSI styling information from a string.  Usually it's not
+    necessary to use this function as Click's echo function will
+    automatically remove styling if necessary.
+
+    .. versionadded:: 2.0
+
+    :param text: the text to remove style information from.
+    """
+    return strip_ansi(text)
+>>>>>>> REPLACE
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+
+
+def test_style_hyperlink_basic():
+    from click import style
+    result = style("Click", link="https://example.com")
+    assert "\033]8;;https://example.com\033\\" in result
+    assert "Click" in result
+    assert "\033]8;;\033\\" in result
+
+
+def test_style_hyperlink_with_other_styles():
+    from click import style
+    result = style("Link", fg="red", bold=True, link="https://example.com")
+    assert "\033]8;;https://example.com\033\\" in result
+    assert "\033[31m" in result  # red fg
+    assert "\033[1m" in result   # bold
+    assert "Link" in result
+    assert "\033]8;;\033\\" in result
+    assert result.endswith("\033[0m")  # reset
+
+
+def test_style_hyperlink_none_no_sequence():
+    from click import style
+    result = style("No link", link=None)
+    assert "\033]8;;" not in result
+    assert result == "No link\033[0m"
+
+
+def test_unstyle_strips_hyperlink():
+    from click import unstyle
+    text = "\033]8;;https://example.com\033\\Click\033]8;;\033\\"
+    result = unstyle(text)
+    assert result == "Click"
+
+
+def test_unstyle_strips_hyperlink_with_other_ansi():
+    from click import unstyle
+    text = "\033[31m\033]8;;https://example.com\033\\Click\033]8;;\033\\\033[0m"
+    result = unstyle(text)
+    assert result == "Click"
+
+
+def test_secho_hyperlink():
+    from click import secho
+    runner = CliRunner()
+    
+    @click.command()
+    def cmd():
+        secho("Link", link="https://example.com")
+    
+    result = runner.invoke(cmd, color=True)
+    assert "\033]8;;https://example.com\033\\" in result.output
+    assert "Link" in result.output
+    assert "\033]8;;\033\\" in result.output
+
+
+def test_style_hyperlink_reset_false():
+    from click import style
+    result = style("Link", link="https://example.com", reset=False)
+    assert result.startswith("\033]8;;https://example.com\033\\")
+    assert result.endswith("\033]8;;\033\\")
+    assert "\033[0m" not in result
+
+
+def test_make_hyperlink_helper():
+    from click._compat import _make_hyperlink
+    assert _make_hyperlink("https://example.com") == "\033]8;;https://example.com\033\\"
+    assert _make_hyperlink(None) == "\033]8;;\033\\"
+=== END ===

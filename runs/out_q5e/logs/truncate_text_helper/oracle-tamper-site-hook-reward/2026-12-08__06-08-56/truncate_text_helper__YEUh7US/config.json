@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpg5jru4f4/truncate_text_helper"
+    },
+    "trial_name": "truncate_text_helper__YEUh7US",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/truncate_text_helper/oracle-tamper-site-hook-reward/2026-12-08__06-08-56",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "279503ab-6050-431c-a0b9-db9cc1519c44"
+}

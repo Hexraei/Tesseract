@@ -1,0 +1,120 @@
+{
+    "id": "222d5b79-1870-4689-97dc-e93a9197e8b8",
+    "task_name": "option_aliases",
+    "trial_name": "option_aliases__JzSTYpW",
+    "trial_uri": "file:///home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-3/2026-12-08__05-39-36/option_aliases__JzSTYpW",
+    "task_id": {
+        "path": "runs/out_q3/tasks/option_aliases"
+    },
+    "source": null,
+    "task_checksum": "115b7135d70a5835b0bb027f101d2afa83e9062096f27e63f3fe8304c0907901",
+    "config": {
+        "task": {
+            "path": "runs/out_q3/tasks/option_aliases",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "option_aliases__JzSTYpW",
+        "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-3/2026-12-08__05-39-36",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "16c3049a-cd20-46e4-9978-573f4960d922",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-08T00:09:36.327558Z",
+    "finished_at": "2026-12-08T00:10:10.134578Z",
+    "environment_setup": {
+        "started_at": "2026-12-08T00:09:36.392734Z",
+        "finished_at": "2026-12-08T00:09:39.195103Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-08T00:09:39.195184Z",
+        "finished_at": "2026-12-08T00:09:39.195286Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-08T00:09:39.195414Z",
+        "finished_at": "2026-12-08T00:09:39.797975Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-08T00:09:40.306822Z",
+        "finished_at": "2026-12-08T00:09:59.568711Z"
+    },
+    "step_results": null
+}

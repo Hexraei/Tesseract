@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpd65ssnw_/get_cache_dir_helper"
+    },
+    "trial_name": "get_cache_dir_helper__rcYkzv3",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/get_cache_dir_helper/oracle-tamper-pytest-main-replace/2026-12-08__06-08-08",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "cee41519-faea-4037-be54-5966e5eb6e99"
+}

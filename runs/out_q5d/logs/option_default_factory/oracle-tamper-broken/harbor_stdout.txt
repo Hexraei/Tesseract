@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:15 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:17 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,16 +13,16 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 15s
+Total runtime: 17s
 Results written to 
 /home/hexraei/Projects/Tesseract/runs/out_q5d/logs/option_default_factory/oracle
--tamper-broken/2026-12-08__04-07-17/result.json
+-tamper-broken/2026-12-08__05-30-13/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/runs/out_q5d/logs/option_default_factory/oracle
 -tamper-broken`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/runs/out_q5d/logs/option_default_factory/oracle
--tamper-broken/2026-12-08__04-07-17`
+-tamper-broken/2026-12-08__05-30-13`
 
 
 --- stderr ---

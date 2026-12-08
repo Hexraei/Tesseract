@@ -1,0 +1,15 @@
+[
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_combined_short_options_not_split",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_empty_input",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_empty_value",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_integration_with_cli",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_invalid_short_option_with_equals_not_split",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_long_option_with_value",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_long_option_without_equals_unchanged",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_mixed_with_regular_args",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_multiple_equals_in_value",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_returns_list",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_short_option_with_value",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_short_option_without_equals_unchanged",
+  "tests/test_feature_split_option_args_helper.py::test_split_option_args_works_with_tuple_input"
+]

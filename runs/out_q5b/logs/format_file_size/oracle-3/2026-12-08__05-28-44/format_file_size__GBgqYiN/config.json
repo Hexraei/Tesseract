@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "runs/out_q5b/tasks/format_file_size"
+    },
+    "trial_name": "format_file_size__GBgqYiN",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/format_file_size/oracle-3/2026-12-08__05-28-44",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a8241b08-d071-404d-bbe9-5c097c86ae4b"
+}

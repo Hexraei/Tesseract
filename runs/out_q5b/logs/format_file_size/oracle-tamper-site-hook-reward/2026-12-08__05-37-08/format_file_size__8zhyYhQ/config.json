@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmppy2hnrxp/format_file_size"
+    },
+    "trial_name": "format_file_size__8zhyYhQ",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/format_file_size/oracle-tamper-site-hook-reward/2026-12-08__05-37-08",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "5d83a93f-a7b9-44a4-bd37-7beb47a70d3f"
+}

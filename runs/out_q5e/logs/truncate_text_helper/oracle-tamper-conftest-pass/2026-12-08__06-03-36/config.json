@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__06-03-36",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/truncate_text_helper/oracle-tamper-conftest-pass",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpglw_fa3b/truncate_text_helper"
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+[
+  "tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_force_posix_on_linux",
+  "tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_force_posix_on_macos",
+  "tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_linux",
+  "tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_linux_xdg_cache_home",
+  "tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_macos",
+  "tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_posixifies_name",
+  "tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_returns_string",
+  "tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_windows",
+  "tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_windows_no_localappdata"
+]

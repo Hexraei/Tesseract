@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmps3l5h27i/dynamic_shell_completion"
+    },
+    "trial_name": "dynamic_shell_completion__8Dyr8md",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/out/logs/dynamic_shell_completion/oracle-tamper-site-hook-reward/2026-12-08__05-25-44",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "407720ff-3f27-448f-90c2-afe0da688f4d"
+}

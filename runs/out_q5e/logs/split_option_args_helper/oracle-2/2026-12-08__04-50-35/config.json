@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__04-50-35",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/split_option_args_helper/oracle-2",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/home/hexraei/Projects/Tesseract/runs/out_q5e/tasks/split_option_args_helper"
+        }
+    ]
+}

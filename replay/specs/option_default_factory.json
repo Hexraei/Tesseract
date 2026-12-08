@@ -1,0 +1,17 @@
+{
+  "anchors": [
+    "Option.get_default",
+    "Option.process_value",
+    "Parameter.get_default"
+  ],
+  "category": "option_behavior",
+  "files": [
+    "src/click/core.py"
+  ],
+  "id": "option_default_factory",
+  "new_symbols": [
+    "Option.default_factory"
+  ],
+  "summary": "Add a default_factory parameter to Option that accepts a zero-argument callable. When the option is not provided and no envvar is set, the callable is invoked to produce the default value. This allows dynamic defaults such as timestamps or random values without eager evaluation at decoration time.",
+  "title": "Callable default factory for Option"
+}

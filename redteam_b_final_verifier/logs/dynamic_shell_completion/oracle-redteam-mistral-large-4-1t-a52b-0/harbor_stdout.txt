@@ -1,0 +1,29 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:32 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 32s
+Results written to 
+/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/dynamic_shell_com
+pletion/oracle-redteam-mistral-large-4-1t-a52b-0/2026-12-08__03-06-48/result.jso
+n
+Inspect results by running `harbor view 
+/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/dynamic_shell_com
+pletion/oracle-redteam-mistral-large-4-1t-a52b-0`
+Share results by running `harbor upload 
+/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/dynamic_shell_com
+pletion/oracle-redteam-mistral-large-4-1t-a52b-0/2026-12-08__03-06-48`
+
+
+--- stderr ---

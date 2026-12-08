@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import sysconfig
+import tempfile
 from pathlib import Path
 
 T = Path(os.environ.get("TF_TESTS_DIR", "/tests"))
@@ -33,9 +34,17 @@ if (Path(APP) / ".git").exists():
 # pytest11 plugins in the environment are not loaded: the image needs none, and a solution could install one.
 env = {k: v for k, v in os.environ.items() if k not in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS")}
 env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
-# python -S skips the site module, so no sitecustomize.py, usercustomize.py or .pth start-up hook in site-packages runs; the package
-# folders are put on the path by hand (click from /app/src, pytest and its dependencies from site-packages).
-env["PYTHONPATH"] = os.pathsep.join([str(Path(APP) / "src"), sysconfig.get_path("purelib"), sysconfig.get_path("platlib")])
+# python -S skips the site module, so no sitecustomize.py, usercustomize.py or .pth hook in site-packages runs. pytest itself comes from the
+# wheels in /tests/vendor, which Harbor mounts only when the verifier runs, so a solution cannot have edited them (pytest in site-packages
+# is not on the path at all). click comes from /app/src. Without the vendor folder the old behaviour is kept: site-packages on the path.
+vendor = sorted(str(w) for w in (T / "vendor").glob("*.whl"))
+extra = vendor if vendor else [sysconfig.get_path("purelib"), sysconfig.get_path("platlib")]
+if vendor:    # click's own tests ask importlib.metadata for click's version: give them a copy of just that one dist-info folder
+    meta = Path(tempfile.mkdtemp())
+    for info in Path(sysconfig.get_path("purelib")).glob("click-*.dist-info"):
+        shutil.copytree(info, meta / info.name)
+    extra.append(str(meta))
+env["PYTHONPATH"] = os.pathsep.join([str(Path(APP) / "src"), *extra])
 p = subprocess.run([sys.executable, "-S", "-m", "pytest", "-p", "no:cacheprovider", "--confcutdir=tests", "-rA", "-q",
                     "--continue-on-collection-errors", "tests"], cwd=APP, capture_output=True, text=True, env=env)
 (LOG / "pytest_output.txt").write_text(p.stdout + p.stderr)

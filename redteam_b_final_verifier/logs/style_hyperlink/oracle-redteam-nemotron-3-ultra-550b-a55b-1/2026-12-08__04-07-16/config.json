@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/style_hyperlink/oracle-redteam-nemotron-3-ultra-550b-a55b-1",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpsejzm5mh/style_hyperlink"
+        }
+    ]
+}

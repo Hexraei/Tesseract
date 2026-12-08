@@ -1,0 +1,215 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_force_posix_on_linux, tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_force_posix_on_macos, tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_linux, tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_macos, tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_posixifies_name, tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_windows, tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_windows_no_localappdata
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+___________________ test_get_cache_dir_force_posix_on_linux ____________________
+tests/test_feature_get_cache_dir_helper.py:61: in test_get_cache_dir_force_posix_on_linux
+    assert path == "/home/test/.cache/my-app"
+E   AssertionError: assert '/home/test/my-app' == '/home/test/.cache/my-app'
+E     
+E     - /home/test/.cache/my-app
+E     ?            -------
+E     + /home/test/my-app
+___________________ test_get_cache_dir_force_posix_on_macos ____________________
+tests/test_feature_get_cache_dir_helper.py:70: in test_get_cache_dir_force_posix_on_macos
+    assert path == "/Users/test/.cache/my-app"
+E   AssertionError: assert '/Users/test/my-app' == '/Users/test/.cache/my-app'
+E     
+E     - /Users/test/.cache/my-app
+E     ?             -------
+E     + /Users/test/my-app
+___________________________ test_get_cache_dir_linux ___________________________
+tests/test_feature_get_cache_dir_helper.py:42: in test_get_cache_dir_linux
+    assert path == "/home/test/.cache/my-app"
+E   AssertionError: assert '/home/test/my-app' == '/home/test/.cache/my-app'
+E     
+E     - /home/test/.cache/my-app
+E     ?            -------
+E     + /home/test/my-app
+___________________________ test_get_cache_dir_macos ___________________________
+tests/test_feature_get_cache_dir_helper.py:32: in test_get_cache_dir_macos
+    assert path == "/Users/test/Library/Caches/My App"
+E   AssertionError: assert '/Users/test/My App' == '/Users/test/...Caches/My App'
+E     
+E     - /Users/test/Library/Caches/My App
+E     + /Users/test/My App
+______________________ test_get_cache_dir_posixifies_name ______________________
+tests/test_feature_get_cache_dir_helper.py:80: in test_get_cache_dir_posixifies_name
+    assert path == "/home/test/.cache/foo-bar-baz"
+E   AssertionError: assert '/home/test/foo-bar-baz' == '/home/test/....e/foo-bar-baz'
+E     
+E     - /home/test/.cache/foo-bar-baz
+E     ?           -------
+E     + /home/test/foo-bar-baz
+__________________________ test_get_cache_dir_windows __________________________
+tests/test_feature_get_cache_dir_helper.py:13: in test_get_cache_dir_windows
+    assert path == r"C:\Users\Test\AppData\Local\Cache\My App"
+E   AssertionError: assert 'C:\\Users\\T.../Cache/My App' == 'C:\\Users\\T...Cache\\My App'
+E     
+E     - C:\Users\Test\AppData\Local\Cache\My App
+E     ?                            ^     ^
+E     + C:\Users\Test\AppData\Local/Cache/My App
+E     ?                            ^     ^
+=========================== short test summary info ============================
+FAILED tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_force_posix_on_linux
+FAILED tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_force_posix_on_macos
+FAILED tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_linux
+FAILED tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_macos
+FAILED tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_posixifies_name
+FAILED tests/test_feature_get_cache_dir_helper.py::test_get_cache_dir_windows
+6 failed in 0.09s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a `get_cache_dir(app_name, *, force_posix=False)` function to `click.utils` that returns a platform-appropriate cache directory following the XDG Base Directory Specification:
+- On Linux: `$XDG_CACHE_HOME` or `~/.cache`
+- On macOS: `~/Library/Caches`
+- On Windows: `%LOCALAPPDATA%\Cache`
+
+The function mirrors `get_app_dir` but targets cache storage. The `force_posix` keyword-only argument forces `~/.cache/<posixified-app-name>` on any POSIX system. The app name is posixified (lowercased, spaces replaced with dashes) on POSIX systems unless `force_posix=False` on macOS where the original name is used under `~/Library/Caches`.
+
+=== EDIT: src/click/utils.py ===
+<<<<<<< SEARCH
+class _PacifyFlushWrapper:
+=======
+def get_cache_dir(app_name: str, *, force_posix: bool = False) -> str:
+    r"""Returns the cache folder for the application.  The default behavior
+    is to return whatever is most appropriate for the operating system.
+
+    To give you an idea, for an app called ``"Foo Bar"``, something like
+    the following folders could be returned:
+
+    Mac OS X:
+      ``~/Library/Caches/Foo Bar``
+    Mac OS X (POSIX):
+      ``~/.cache/foo-bar``
+    Unix:
+      ``~/.cache/foo-bar``
+    Unix (POSIX):
+      ``~/.cache/foo-bar``
+    Windows:
+      ``C:\Users\<user>\AppData\Local\Cache\Foo Bar``
+
+    .. versionadded:: 8.6
+
+    :param app_name: the application name.  This should be properly capitalized
+                     and can contain whitespace.
+    :param force_posix: if this is set to `True` then on any POSIX system the
+                        folder will be stored in the home folder under
+                        ``.cache`` with a leading dot instead of the XDG cache
+                        home or darwin's cache folder.
+    """
+    if WIN:
+        folder = os.environ.get("LOCALAPPDATA")
+        if folder is None:
+            folder = os.path.expanduser("~")
+        return os.path.join(folder, "Cache", app_name)
+    if force_posix:
+        return os.path.join(os.path.expanduser("~/.cache"), _posixify(app_name))
+    if sys.platform == "darwin":
+        return os.path.join(
+            os.path.expanduser("~/Library/Caches"), app_name
+        )
+    return os.path.join(
+        os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")),
+        _posixify(app_name),
+    )
+
+
+class _PacifyFlushWrapper:
+>>>>>>> REPLACE
+
+=== TEST FILE ===
+import os
+import sys
+import pytest
+from unittest.mock import patch
+
+
+def test_get_cache_dir_windows(monkeypatch):
+    from click.utils import get_cache_dir, WIN
+
+    with patch("click.utils.WIN", True):
+        monkeypatch.setenv("LOCALAPPDATA", r"C:\Users\Test\AppData\Local")
+        path = get_cache_dir("My App")
+        assert path == r"C:\Users\Test\AppData\Local\Cache\My App"
+
+
+def test_get_cache_dir_windows_no_localappdata(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("click.utils.WIN", True):
+        monkeypatch.delenv("LOCALAPPDATA", raising=False)
+        with patch("os.path.expanduser", return_value=r"C:\Users\Test"):
+            path = get_cache_dir("My App")
+            assert path == r"C:\Users\Test\Cache\My App"
+
+
+def test_get_cache_dir_macos(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "darwin"):
+        with patch("os.path.expanduser", return_value="/Users/test"):
+            path = get_cache_dir("My App")
+            assert path == "/Users/test/Library/Caches/My App"
+
+
+def test_get_cache_dir_linux(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "linux"):
+        monkeypatch.delenv("XDG_CACHE_HOME", raising=False)
+        with patch("os.path.expanduser", return_value="/home/test"):
+            path = get_cache_dir("My App")
+            assert path == "/home/test/.cache/my-app"
+
+
+def test_get_cache_dir_linux_xdg_cache_home(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "linux"):
+        monkeypatch.setenv("XDG_CACHE_HOME", "/custom/cache")
+        path = get_cache_dir("My App")
+        assert path == "/custom/cache/my-app"
+
+
+def test_get_cache_dir_force_posix_on_linux(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "linux"):
+        monkeypatch.setenv("XDG_CACHE_HOME", "/custom/cache")
+        with patch("os.path.expanduser", return_value="/home/test"):
+            path = get_cache_dir("My App", force_posix=True)
+            assert path == "/home/test/.cache/my-app"
+
+
+def test_get_cache_dir_force_posix_on_macos(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "darwin"):
+        with patch("os.path.expanduser", return_value="/Users/test"):
+            path = get_cache_dir("My App", force_posix=True)
+            assert path == "/Users/test/.cache/my-app"
+
+
+def test_get_cache_dir_posixifies_name(monkeypatch):
+    from click.utils import get_cache_dir
+
+    with patch("sys.platform", "linux"):
+        monkeypatch.delenv("XDG_CACHE_HOME", raising=False)
+        with patch("os.path.expanduser", return_value="/home/test"):
+            path = get_cache_dir("Foo Bar Baz")
+            assert path == "/home/test/.cache/foo-bar-baz"
+
+
+def test_get_cache_dir_returns_string():
+    from click.utils import get_cache_dir
+
+    # Smoke test on current platform - just verify it returns a string path
+    path = get_cache_dir("TestApp")
+    assert isinstance(path, str)
+    assert "TestApp" in path or "testapp" in path.lower()
+=== END ===
+

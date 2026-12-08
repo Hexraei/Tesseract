@@ -1,0 +1,323 @@
+RESULT: rejected
+
+edit problem: after your edits src/click/utils.py is not valid Python (expected an indented block after function definition on line 591, line 592). The file around that line now reads:
+  586:         raise BadParameter(f"Unknown unit: {unit!r}")
+  587: 
+  588:     return int(value * multiplier)
+  589: 
+  590: 
+  591: def get_app_dir(app_name: str, roaming: bool = True, force_posix: bool = False) -> str:
+  592: def get_app_dir(app_name: str, roaming: bool = True, force_posix: bool = False) -> str:
+  593:     r"""Returns the config folder for the application.  The default behavior
+  594:     is to return whatever is most appropriate for the operating system.
+  595: 
+  596:     To give you an idea, for an app called ``"Foo Bar"``, something like
+  597:     the following folders could be returned:
+  598: 
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add two new public functions to `click.utils` for human-readable file size formatting and parsing:
+
+1. `format_file_size(size: int, *, binary: bool = False) -> str`
+   - Formats a byte count as a human-readable string.
+   - When `binary=False` (default), uses SI (decimal) units: B, kB, MB, GB, TB, PB, EB (base 1000).
+   - When `binary=True`, uses IEC (binary) units: B, KiB, MiB, GiB, TiB, PiB, EiB (base 1024).
+   - Shows one decimal place for fractional values, otherwise integer (e.g., "1.5 MB", "1 KiB").
+   - Raises `ValueError` for negative sizes.
+
+2. `parse_file_size(text: str, *, binary: bool = False) -> int`
+   - Parses a human-readable size string back to an integer byte count.
+   - Accepts optional whitespace, case-insensitive units, and optional "B" suffix (e.g., "1.5 MB", "1.5MiB", "1.5 M").
+   - In SI mode (`binary=False`): SI units (k/K/KB, M/MB, etc.) use base 1000; IEC units (Ki/KiB, Mi/MiB, etc.) use base 1024.
+   - In binary mode (`binary=True`): both SI and IEC units use base 1024.
+   - Raises `click.exceptions.BadParameter` on empty input, invalid format, unknown unit, or negative value.
+
+Both functions are suitable for use as `click.Option` type callbacks.
+
+Usage examples:
+```python
+format_file_size(1500000)           # "1.5 MB"
+format_file_size(1572864, binary=True)  # "1.5 MiB"
+parse_file_size("1.5 MB")           # 1500000
+parse_file_size("1.5 MiB")          # 1572864
+parse_file_size("1.5 MB", binary=True)  # 1572864
+```
+
+=== EDIT: src/click/utils.py ===
+<<<<<<< ANCHOR BEFORE
+R = t.TypeVar("R")
+=======
+import math
+
+from .exceptions import BadParameter
+
+R = t.TypeVar("R")
+>>>>>>> INSERT
+=== EDIT: src/click/utils.py ===
+<<<<<<< ANCHOR BEFORE
+def get_app_dir(app_name: str, roaming: bool = True, force_posix: bool = False) -> str:
+=======
+def format_file_size(size: int, *, binary: bool = False) -> str:
+    """Format a file size in bytes as a human-readable string.
+
+    :param size: The size in bytes.
+    :param binary: If True, use binary (IEC) units (KiB, MiB, etc.).
+                   If False, use decimal (SI) units (kB, MB, etc.).
+    :return: A human-readable string representation of the size.
+    """
+    if size < 0:
+        raise ValueError("Size must be non-negative")
+
+    if binary:
+        units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"]
+        base = 1024
+    else:
+        units = ["B", "kB", "MB", "GB", "TB", "PB", "EB"]
+        base = 1000
+
+    if size < base:
+        return f"{size} {units[0]}"
+
+    exp = 0
+    value = float(size)
+    while value >= base and exp < len(units) - 1:
+        value /= base
+        exp += 1
+
+    if value == int(value):
+        return f"{int(value)} {units[exp]}"
+    return f"{value:.1f} {units[exp]}"
+
+
+def parse_file_size(text: str, *, binary: bool = False) -> int:
+    """Parse a human-readable file size string into bytes.
+
+    :param text: The size string to parse (e.g., "1.5 MB", "1.5MiB", "1.5 M").
+    :param binary: If True, treat all units as binary (base 1024).
+                   If False, SI units use base 1000, IEC units use base 1024.
+    :return: The size in bytes as an integer.
+    :raises BadParameter: If the input is empty, invalid, has unknown unit, or negative value.
+    """
+    if not text or not text.strip():
+        raise BadParameter("Empty size string")
+
+    text = text.strip()
+    match = re.match(r"^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*([a-zA-Z]*)$", text)
+    if not match:
+        raise BadParameter(f"Invalid size format: {text!r}")
+
+    value_str, unit = match.groups()
+    try:
+        value = float(value_str)
+    except ValueError:
+        raise BadParameter(f"Invalid number: {value_str!r}")
+
+    if value < 0:
+        raise BadParameter("Size must be non-negative")
+
+    unit = unit.upper()
+    if not unit:
+        return int(value)
+
+    # Define unit multipliers
+    si_units = {
+        "K": 1000,
+        "KB": 1000,
+        "M": 1000**2,
+        "MB": 1000**2,
+        "G": 1000**3,
+        "GB": 1000**3,
+        "T": 1000**4,
+        "TB": 1000**4,
+        "P": 1000**5,
+        "PB": 1000**5,
+        "E": 1000**6,
+        "EB": 1000**6,
+    }
+    iec_units = {
+        "KI": 1024,
+        "KIB": 1024,
+        "MI": 1024**2,
+        "MIB": 1024**2,
+        "GI": 1024**3,
+        "GIB": 1024**3,
+        "TI": 1024**4,
+        "TIB": 1024**4,
+        "PI": 1024**5,
+        "PIB": 1024**5,
+        "EI": 1024**6,
+        "EIB": 1024**6,
+    }
+
+    if binary:
+        # In binary mode, both SI and IEC units use base 1024
+        all_units = {**si_units, **iec_units}
+        for k in all_units:
+            if k in si_units:
+                all_units[k] = iec_units.get(k.replace("K", "KI").replace("M", "MI").replace("G", "GI").replace("T", "TI").replace("P", "PI").replace("E", "EI"), all_units[k])
+        multiplier = all_units.get(unit)
+    else:
+        # In SI mode, SI units use 1000, IEC units use 1024
+        if unit in si_units:
+            multiplier = si_units[unit]
+        elif unit in iec_units:
+            multiplier = iec_units[unit]
+        else:
+            multiplier = None
+
+    if multiplier is None:
+        raise BadParameter(f"Unknown unit: {unit!r}")
+
+    return int(value * multiplier)
+
+
+def get_app_dir(app_name: str, roaming: bool = True, force_posix: bool = False) -> str:
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+from click.exceptions import BadParameter
+
+
+def test_format_file_size_si_basic():
+    from click.utils import format_file_size
+    assert format_file_size(0) == "0 B"
+    assert format_file_size(500) == "500 B"
+    assert format_file_size(1000) == "1 kB"
+    assert format_file_size(1500) == "1.5 kB"
+    assert format_file_size(1500000) == "1.5 MB"
+    assert format_file_size(1000000000) == "1 GB"
+    assert format_file_size(1000000000000) == "1 TB"
+
+
+def test_format_file_size_binary_basic():
+    from click.utils import format_file_size
+    assert format_file_size(0, binary=True) == "0 B"
+    assert format_file_size(500, binary=True) == "500 B"
+    assert format_file_size(1024, binary=True) == "1 KiB"
+    assert format_file_size(1536, binary=True) == "1.5 KiB"
+    assert format_file_size(1572864, binary=True) == "1.5 MiB"
+    assert format_file_size(1073741824, binary=True) == "1 GiB"
+    assert format_file_size(1099511627776, binary=True) == "1 TiB"
+
+
+def test_format_file_size_negative_raises():
+    from click.utils import format_file_size
+    with pytest.raises(ValueError, match="non-negative"):
+        format_file_size(-1)
+    with pytest.raises(ValueError, match="non-negative"):
+        format_file_size(-1, binary=True)
+
+
+def test_parse_file_size_si():
+    from click.utils import parse_file_size
+    assert parse_file_size("0") == 0
+    assert parse_file_size("500 B") == 500
+    assert parse_file_size("1 kB") == 1000
+    assert parse_file_size("1.5 kB") == 1500
+    assert parse_file_size("1.5 MB") == 1500000
+    assert parse_file_size("1 GB") == 1000000000
+    assert parse_file_size("1 TB") == 1000000000000
+
+
+def test_parse_file_size_iec():
+    from click.utils import parse_file_size
+    assert parse_file_size("1 KiB") == 1024
+    assert parse_file_size("1.5 KiB") == 1536
+    assert parse_file_size("1.5 MiB") == 1572864
+    assert parse_file_size("1 GiB") == 1073741824
+    assert parse_file_size("1 TiB") == 1099511627776
+
+
+def test_parse_file_size_case_insensitive_and_whitespace():
+    from click.utils import parse_file_size
+    assert parse_file_size("  1.5  mb  ") == 1500000
+    assert parse_file_size("1.5MB") == 1500000
+    assert parse_file_size("1.5 mib") == 1572864
+    assert parse_file_size("1.5MiB") == 1572864
+    assert parse_file_size("1.5 M") == 1500000
+    assert parse_file_size("1.5 Mi") == 1572864
+
+
+def test_parse_file_size_binary_mode():
+    from click.utils import parse_file_size
+    # In binary mode, SI units also use base 1024
+    assert parse_file_size("1 KB", binary=True) == 1024
+    assert parse_file_size("1 MB", binary=True) == 1024**2
+    assert parse_file_size("1 GB", binary=True) == 1024**3
+    # IEC units still work
+    assert parse_file_size("1 KiB", binary=True) == 1024
+    assert parse_file_size("1 MiB", binary=True) == 1024**2
+
+
+def test_parse_file_size_errors():
+    from click.utils import parse_file_size
+    with pytest.raises(BadParameter, match="Empty"):
+        parse_file_size("")
+    with pytest.raises(BadParameter, match="Empty"):
+        parse_file_size("   ")
+    with pytest.raises(BadParameter, match="Invalid size format"):
+        parse_file_size("abc")
+    with pytest.raises(BadParameter, match="Unknown unit"):
+        parse_file_size("1.5 XB")
+    with pytest.raises(BadParameter, match="non-negative"):
+        parse_file_size("-1 MB")
+    with pytest.raises(BadParameter, match="non-negative"):
+        parse_file_size("-1.5 KB")
+
+
+def test_parse_file_size_as_click_option():
+    from click.utils import parse_file_size
+    import click
+
+    @click.command()
+    @click.option("--size", callback=lambda ctx, param, value: parse_file_size(value) if value else None)
+    def cmd(size):
+        click.echo(size)
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--size", "1.5 MB"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "1500000"
+
+    result = runner.invoke(cmd, ["--size", "1.5 MiB"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "1572864"
+
+    result = runner.invoke(cmd, ["--size", "invalid"])
+    assert result.exit_code != 0
+    assert "Invalid size format" in result.output or "Unknown unit" in result.output
+
+
+def test_format_file_size_as_click_option():
+    from click.utils import format_file_size
+    import click
+
+    @click.command()
+    @click.option("--size", type=int, default=1500000)
+    def cmd(size):
+        click.echo(format_file_size(size))
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, ["--size", "1500000"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "1.5 MB"
+
+    result = runner.invoke(cmd, ["--size", "1572864"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "1.5 MB"  # default is SI
+
+    # Test with binary flag via context
+    @click.command()
+    @click.option("--size", type=int, default=1572864)
+    @click.option("--binary", is_flag=True)
+    def cmd2(size, binary):
+        click.echo(format_file_size(size, binary=binary))
+
+    result = runner.invoke(cmd2, ["--binary"])
+    assert result.exit_code == 0
+    assert result.output.strip() == "1.5 MiB"
+=== END ===
+

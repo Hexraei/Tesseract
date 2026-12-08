@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "runs/out_q5a/tasks/case_insensitive_choice_type"
+    },
+    "trial_name": "case_insensitive_choice_type__DT37MKn",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/case_insensitive_choice_type/oracle-3/2026-12-08__05-17-10",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ecbd6af9-6bea-42d0-8566-58b68ed9892d"
+}

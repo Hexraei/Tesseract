@@ -3,4 +3,4 @@
 mkdir -p /logs/verifier
 cd /app
 cp /tests/test_feature_*.py tests/
-python /tests/run_tests.py
+python -S /tests/run_tests.py

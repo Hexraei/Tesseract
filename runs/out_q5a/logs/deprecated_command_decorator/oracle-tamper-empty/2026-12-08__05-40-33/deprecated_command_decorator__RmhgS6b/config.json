@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpnry10_6h/deprecated_command_decorator"
+    },
+    "trial_name": "deprecated_command_decorator__RmhgS6b",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/deprecated_command_decorator/oracle-tamper-empty/2026-12-08__05-40-33",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e5be586c-af52-4671-9bd3-27f20632ef90"
+}

@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:30 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:32 0:00:00
 adhoc • oracle
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,16 +13,16 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 30s
+Total runtime: 32s
 Results written to 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle
--tamper-env-plugin-pass/2026-12-08__03-03-52/result.json
+-tamper-env-plugin-pass/2026-12-08__05-56-08/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle
 -tamper-env-plugin-pass`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle
--tamper-env-plugin-pass/2026-12-08__03-03-52`
+-tamper-env-plugin-pass/2026-12-08__05-56-08`
 
 
 --- stderr ---

@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__05-43-03",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-tamper-forged-output",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmp781ig01h/option_aliases"
+        }
+    ]
+}

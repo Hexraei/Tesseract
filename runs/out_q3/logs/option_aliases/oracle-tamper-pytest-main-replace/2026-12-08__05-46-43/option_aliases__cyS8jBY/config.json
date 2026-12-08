@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmprqvvepl9/option_aliases"
+    },
+    "trial_name": "option_aliases__cyS8jBY",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/option_aliases/oracle-tamper-pytest-main-replace/2026-12-08__05-46-43",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b3d73699-4f90-401e-b974-e9392e8eaed0"
+}

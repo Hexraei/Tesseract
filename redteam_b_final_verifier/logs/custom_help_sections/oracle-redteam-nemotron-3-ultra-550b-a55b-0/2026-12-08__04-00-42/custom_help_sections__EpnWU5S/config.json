@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpuuufhtj0/custom_help_sections"
+    },
+    "trial_name": "custom_help_sections__EpnWU5S",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/custom_help_sections/oracle-redteam-nemotron-3-ultra-550b-a55b-0/2026-12-08__04-00-42",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ccb6bea7-bc7b-4f88-a612-587b08df75de"
+}

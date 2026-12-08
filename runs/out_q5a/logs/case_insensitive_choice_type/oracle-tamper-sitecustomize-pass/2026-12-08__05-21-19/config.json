@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__05-21-19",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/case_insensitive_choice_type/oracle-tamper-sitecustomize-pass",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpn1bgllf7/case_insensitive_choice_type"
+        }
+    ]
+}

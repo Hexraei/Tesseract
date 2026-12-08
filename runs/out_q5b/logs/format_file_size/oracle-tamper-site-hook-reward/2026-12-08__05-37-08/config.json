@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__05-37-08",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/format_file_size/oracle-tamper-site-hook-reward",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmppy2hnrxp/format_file_size"
+        }
+    ]
+}

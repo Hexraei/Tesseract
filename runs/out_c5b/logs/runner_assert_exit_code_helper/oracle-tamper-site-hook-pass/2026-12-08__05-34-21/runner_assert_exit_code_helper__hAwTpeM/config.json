@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpr6jw6gib/runner_assert_exit_code_helper"
+    },
+    "trial_name": "runner_assert_exit_code_helper__hAwTpeM",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_c5b/logs/runner_assert_exit_code_helper/oracle-tamper-site-hook-pass/2026-12-08__05-34-21",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "527d0130-b38f-486e-9f22-3162ff4c97d3"
+}

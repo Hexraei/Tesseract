@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:26 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:34 0:00:00
 adhoc • nop
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,15 +13,15 @@ adhoc • nop
 └────────┴───────┘
 
 Job Info
-Total runtime: 26s
+Total runtime: 34s
 Results written to 
 /home/hexraei/Projects/Tesseract/runs/out_q5d/logs/option_default_factory/nop-1/
-2026-12-08__03-50-27/result.json
+2026-12-08__05-26-28/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/runs/out_q5d/logs/option_default_factory/nop-1`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/runs/out_q5d/logs/option_default_factory/nop-1/
-2026-12-08__03-50-27`
+2026-12-08__05-26-28`
 
 
 --- stderr ---

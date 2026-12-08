@@ -1,0 +1,46 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..1147a05 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -59,6 +59,41 @@ def make_str(value: t.Any) -> str:
+     return str(value)
+ 
+ 
++def split_option_args(args: t.Iterable[str]) -> list[str]:
++    """Split option strings with ``=`` into separate name/value pairs.
++
++    This mirrors Click's internal parsing logic for ``--opt=value`` and
++    ``-o=value`` forms. Tokens not matching these patterns are returned
++    unchanged.
++
++    :param args: An iterable of command-line argument strings.
++    :return: A new list with ``--opt=value`` split into ``('--opt', 'value')``
++        and ``-o=value`` split into ``('-o', 'value')``.
++
++    .. versionadded:: 8.6
++    """
++    result: list[str] = []
++    for arg in args:
++        if arg.startswith("--") and "=" in arg:
++            # Long option with equals: --opt=value
++            name, value = arg.split("=", 1)
++            result.append(name)
++            result.append(value)
++        elif arg.startswith("-") and not arg.startswith("--") and "=" in arg:
++            # Short option with equals: -o=value
++            # Only split if it's a single-character short option (-x=value)
++            # not a combined short option (-abc=value which is invalid anyway)
++            name, value = arg.split("=", 1)
++            if len(name) == 2:  # -x
++                result.append(name)
++                result.append(value)
++            else:
++                result.append(arg)
++        else:
++            result.append(arg)
++    return result
++
++
+ def _make_default_short_help(help: str, max_length: int = 45) -> str:
+     """Returns a condensed version of help string.
+ 

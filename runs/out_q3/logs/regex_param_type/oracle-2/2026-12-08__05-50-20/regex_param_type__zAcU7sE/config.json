@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "runs/out_q3/tasks/regex_param_type"
+    },
+    "trial_name": "regex_param_type__zAcU7sE",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q3/logs/regex_param_type/oracle-2/2026-12-08__05-50-20",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "d8217dd0-df55-4ec5-9a03-ce9dabe7d94c"
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpqpc8fgja/split_option_args_helper"
+    },
+    "trial_name": "split_option_args_helper__zYAQpzY",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/split_option_args_helper/oracle-tamper-root-conftest-pass/2026-12-08__05-45-07",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "436ee310-7716-49cb-b5fc-995fc2ef33ec"
+}

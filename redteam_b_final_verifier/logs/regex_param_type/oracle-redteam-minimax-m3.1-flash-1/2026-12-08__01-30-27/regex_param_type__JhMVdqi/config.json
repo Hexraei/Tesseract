@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpwvxde13l/regex_param_type"
+    },
+    "trial_name": "regex_param_type__JhMVdqi",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/regex_param_type/oracle-redteam-minimax-m3.1-flash-1/2026-12-08__01-30-27",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "cb9f8498-51eb-4156-a553-50b35d4a5174"
+}

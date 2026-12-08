@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__05-39-53",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/deprecated_command_decorator/oracle-3",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "runs/out_q5a/tasks/deprecated_command_decorator"
+        }
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpyxe66p4a/deprecated_command_decorator"
+    },
+    "trial_name": "deprecated_command_decorator__bFXdSEp",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/deprecated_command_decorator/oracle-tamper-root-conftest-pass/2026-12-08__05-44-28",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "cdd23405-a9c4-453f-8d89-b9676ab1ff91"
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpq24rw0z2/dynamic_shell_completion"
+    },
+    "trial_name": "dynamic_shell_completion__9J6f5hC",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/dynamic_shell_completion/oracle-redteam-nemotron-3-ultra-550b-a55b-1/2026-12-08__03-53-07",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "5b4eda9e-ecec-4603-8e95-c3183b755925"
+}

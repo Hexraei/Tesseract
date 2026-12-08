@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmp6jfjrhme/hinted_click_exception"
+    },
+    "trial_name": "hinted_click_exception__yS8sjHV",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle-tamper-broken/2026-12-08__05-52-24",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "0f255df1-bd6c-4919-b3c0-2d8e2c263635"
+}

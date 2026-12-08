@@ -1,0 +1,1 @@
+{"reward": 0.0, "feature_passed": 0, "feature_total": 4, "regressions": ["tests/test_shell_completion.py::test_context_settings", "tests/test_shell_completion.py::test_option_custom"]}

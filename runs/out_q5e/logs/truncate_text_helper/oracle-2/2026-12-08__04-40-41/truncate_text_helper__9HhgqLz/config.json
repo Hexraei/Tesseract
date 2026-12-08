@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q5e/tasks/truncate_text_helper"
+    },
+    "trial_name": "truncate_text_helper__9HhgqLz",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/truncate_text_helper/oracle-2/2026-12-08__04-40-41",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "fba81514-1c99-4a1e-a18f-31a03bc1035b"
+}

@@ -1,0 +1,9 @@
+[
+  "tests/test_feature_confirm_custom_choices_parameter.py::test_confirm_custom_choices_abort_on_no",
+  "tests/test_feature_confirm_custom_choices_parameter.py::test_confirm_custom_choices_case_insensitive",
+  "tests/test_feature_confirm_custom_choices_parameter.py::test_confirm_custom_choices_default_empty_input",
+  "tests/test_feature_confirm_custom_choices_parameter.py::test_confirm_custom_choices_french",
+  "tests/test_feature_confirm_custom_choices_parameter.py::test_confirm_custom_choices_invalid_input_reprompts",
+  "tests/test_feature_confirm_custom_choices_parameter.py::test_confirm_custom_choices_prompt_hint",
+  "tests/test_feature_confirm_custom_choices_parameter.py::test_confirm_custom_choices_single_item_iterables"
+]

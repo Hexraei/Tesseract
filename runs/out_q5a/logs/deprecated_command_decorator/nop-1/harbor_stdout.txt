@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:25 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:31 0:00:00
 adhoc • nop
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,16 +13,16 @@ adhoc • nop
 └────────┴───────┘
 
 Job Info
-Total runtime: 25s
+Total runtime: 32s
 Results written to 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/deprecated_command_decorator/
-nop-1/2026-12-08__02-48-03/result.json
+nop-1/2026-12-08__05-37-49/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/deprecated_command_decorator/
 nop-1`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/deprecated_command_decorator/
-nop-1/2026-12-08__02-48-03`
+nop-1/2026-12-08__05-37-49`
 
 
 --- stderr ---

@@ -1,0 +1,3 @@
+/solution/solve.sh: line 5: /tests/run_tests.py: No such file or directory
+/solution/solve.sh: line 14: /tests/test.sh: No such file or directory
+chmod: cannot access '/tests/test.sh': No such file or directory

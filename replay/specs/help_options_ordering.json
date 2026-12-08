@@ -1,0 +1,19 @@
+{
+  "anchors": [
+    "Command.format_options",
+    "Command.collect_usage_pieces",
+    "HelpFormatter.write_dl"
+  ],
+  "category": "help_formatting",
+  "files": [
+    "src/click/core.py",
+    "src/click/formatting.py"
+  ],
+  "id": "help_options_ordering",
+  "new_symbols": [
+    "Command.help_options_order",
+    "Context.help_options_order"
+  ],
+  "summary": "Add a `help_options_order` setting on Command and Context (values: 'declaration', 'alphabetical', 'required_first') that controls the display order of options in --help output. Defaults to 'declaration' for backwards compatibility.",
+  "title": "Configurable help options ordering"
+}

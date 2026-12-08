@@ -1,0 +1,19 @@
+{
+  "anchors": [
+    "Option",
+    "Option.add_to_parser",
+    "option"
+  ],
+  "category": "option_behavior",
+  "files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+  ],
+  "id": "option_aliases",
+  "new_symbols": [
+    "Option.aliases",
+    "Option.canonical_name"
+  ],
+  "summary": "Allow options to declare aliases (e.g. --verbose/-v) that resolve to a single canonical parameter name. The Option class gains an aliases list and canonical_name property; the option decorator accepts an aliases keyword. Aliases share the same Parameter instance so callbacks and defaults apply once.",
+  "title": "Option aliases with canonical name"
+}

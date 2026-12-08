@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__06-08-34",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/normalize_output_for_testing_helper/oracle-tamper-pytest-source-patch",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmpy0i017t0/normalize_output_for_testing_helper"
+        }
+    ]
+}

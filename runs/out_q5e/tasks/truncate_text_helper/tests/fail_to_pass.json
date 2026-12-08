@@ -1,0 +1,10 @@
+[
+  "tests/test_feature_truncate_text_helper.py::test_truncate_text_ascii_fits",
+  "tests/test_feature_truncate_text_helper.py::test_truncate_text_ascii_truncates",
+  "tests/test_feature_truncate_text_helper.py::test_truncate_text_combining_marks",
+  "tests/test_feature_truncate_text_helper.py::test_truncate_text_custom_ellipsis",
+  "tests/test_feature_truncate_text_helper.py::test_truncate_text_ellipsis_longer_than_width",
+  "tests/test_feature_truncate_text_helper.py::test_truncate_text_empty_and_zero_width",
+  "tests/test_feature_truncate_text_helper.py::test_truncate_text_mixed_width",
+  "tests/test_feature_truncate_text_helper.py::test_truncate_text_wide_unicode"
+]

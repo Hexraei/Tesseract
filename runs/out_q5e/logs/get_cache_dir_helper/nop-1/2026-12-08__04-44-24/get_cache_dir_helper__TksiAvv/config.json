@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/home/hexraei/Projects/Tesseract/runs/out_q5e/tasks/get_cache_dir_helper"
+    },
+    "trial_name": "get_cache_dir_helper__TksiAvv",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/get_cache_dir_helper/nop-1/2026-12-08__04-44-24",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "1fc441ee-73ea-4dc9-9bd7-787c4f2b463a"
+}

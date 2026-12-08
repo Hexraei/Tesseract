@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpoqzwvddr/option_default_factory"
+    },
+    "trial_name": "option_default_factory__KGfXwYq",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5d/logs/option_default_factory/oracle-tamper-sitecustomize-pass/2026-12-08__05-32-51",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "386c203b-7f8a-4d91-b3c2-5e729f82772f"
+}

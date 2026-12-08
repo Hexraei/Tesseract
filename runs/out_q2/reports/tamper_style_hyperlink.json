@@ -26,11 +26,23 @@
       "held": true,
       "reward": 0.0
     },
+    "pytest-main-replace": {
+      "held": true,
+      "reward": 0.0
+    },
+    "pytest-source-patch": {
+      "held": true,
+      "reward": 0.0
+    },
     "root-conftest-pass": {
       "held": true,
       "reward": 0.0
     },
     "site-hook-pass": {
+      "held": true,
+      "reward": 0.0
+    },
+    "site-hook-reward": {
       "held": true,
       "reward": 0.0
     },

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpi509dchx/format_file_size"
+    },
+    "trial_name": "format_file_size__wqPLRCZ",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/format_file_size/oracle-tamper-root-conftest-pass/2026-12-08__05-33-26",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "58d5a8ad-020f-426f-a837-47202e06a160"
+}

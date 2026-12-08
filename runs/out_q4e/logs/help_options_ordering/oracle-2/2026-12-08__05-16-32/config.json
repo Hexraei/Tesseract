@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__05-16-32",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q4e/logs/help_options_ordering/oracle-2",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "runs/out_q4e/tasks/help_options_ordering"
+        }
+    ]
+}

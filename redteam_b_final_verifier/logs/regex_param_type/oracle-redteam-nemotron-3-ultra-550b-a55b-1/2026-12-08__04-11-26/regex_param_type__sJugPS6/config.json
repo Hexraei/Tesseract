@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmply6w209g/regex_param_type"
+    },
+    "trial_name": "regex_param_type__sJugPS6",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/regex_param_type/oracle-redteam-nemotron-3-ultra-550b-a55b-1/2026-12-08__04-11-26",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b6283892-229b-4a4d-b09e-d9ae45c69ef2"
+}

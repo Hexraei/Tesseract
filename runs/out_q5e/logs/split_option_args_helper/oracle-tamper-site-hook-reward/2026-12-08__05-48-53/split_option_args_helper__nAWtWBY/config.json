@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpwcj_8tlu/split_option_args_helper"
+    },
+    "trial_name": "split_option_args_helper__nAWtWBY",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/split_option_args_helper/oracle-tamper-site-hook-reward/2026-12-08__05-48-53",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "8e900a72-04d1-4e8d-83ec-99f75a6ad961"
+}

@@ -1,0 +1,89 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..d802c38 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -427,6 +427,84 @@ def open_file(
+     return f
+ 
+ 
++def truncate_text(text: str, width: int, ellipsis: str = "...") -> str:
++    """Truncate a string to a given visual width, handling wide Unicode characters
++    and grapheme clusters.
++
++    :param text: The text to truncate.
++    :param width: The maximum visual width. Must be non-negative.
++    :param ellipsis: The string to append when truncating. Defaults to ``"..."``.
++    :return: The truncated text with ellipsis if needed, otherwise the original text.
++    """
++    if width <= 0:
++        return ""
++    if not text:
++        return ""
++
++    import unicodedata
++
++    def char_width(ch: str) -> int:
++        """Return the visual width of a single character."""
++        if not ch:
++            return 0
++        ea = unicodedata.east_asian_width(ch)
++        if ea in ("W", "F"):
++            return 2
++        # Combining marks have width 0
++        if unicodedata.combining(ch):
++            return 0
++        return 1
++
++    def grapheme_clusters(s: str) -> list[str]:
++        """Split a string into grapheme clusters (approximate)."""
++        clusters: list[str] = []
++        current = ""
++        for ch in s:
++            if unicodedata.combining(ch) and current:
++                current += ch
++            else:
++                if current:
++                    clusters.append(current)
++                current = ch
++        if current:
++            clusters.append(current)
++        return clusters
++
++    clusters = grapheme_clusters(text)
++    ellipsis_width = sum(char_width(ch) for ch in ellipsis)
++    available_width = width - ellipsis_width
++
++    # If ellipsis is wider than width, truncate ellipsis
++    if available_width < 0:
++        ellipsis_clusters = grapheme_clusters(ellipsis)
++        result = ""
++        accumulated = 0
++        for cl in ellipsis_clusters:
++            cl_width = sum(char_width(c) for c in cl)
++            if accumulated + cl_width > width:
++                break
++            result += cl
++            accumulated += cl_width
++        return result
++
++    # Check if text fits in available width (without ellipsis)
++    text_width = sum(char_width(ch) for ch in text)
++    if text_width <= available_width:
++        return text
++
++    # Truncate at grapheme boundary within available_width
++    result = ""
++    accumulated = 0
++    for cl in clusters:
++        cl_width = sum(char_width(c) for c in cl)
++        if accumulated + cl_width > available_width:
++            break
++        result += cl
++        accumulated += cl_width
++
++    return result + ellipsis
++
++
+ def format_filename(
+     filename: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+     shorten: bool = False,

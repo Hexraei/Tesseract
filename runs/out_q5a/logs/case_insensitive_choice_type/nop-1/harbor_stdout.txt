@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:26 0:00:00
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:36 0:00:00
 adhoc • nop
 ┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
 ┃ Trials ┃ Exceptions ┃  Mean ┃
@@ -13,16 +13,16 @@ adhoc • nop
 └────────┴───────┘
 
 Job Info
-Total runtime: 26s
+Total runtime: 37s
 Results written to 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/case_insensitive_choice_type/
-nop-1/2026-12-08__02-52-20/result.json
+nop-1/2026-12-08__05-14-56/result.json
 Inspect results by running `harbor view 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/case_insensitive_choice_type/
 nop-1`
 Share results by running `harbor upload 
 /home/hexraei/Projects/Tesseract/runs/out_q5a/logs/case_insensitive_choice_type/
-nop-1/2026-12-08__02-52-20`
+nop-1/2026-12-08__05-14-56`
 
 
 --- stderr ---

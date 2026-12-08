@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmpys_a19e0/option_default_factory"
+    },
+    "trial_name": "option_default_factory__GMELvG4",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5d/logs/option_default_factory/oracle-tamper-pytest-source-patch/2026-12-08__05-36-31",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "c2d61ed9-dbaf-4cd3-b793-e2ad3aa7846c"
+}

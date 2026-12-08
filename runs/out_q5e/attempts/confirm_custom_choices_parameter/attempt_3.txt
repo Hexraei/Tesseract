@@ -1,0 +1,342 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_confirm_custom_choices_parameter.py::test_confirm_custom_choices_abort_on_no
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_confirm_custom_choices_abort_on_no ____________________
+tests/test_feature_confirm_custom_choices_parameter.py:160: in test_confirm_custom_choices_abort_on_no
+    assert isinstance(result.exception, click.Abort)
+E   AssertionError: assert False
+E    +  where False = isinstance(SystemExit(1), <class 'click.exceptions.Abort'>)
+E    +    where SystemExit(1) = <Result SystemExit(1)>.exception
+E    +    and   <class 'click.exceptions.Abort'> = <module 'click' from '/home/hexraei/Projects/Tesseract/work_out_q5e/wt/confirm_custom_choices_parameter/src/click/__init__.py'>.Abort
+=========================== short test summary info ============================
+FAILED tests/test_feature_confirm_custom_choices_parameter.py::test_confirm_custom_choices_abort_on_no
+1 failed in 0.06s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add `yes_choices` and `no_choices` keyword arguments to `click.confirm`, each accepting an iterable of strings (default `('y', 'yes')` and `('n', 'no')`). The prompt displays the first item of each as the hint (e.g., `[Y/n]`), and input is matched case-insensitively against the full sets. This supports localized or domain-specific confirmations (e.g., `['o', 'oui']` / `['n', 'non']`) without subclassing.
+
+The function signature becomes:
+```python
+def confirm(
+    text: str,
+    default: bool | None = False,
+    abort: bool = False,
+    prompt_suffix: str = ": ",
+    show_default: bool = True,
+    err: bool = False,
+    yes_choices: Iterable[str] = ("y", "yes"),
+    no_choices: Iterable[str] = ("n", "no"),
+) -> bool:
+```
+
+Behavior:
+- `yes_choices` and `no_choices` default to `('y', 'yes')` and `('n', 'no')` for backward compatibility.
+- The prompt hint uses the first item of each iterable (e.g., `yes_choices=('o', 'oui')` shows `o` in the hint).
+- The hint capitalizes the first character of the default choice (e.g., `[O/n]` when default=True, `[o/N]` when default=False, `[o/n]` when default=None).
+- User input is stripped, lowercased, and matched against the lowercased choice sets.
+- Empty input returns `default` if not `None`; otherwise reprompts with "Error: invalid input".
+- `abort=True` raises `Abort` on a negative answer.
+- Invalid input shows "Error: invalid input" and reprompts.
+
+Example:
+```python
+click.confirm("Continuer?", yes_choices=("o", "oui"), no_choices=("n", "non"))
+# Prompt: "Continuer? [o/n]: "
+click.confirm("Proceed?", default=True, yes_choices=("y", "yes"), no_choices=("n", "no"))
+# Prompt: "Proceed? [Y/n]: "
+```
+
+=== EDIT: src/click/termui.py ===
+<<<<<<< FUNCTION confirm
+def confirm(
+    text: str,
+    default: bool | None = False,
+    abort: bool = False,
+    prompt_suffix: str = ": ",
+    show_default: bool = True,
+    err: bool = False,
+    yes_choices: t.Iterable[str] = ("y", "yes"),
+    no_choices: t.Iterable[str] = ("n", "no"),
+) -> bool:
+    """Prompts for confirmation (yes/no question).
+
+    If the user aborts the input by sending a interrupt signal this
+    function will catch it and raise a :exc:`Abort` exception.
+
+    :param text: the question to ask.
+    :param default: The default value to use when no input is given. If
+        ``None``, repeat until input is given.
+    :param abort: if this is set to `True` a negative answer aborts the
+                  exception by raising :exc:`Abort`.
+    :param prompt_suffix: a suffix that should be added to the prompt.
+    :param show_default: shows or hides the default value in the prompt.
+    :param err: if set to true the file defaults to ``stderr`` instead of
+                ``stdout``, the same as with echo.
+    :param yes_choices: iterable of strings that count as a yes answer.
+        The first item is used as the prompt hint. Defaults to ``('y', 'yes')``.
+    :param no_choices: iterable of strings that count as a no answer.
+        The first item is used as the prompt hint. Defaults to ``('n', 'no')``.
+
+    .. versionchanged:: 8.3.1
+        A space is no longer appended to the prompt.
+
+    .. versionchanged:: 8.0
+        Repeat until input is given if ``default`` is ``None``.
+
+    .. versionadded:: 4.0
+        Added the ``err`` parameter.
+    """
+    # Convert to tuples to allow multiple iterations
+    yes_choices = tuple(yes_choices)
+    no_choices = tuple(no_choices)
+
+    # Get first choice for prompt hint, with fallback
+    yes_hint = yes_choices[0] if yes_choices else "y"
+    no_hint = no_choices[0] if no_choices else "n"
+
+    # Build hint string with case indicating default
+    if default is None:
+        hint = f"{yes_hint[0].lower()}{yes_hint[1:]}/{no_hint[0].lower()}{no_hint[1:]}"
+    elif default:
+        hint = f"{yes_hint[0].upper()}{yes_hint[1:]}/{no_hint[0].lower()}{no_hint[1:]}"
+    else:
+        hint = f"{yes_hint[0].lower()}{yes_hint[1:]}/{no_hint[0].upper()}{no_hint[1:]}"
+
+    prompt = _build_prompt(
+        text,
+        prompt_suffix,
+        show_default,
+        hint,
+    )
+
+    # Create lowercase sets for case-insensitive matching
+    yes_set = {c.lower() for c in yes_choices}
+    no_set = {c.lower() for c in no_choices}
+
+    while True:
+        try:
+            value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+        except (KeyboardInterrupt, EOFError):
+            raise Abort() from None
+        if value in yes_set:
+            rv = True
+        elif value in no_set:
+            rv = False
+        elif default is not None and value == "":
+            rv = default
+        else:
+            echo(_("Error: invalid input"), err=err)
+            continue
+        break
+    if abort and not rv:
+        raise Abort()
+    return rv
+>>>>>>> END
+
+=== TEST FILE ===
+import pytest
+from click.testing import CliRunner
+
+
+def test_confirm_custom_choices_french():
+    import click
+
+    @click.command()
+    def cmd():
+        result = click.confirm("Continuer?", yes_choices=("o", "oui"), no_choices=("n", "non"))
+        click.echo(f"Result: {result}")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, input="o\n")
+    assert result.exit_code == 0
+    assert "Result: True" in result.output
+
+    result = runner.invoke(cmd, input="oui\n")
+    assert result.exit_code == 0
+    assert "Result: True" in result.output
+
+    result = runner.invoke(cmd, input="n\n")
+    assert result.exit_code == 0
+    assert "Result: False" in result.output
+
+    result = runner.invoke(cmd, input="non\n")
+    assert result.exit_code == 0
+    assert "Result: False" in result.output
+
+
+def test_confirm_custom_choices_case_insensitive():
+    import click
+
+    @click.command()
+    def cmd():
+        result = click.confirm("Proceed?", yes_choices=("y", "yes"), no_choices=("n", "no"))
+        click.echo(f"Result: {result}")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, input="Y\n")
+    assert result.exit_code == 0
+    assert "Result: True" in result.output
+
+    result = runner.invoke(cmd, input="YES\n")
+    assert result.exit_code == 0
+    assert "Result: True" in result.output
+
+    result = runner.invoke(cmd, input="N\n")
+    assert result.exit_code == 0
+    assert "Result: False" in result.output
+
+    result = runner.invoke(cmd, input="NO\n")
+    assert result.exit_code == 0
+    assert "Result: False" in result.output
+
+
+def test_confirm_custom_choices_prompt_hint():
+    import click
+
+    @click.command()
+    def cmd_none():
+        click.confirm("Proceed?", default=None, yes_choices=("o", "oui"), no_choices=("n", "non"))
+
+    @click.command()
+    def cmd_true():
+        click.confirm("Proceed?", default=True, yes_choices=("o", "oui"), no_choices=("n", "non"))
+
+    @click.command()
+    def cmd_false():
+        click.confirm("Proceed?", default=False, yes_choices=("o", "oui"), no_choices=("n", "non"))
+
+    runner = CliRunner()
+    result = runner.invoke(cmd_none, input="o\n")
+    assert "[o/n]" in result.output
+
+    result = runner.invoke(cmd_true, input="o\n")
+    assert "[O/n]" in result.output
+
+    result = runner.invoke(cmd_false, input="o\n")
+    assert "[o/N]" in result.output
+
+
+def test_confirm_default_choices_backward_compatible():
+    import click
+
+    @click.command()
+    def cmd():
+        result = click.confirm("Proceed?")
+        click.echo(f"Result: {result}")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, input="y\n")
+    assert result.exit_code == 0
+    assert "Result: True" in result.output
+
+    result = runner.invoke(cmd, input="yes\n")
+    assert result.exit_code == 0
+    assert "Result: True" in result.output
+
+    result = runner.invoke(cmd, input="n\n")
+    assert result.exit_code == 0
+    assert "Result: False" in result.output
+
+    result = runner.invoke(cmd, input="no\n")
+    assert result.exit_code == 0
+    assert "Result: False" in result.output
+
+    result = runner.invoke(cmd, input="y\n")
+    assert "[y/N]" in result.output
+
+
+def test_confirm_custom_choices_default_empty_input():
+    import click
+
+    @click.command()
+    def cmd_true():
+        result = click.confirm("Proceed?", default=True, yes_choices=("o", "oui"), no_choices=("n", "non"))
+        click.echo(f"Result: {result}")
+
+    @click.command()
+    def cmd_false():
+        result = click.confirm("Proceed?", default=False, yes_choices=("o", "oui"), no_choices=("n", "non"))
+        click.echo(f"Result: {result}")
+
+    @click.command()
+    def cmd_none():
+        result = click.confirm("Proceed?", default=None, yes_choices=("o", "oui"), no_choices=("n", "non"))
+        click.echo(f"Result: {result}")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd_true, input="\n")
+    assert result.exit_code == 0
+    assert "Result: True" in result.output
+
+    result = runner.invoke(cmd_false, input="\n")
+    assert result.exit_code == 0
+    assert "Result: False" in result.output
+
+    result = runner.invoke(cmd_none, input="\no\n")
+    assert result.exit_code == 0
+    assert "Error: invalid input" in result.output
+    assert "Result: True" in result.output
+
+
+def test_confirm_custom_choices_abort_on_no():
+    import click
+
+    @click.command()
+    def cmd():
+        result = click.confirm("Proceed?", abort=True, yes_choices=("o", "oui"), no_choices=("n", "non"))
+        click.echo(f"Result: {result}")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, input="o\n")
+    assert result.exit_code == 0
+    assert "Result: True" in result.output
+
+    result = runner.invoke(cmd, input="n\n")
+    assert result.exit_code != 0
+    assert isinstance(result.exception, click.Abort)
+
+    result = runner.invoke(cmd, input="non\n")
+    assert result.exit_code != 0
+    assert isinstance(result.exception, click.Abort)
+
+
+def test_confirm_custom_choices_invalid_input_reprompts():
+    import click
+
+    @click.command()
+    def cmd():
+        result = click.confirm("Proceed?", yes_choices=("o", "oui"), no_choices=("n", "non"))
+        click.echo(f"Result: {result}")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, input="maybe\no\n")
+    assert result.exit_code == 0
+    assert "Error: invalid input" in result.output
+    assert "Result: True" in result.output
+
+
+def test_confirm_custom_choices_single_item_iterables():
+    import click
+
+    @click.command()
+    def cmd():
+        result = click.confirm("Proceed?", yes_choices=("y",), no_choices=("n",))
+        click.echo(f"Result: {result}")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, input="y\n")
+    assert result.exit_code == 0
+    assert "Result: True" in result.output
+
+    result = runner.invoke(cmd, input="n\n")
+    assert result.exit_code == 0
+    assert "Result: False" in result.output
+
+    result = runner.invoke(cmd, input="y\n")
+    assert "[y/n]" in result.output.lower()
+=== END ===
+

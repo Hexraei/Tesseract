@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__05-55-28",
+    "jobs_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/hinted_click_exception/oracle-tamper-root-conftest-pass",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/tmp/tmppzyfh68l/hinted_click_exception"
+        }
+    ]
+}

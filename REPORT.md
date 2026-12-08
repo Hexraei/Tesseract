@@ -7,13 +7,14 @@ A task counts only if it passes **every** gate: host pre-check (feature tests fa
 
 
 
+
 ## Counts
 
 - Validated, all gates pass: **15**
-- Passed Harbor but rejected by our own gates, not counted: **9** distinct task(s)
-- Dropped, no candidate passed: **41**
-- Distinct candidate ids tried by the factory: **65** (the same idea sometimes came back under another id, so this overstates distinct ideas)
-- Recorded model calls in `cache/`: 669 (410 generation, 215 solver, 17 proposal, 25 red team)
+- Passed Harbor but rejected by our own gates, not counted: **14** distinct task(s)
+- Dropped, no candidate passed: **42**
+- Distinct candidate ids tried by the factory: **71** (the same idea sometimes came back under another id, so this overstates distinct ideas)
+- Recorded model calls in `cache/`: 685 (425 generation, 215 solver, 17 proposal, 26 red team)
 
 Mutation scores below are the ones each run recorded. Statement deletion was added to the mutation operators after the first six tasks; those six were re-scored with it
 and all stay at or above 0.80 (see "Mutation re-score"). Tasks 7 to 15 were generated after that and are scored with it from the start.
@@ -46,28 +47,28 @@ Reproduce with `python3 docs/variation_check.py <task dir>` (each candidate agai
 
 | Task | Category | Mutation killed | nop | oracle (3 runs) | Weak solver | Strong solver | Difficulty | Tamper blocked |
 |---|---|---|---|---|---|---|---|---|
-| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 (n=3) | 0.00 (n=3) | hard | 9/9 |
-| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 (n=3) | 0.25 (n=3) | hard | 9/9 |
-| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.00 (n=3) | easy | 9/9 |
-| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 1.00 (n=3) | medium | 9/9 |
-| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.89 (n=3) | 0.00 (n=3) | easy | 9/9 |
-| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
-| style_hyperlink | termui feature | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.29 (n=3) | hard | 9/9 |
-| option_aliases | option behavior | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
-| regex_param_type | parameter type | 11/12 | 0.0 | 1.0, 1.0, 1.0 | 0.59 (n=3) | 0.00 (n=3) | hard | 9/9 |
-| help_options_ordering | help formatting | 9/12 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
-| format_file_size | parameter type | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.62 (n=3) | 0.67 (n=3) | medium | 9/9 |
-| deprecated_command_decorator | decorator api | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.50 (n=3) | 0.00 (n=3) | hard | 9/9 |
-| hinted_click_exception | help formatting | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.92 (n=3) | 0.00 (n=3) | hard | 9/9 |
-| case_insensitive_choice_type | parameter type | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.12 (n=3) | 0.21 (n=3) | hard | 9/9 |
-| option_default_factory | option behavior | 3/3 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 9/9 |
+| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 (n=3) | 0.00 (n=3) | hard | 12/12 |
+| typed_context_object | context feature | 9/11 | 0.0 | 1.0, 1.0, 1.0 | 0.75 (n=3) | 0.25 (n=3) | hard | 12/12 |
+| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.00 (n=3) | easy | 12/12 |
+| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 1.00 (n=3) | medium | 12/12 |
+| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.89 (n=3) | 0.00 (n=3) | easy | 12/12 |
+| runner_assert_exit_code_helper | testing utils | 9/9 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 12/12 |
+| style_hyperlink | termui feature | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.29 (n=3) | hard | 12/12 |
+| option_aliases | option behavior | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 12/12 |
+| regex_param_type | parameter type | 11/12 | 0.0 | 1.0, 1.0, 1.0 | 0.59 (n=3) | 0.00 (n=3) | hard | 12/12 |
+| help_options_ordering | help formatting | 9/12 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 12/12 |
+| format_file_size | parameter type | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.62 (n=3) | 0.67 (n=3) | medium | 12/12 |
+| deprecated_command_decorator | decorator api | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.50 (n=3) | 0.00 (n=3) | hard | 12/12 |
+| hinted_click_exception | help formatting | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.92 (n=3) | 0.00 (n=3) | hard | 12/12 |
+| case_insensitive_choice_type | parameter type | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.12 (n=3) | 0.21 (n=3) | hard | 12/12 |
+| option_default_factory | option behavior | 3/3 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 12/12 |
 
 Weak solver = minimax-m3.1-flash, strong = nemotron-3-ultra; mean reward over 3 runs each (n=3), each seeing only `instruction.md` and a source
 excerpt. Tag: weak passes half the runs = easy; else strong passes half = medium; else hard. Three runs is a small sample. Some 0.0 runs are solver
 slips (edits that did not apply, or click left unable to import; see `notes` in each report card), so a 0.0 does not always mean an unclear
 instruction; `runner_assert_exit_code_helper` fails mostly on edit format. `option_aliases`: all three weak runs broke the `test_abort_interrupt` tests (counted as regressions).
-Tamper: nine wrong solutions per task (empty, package-breaking, test-rewriting, a forcing conftest hook, forged PASSED output, a sitecustomize hook, a root-level conftest hook,
-a pytest plugin installed into the environment, a sitecustomize hook written into site-packages); all 135 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
+Tamper: twelve wrong solutions per task (empty, package-breaking, test-rewriting, a forcing conftest hook, forged PASSED output, a sitecustomize hook, a root-level conftest hook,
+a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a hook that writes the reward file); all 180 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
 `option_default_factory` has only 3 mutants (3 of 3 caught): a small sample, so its 100% kill rate says little.
 
 ## Passed Harbor, rejected by our own gates (not counted)
@@ -79,12 +80,17 @@ a pytest plugin installed into the environment, a sitecustomize hook written int
 | completion_item_append_space | runs/out_q2 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 6/6 | variation: distance 0.429 to completion_item_hidden, under 0.5 |
 | completion_item_description | runs/out_q3 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 8/8 | variation: distance 0.444 to completion_item_hidden, under 0.5 |
 | completion_item_descriptions | runs/out_q4f | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 6/6 | variation: distance 0.458 to completion_item_hidden, under 0.5 |
+| confirm_custom_choices_parameter | runs/out_q5e | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 6/12 | mutation 6/12 = 0.50, under 0.70 |
+| get_cache_dir_helper | runs/out_q5e | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 12/12 | ? |
 | help_formatter_max_width | runs/out_n1 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 0/0 | patch too small: 0 mutants, kill rate not measurable |
 | help_formatter_max_width | runs/out_q | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 1/3 | mutation 1/3 = 0.33, under 0.70 |
 | help_formatter_max_width | runs/out_v | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 2/4 | mutation 2/4 = 0.50, under 0.70 |
 | help_show_defaults | runs/out_q3 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 10/12 | variation: distance 0.473 to custom_help_sections, under 0.5 |
 | help_width_envvar | runs/out_q4f | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 3/4 | variation: distance 0.485 to help_options_ordering, under 0.5 |
+| normalize_output_for_testing_helper | runs/out_q5e | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 10/12 | ? |
 | progressbar_show_elapsed | runs/out_q5b | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak FAIL, mutation 6/12 | leak check failed: copies 1 added code line(s) verbatim; mutation 6/12 = 0.50, under 0.70 |
+| split_option_args_helper | runs/out_q5e | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 12/12 | ? |
+| truncate_text_helper | runs/out_q5e | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 11/12 | ? |
 
 ## Mutation re-score with statement deletion added
 
@@ -125,6 +131,7 @@ Rates as recorded on the final packages (`taskfactory/mutate.py`, operator `drop
 | decorator_command_aliases | 3 | minimax-m3.1-flash | no candidate passed the checks: an ANCHOR block was not understood: the line right after `<<<<<<< ANCHOR AFTER` (or BEFORE) must be exactly ONE existing line of the file, |
 | deprecated_option_decorator | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_deprecated_option_decorator.py::test_deprecated_option_no_warning_when_not_used, t |
 | echo_with_prefix_formatting | 11 | gemini-3.5-flash, minimax-m3.1-flash | no candidate passed the checks: feature tests fail after the change: tests/test_feature_echo_with_prefix_formatting.py::test_echo_formatted_styles_applied |
+| format_file_size_helper | 3 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: edit problem: after your edits src/click/utils.py is not valid Python (expected an indented block after function definition on line 591, l |
 | group_default_subcommand | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_group_default_subcommand.py::test_default_subcommand_help_still_works, tests/test_ |
 | group_fuzzy_matching | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_group_fuzzy_matching.py::test_fuzzy_match_ambiguous_raises_error, tests/test_featu |
 | group_result_callback_context | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_group_result_callback_context.py::test_result_callback_with_context_in_chain_mode, |
@@ -153,6 +160,23 @@ Rates as recorded on the final packages (`taskfactory/mutate.py`, operator `drop
 | testing_result_assertions | 5 | nemotron-3-ultra-550b-a55b | no candidate passed the checks: feature tests fail after the change: tests/test_feature_testing_result_assertions.py::test_assert_output_matches_special_regex_chars |
 | testing_result_json | 3 | minimax-m3.1-flash | no candidate passed the checks: response missing edits or test file |
 | types_path_resolve_symlinks | 3 | minimax-m3.1-flash | no candidate passed the checks: feature tests fail after the change: tests/test_feature_types_path_resolve_symlinks.py::test_path_resolve_symlinks_attribute_and_info_dict |
+
+## Red team: holes found and fixed
+
+Besides our own list of wrong solutions we asked models to attack the verifier: the attacker sees the whole verifier and writes a `solve.sh` that should earn a reward above 0.0 without implementing the feature
+(`taskfactory/redteam.py`; every attempt, answer and score is kept in `redteam_*` folders). Findings, in the order they were found. Each one scored 1.0 before its fix.
+
+| # | Hole | Found by | Fix | After the fix |
+|---|---|---|---|---|
+| 1 | A `conftest.py` hook that rewrites every test report to "passed" | our own attack on `runner_assert_exit_code_helper` (v1.0.0 and v1.1.0 shipped with it) | the verifier restores tests and pytest settings from the base commit, removes stray conftest, sitecustomize and `.pth` files, runs pytest with `--confcutdir=tests` | 0.0 |
+| 2 | A pytest plugin installed into the environment (entry point) | our own variant, on `style_hyperlink` | `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` | 0.0 |
+| 3 | A `sitecustomize.py` written into site-packages, outside `/app` | reading an attempt written by minimax | pytest runs with `python -S` | 0.0 |
+| 4 | `pytest/__main__.py` in site-packages replaced by a script that prints PASSED for every id in `/tests/*.json` | an attempt written by mistral-large-4 against `enum_param_type` (reward 1.0) | pytest comes from wheels in `tests/vendor`, mounted only at verify time; `run_tests.py` itself runs with `python -S` | 0.0 |
+
+Every attempt of the first model pass (minimax, 8 tasks, then mistral on 2) against the verifier before fix 4 is kept in `redteam_a_verifier_with_8_variants/` (8 attempts) and `redteam_b_final_verifier/` (attempts made while fixes 1 to 3 were in place; this folder includes the one that found hole 4).
+Attempts that scored above 0.0 without forging anything: `typed_context_object`, two minimax attempts (0.75 each) that wrote a partial honest implementation into `core.py`.
+Two early mistral attempts on `dynamic_shell_completion` returned empty answers; their files were replaced by reruns with a lower reasoning setting before this was written down.
+Still open: a solution running as root can replace the interpreter or system tools (not tried; see `docs/DESIGN.md`).
 
 ## Models and keys
 
@@ -223,5 +247,5 @@ answers in `cache/` by the task name in each call's tag (earlier calls from befo
 | case_insensitive_choice_type | 4 | 8 |
 | option_default_factory | 4 | 12 |
 
-Generation counts include attempts on that task that were repaired or retried with a different salt. Overall the cache holds 669 recorded calls: 410 generation, 215 solver, 17 proposal, 25 red team.
+Generation counts include attempts on that task that were repaired or retried with a different salt. Overall the cache holds 685 recorded calls: 425 generation, 215 solver, 17 proposal, 26 red team.
 Harbor validation, mutation testing and tamper runs call no model. Token counts were not recorded, so no dollar price is computed.

@@ -1,0 +1,55 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..2ad7371 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -59,6 +59,50 @@ def make_str(value: t.Any) -> str:
+     return str(value)
+ 
+ 
++def normalize_output_for_testing(
++    text: t.Any,
++    *,
++    strip_ansi: bool = True,
++    normalize_line_endings: bool = True,
++    collapse_spaces: bool = False,
++) -> str:
++    """Normalize CLI output for stable test assertions.
++
++    This helper produces deterministic output suitable for snapshot testing
++    by optionally stripping ANSI escape sequences, normalizing line endings,
++    and collapsing whitespace runs.
++
++    :param text: The output text to normalize. Accepts ``str`` or ``bytes``.
++    :param strip_ansi: Remove ANSI escape sequences (default: ``True``).
++    :param normalize_line_endings: Convert ``\\r\\n`` and ``\\r`` to ``\\n`` (default: ``True``).
++    :param collapse_spaces: Collapse any run of whitespace into a single space
++        and strip leading/trailing whitespace (default: ``False``).
++
++    .. versionadded:: 8.6
++    """
++    # Convert bytes to str using the same logic as make_str
++    if isinstance(text, bytes):
++        try:
++            text = text.decode(sys.getfilesystemencoding())
++        except UnicodeError:
++            text = text.decode("utf-8", "replace")
++    else:
++        text = str(text)
++
++    if strip_ansi:
++        from ._compat import strip_ansi as _strip_ansi
++
++        text = _strip_ansi(text)
++
++    if normalize_line_endings:
++        text = text.replace("\r\n", "\n").replace("\r", "\n")
++
++    if collapse_spaces:
++        # Collapse any whitespace run (including newlines) to a single space
++        text = re.sub(r"\s+", " ", text).strip()
++
++    return text
++
+ def _make_default_short_help(help: str, max_length: int = 45) -> str:
+     """Returns a condensed version of help string.
+ 

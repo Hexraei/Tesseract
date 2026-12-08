@@ -1,0 +1,73 @@
+RESULT: rejected
+
+response missing edits or test file
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add two new public functions to `click.utils` for human-readable file size formatting and parsing:
+
+1. `format_file_size(size: int, *, binary: bool = False) -> str`
+   - Formats a byte count as a human-readable string.
+   - When `binary=False` (default), uses SI (decimal) units: B, kB, MB, GB, TB, PB, EB (base 1000).
+   - When `binary=True`, uses IEC (binary) units: B, KiB, MiB, GiB, TiB, PiB, EiB (base 1024).
+   - Shows one decimal place for fractional values, otherwise integer (e.g., "1.5 MB", "1 KiB").
+   - Raises `ValueError` for negative sizes.
+
+2. `parse_file_size(text: str, *, binary: bool = False) -> int`
+   - Parses a human-readable size string back to an integer byte count.
+   - Accepts optional whitespace, case-insensitive units, and optional "B" suffix (e.g., "1.5 MB", "1.5MiB", "1.5 M").
+   - In SI mode (`binary=False`): SI units (k/K/KB, M/MB, etc.) use base 1000; IEC units (Ki/KiB, Mi/MiB, etc.) use base 1024.
+   - In binary mode (`binary=True`): both SI and IEC units use base 1024.
+   - Raises `click.exceptions.BadParameter` on empty input, invalid format, unknown unit, or negative value.
+
+Both functions are suitable for use as `click.Option` type callbacks.
+
+Usage examples:
+```python
+format_file_size(1500000)           # "1.5 MB"
+format_file_size(1572864, binary=True)  # "1.5 MiB"
+parse_file_size("1.5 MB")           # 1500000
+parse_file_size("1.5 MiB")          # 1572864
+parse_file_size("1.5 MB", binary=True)  # 1572864
+```
+
+=== EDIT: src/click/utils.py ===
+<<<<<<< ANCHOR BEFORE
+R = t.TypeVar("R")
+=======
+import math
+
+from .exceptions import BadParameter
+
+R = t.TypeVar("R")
+>>>>>>> INSERT
+=== EDIT: src/click/utils.py ===
+<<<<<<< ANCHOR BEFORE
+def get_app_dir(app_name: str, roaming: bool = True, force_posix: bool = False) -> str:
+=======
+def format_file_size(size: int, *, binary: bool = False) -> str:
+    """Format a file size in bytes as a human-readable string.
+
+    :param size: The size in bytes.
+    :param binary: If True, use binary (IEC) units (KiB, MiB, etc.).
+                   If False, use decimal (SI) units (kB, MB, etc.).
+    :return: A human-readable string representation of the size.
+    """
+    if size < 0:
+        raise ValueError("Size must be non-negative")
+
+    if binary:
+        units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"]
+        base = 1024
+    else:
+        units = ["B", "kB", "MB", "GB", "TB", "PB", "EB"]
+        base = 1000
+
+    if size < base:
+        return f"{size} {units[0]}"
+
+    exp = 0
+    value = float(size)
+    while value >= base and exp < len(units) - 1:
+        value /= base
+

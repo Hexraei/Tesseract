@@ -1,0 +1,15 @@
+{
+  "anchors": [
+    "format_filename"
+  ],
+  "category": "parameter_type",
+  "files": [
+    "src/click/utils.py"
+  ],
+  "id": "format_file_size",
+  "new_symbols": [
+    "format_file_size"
+  ],
+  "summary": "Add a new utility function `format_file_size(bytes: int) -> str` that converts a byte count into a human-readable string (e.g., '1.2 MB'). Useful for command output and parameter type formatters.",
+  "title": "Human-readable file size formatting"
+}

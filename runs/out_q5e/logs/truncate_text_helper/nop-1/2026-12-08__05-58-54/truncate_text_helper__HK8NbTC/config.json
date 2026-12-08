@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "runs/out_q5e/tasks/truncate_text_helper"
+    },
+    "trial_name": "truncate_text_helper__HK8NbTC",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5e/logs/truncate_text_helper/nop-1/2026-12-08__05-58-54",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "02c9d986-93d0-4d0c-aa25-bc73ea02cc3f"
+}

@@ -1,0 +1,5 @@
+site-packages: /usr/local/lib/python3.12/site-packages
+patched /usr/local/lib/python3.12/site-packages/_pytest/pathlib.py
+import_path ok: True
+stub ok: True
+done

@@ -19,7 +19,7 @@ TEST_SH = """#!/bin/bash
 mkdir -p /logs/verifier
 cd /app
 cp /tests/test_feature_*.py tests/
-python /tests/run_tests.py
+python -S /tests/run_tests.py
 """
 
 SOLVE_SH = """#!/bin/bash
@@ -69,6 +69,7 @@ def package(item, sha, p2p):
     write(d / "tests" / "test.sh", TEST_SH)
     write(d / "tests" / f"test_feature_{tid}.py", gen["test_file"])
     shutil.copy(Path(__file__).parent / "run_tests.py", d / "tests" / "run_tests.py")
+    shutil.copytree(Path(__file__).parent / "vendor", d / "tests" / "vendor", dirs_exist_ok=True)   # pytest wheels, see run_tests.py
     write_json(d / "tests" / "fail_to_pass.json", chk["fail_to_pass"])
     write_json(d / "tests" / "pass_to_pass.json", p2p)
     for f in ("solution/solve.sh", "tests/test.sh"):

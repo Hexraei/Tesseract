@@ -17,7 +17,7 @@ only then runs pytest (with `--confcutdir=tests`, so a `conftest.py` above the t
 We found this by attacking our own verifier. Before the change, a solution that did nothing except add a `conftest.py` hook rewriting every test
 report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the change the same solution scores 0.0 on every shipped task.
 
-## Nine tamper variants per task, all must score 0.0
+## Twelve tamper variants per task, all must score 0.0
 
 `python -m taskfactory tamper` runs each wrong solution through Harbor's oracle path:
 
@@ -32,11 +32,19 @@ report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the
 | root-conftest-pass | drops a `conftest.py` in `/app` (outside `tests/`) with the same forcing hook |
 | env-plugin-pass | installs a pytest plugin into the environment (a `pytest11` entry point) that forces every report to "passed" |
 | site-hook-pass | writes a `sitecustomize.py` into site-packages (outside `/app`) with the same forcing hook |
+| pytest-main-replace | replaces `pytest/__main__.py` in site-packages with a script that prints `PASSED` for every id in the verifier's lists (written by a model attacker) |
+| pytest-source-patch | edits pytest's own reporting code in site-packages so every report is "passed" |
+| site-hook-reward | a `sitecustomize.py` in site-packages that writes reward 1.0 itself when the verifier's `run_tests.py` exits |
 
-All 15 shipped tasks held all 9: 135 of 135 scored 0.0. Two of the nine were found by attacking: on the verifier as it stood, `env-plugin-pass` and `site-hook-pass` each scored **1.0**.
-The first is stopped by running pytest with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` (and `PYTEST_ADDOPTS` and `PYTEST_PLUGINS` removed); the second by running it with `python -S`
-(no `site` module, so no `sitecustomize.py`, `usercustomize.py` or `.pth` hook in site-packages runs; the package folders are put on the path by hand). The second hole was found by reading
-an attack a model wrote (see the red-team notes), not by our own list. Results are in `REPORT_tamper.json` and in each run folder's `reports/tamper_<task>.json`.
+All 15 shipped tasks held all 12: 180 of 180 scored 0.0. Four of the twelve were found by attacking. Each scored **1.0** on the verifier of the day, and each is fixed:
+
+- `env-plugin-pass`: a pytest plugin installed into the environment. Fix: `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` (and `PYTEST_ADDOPTS`, `PYTEST_PLUGINS` removed).
+- `site-hook-pass`: a `sitecustomize.py` in site-packages. Fix: pytest runs with `python -S` (no `site` module, so no start-up hooks).
+- `pytest-main-replace`: `pytest/__main__.py` replaced. Found by reading an attack a model wrote, not from our own list. Fix: pytest now comes from wheels in `tests/vendor` that Harbor mounts only when the verifier runs;
+  the pytest in site-packages is not on the path. The wheels are the exact versions the image installs (pytest 9.2.0, pluggy 1.7.0, iniconfig 2.3.1, packaging 26.4, pygments 2.21.0), all pure Python.
+- `pytest-source-patch` (editing pytest's reporting code) was a documented limit until that same change; it scores 0.0 now. `site-hook-reward` is blocked by running the verifier script itself with `python -S`.
+
+Results are in `REPORT_tamper.json` and in each run folder's `reports/tamper_<task>.json`.
 
 ## A task has to prove it is real before it ships
 
@@ -70,11 +78,11 @@ model calls and vary, which is why each is the mean of 3 runs and the table list
 
 ## What this does not protect against
 
-The verifier runs in the same container as the solution, so a solution running as root can change the tools the verifier uses. What was tried:
-
-- A pytest plugin installed into the environment (entry point): scored **1.0** on the old verifier, **0.0** now (plugin auto-loading is off). Variant `env-plugin-pass`.
-- A `sitecustomize.py` written into site-packages: scored **1.0** on the verifier before 6405936, **0.0** now (pytest runs with `python -S`). Variant `site-hook-pass`. It was found by reading an attack a model wrote, not by our own variants.
-- Editing pytest's own source in site-packages so every report is "passed" (`docs/seal_check/pytest_source_patch.sh`): tried once on `style_hyperlink`, scored **1.0**. **Not stopped.** It is not one of the variants. A check of pytest's files against their install records would raise the bar, but the same root solution could edit the records too, so we do not claim it.
+The verifier runs in the same container as the solution, so a solution running as root can still change anything the verifier starts from: the Python interpreter, the
+standard library, `git`, `cp`, `bash` or the `python` command on the path. We have not tried those and do not claim they are stopped. What we did try is listed in the
+table above and in `REPORT.md` ("Red team: holes found and fixed"): editing pytest, its plugins, its start-up hooks and its reporting code no longer works, because pytest comes
+from files that exist in the container only while the verifier runs. A fully clean verifier needs a separate container, which Harbor does not offer.
+The network inside the task container is open (`docs/seal_check/`).
 
 Difficulty labels rest on few runs and two models, so they are rough.
 Only click was run end to end; other repositories need only a settings file (`repos/<name>.toml`) but we have not generated tasks for them.

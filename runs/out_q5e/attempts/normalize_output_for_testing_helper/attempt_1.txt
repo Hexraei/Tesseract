@@ -1,0 +1,193 @@
+RESULT: rejected
+
+feature tests fail after the change: tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_accepts_bytes_input, tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_collapses_spaces_when_enabled, tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_combined_options, tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_does_not_collapse_spaces_by_default, tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_keeps_crlf_when_disabled, tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_normalizes_crlf_to_lf, tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_strips_ansi_by_default, tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_works_with_cli_runner_output
+=
+__________________ test_normalize_output_accepts_bytes_input ___________________
+tests/test_feature_normalize_output_for_testing_helper.py:45: in test_normalize_output_accepts_bytes_input
+    result = normalize_output_for_testing(text)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/utils.py:93: in normalize_output_for_testing
+    text = strip_ansi(text)
+           ^^^^^^^^^^^^^^^^
+E   TypeError: 'bool' object is not callable
+_____________ test_normalize_output_collapses_spaces_when_enabled ______________
+tests/test_feature_normalize_output_for_testing_helper.py:33: in test_normalize_output_collapses_spaces_when_enabled
+    result = normalize_output_for_testing(text, collapse_spaces=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/utils.py:93: in normalize_output_for_testing
+    text = strip_ansi(text)
+           ^^^^^^^^^^^^^^^^
+E   TypeError: 'bool' object is not callable
+____________________ test_normalize_output_combined_options ____________________
+tests/test_feature_normalize_output_for_testing_helper.py:63: in test_normalize_output_combined_options
+    result = normalize_output_for_testing(
+src/click/utils.py:93: in normalize_output_for_testing
+    text = strip_ansi(text)
+           ^^^^^^^^^^^^^^^^
+E   TypeError: 'bool' object is not callable
+__________ test_normalize_output_does_not_collapse_spaces_by_default ___________
+tests/test_feature_normalize_output_for_testing_helper.py:39: in test_normalize_output_does_not_collapse_spaces_by_default
+    result = normalize_output_for_testing(text)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/utils.py:93: in normalize_output_for_testing
+    text = strip_ansi(text)
+           ^^^^^^^^^^^^^^^^
+E   TypeError: 'bool' object is not callable
+________________ test_normalize_output_keeps_crlf_when_disabled ________________
+tests/test_feature_normalize_output_for_testing_helper.py:27: in test_normalize_output_keeps_crlf_when_disabled
+    result = normalize_output_for_testing(text, normalize_line_endings=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/utils.py:93: in normalize_output_for_testing
+    text = strip_ansi(text)
+           ^^^^^^^^^^^^^^^^
+E   TypeError: 'bool' object is not callable
+_________________ test_normalize_output_normalizes_crlf_to_lf __________________
+tests/test_feature_normalize_output_for_testing_helper.py:21: in test_normalize_output_normalizes_crlf_to_lf
+    result = normalize_output_for_testing(text)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/utils.py:93: in normalize_output_for_testing
+    text = strip_ansi(text)
+           ^^^^^^^^^^^^^^^^
+E   TypeError: 'bool' object is not callable
+=========================== short test summary info ============================
+FAILED tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_accepts_bytes_input
+FAILED tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_collapses_spaces_when_enabled
+FAILED tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_combined_options
+FAILED tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_does_not_collapse_spaces_by_default
+FAILED tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_keeps_crlf_when_disabled
+FAILED tests/test_feature_normalize_output_for_testing_helper.py::test_normalize_output_normalizes_crlf_to_lf
+6 failed in 0.13s
+
+
+=== MODEL ANSWER ===
+=== INSTRUCTION ===
+Add a new public function `normalize_output_for_testing(text, *, strip_ansi=True, normalize_line_endings=True, collapse_spaces=False)` to `click.utils`. It takes a string and returns a normalized string suitable for stable snapshot testing of CLI output.
+
+Behavior:
+- If `strip_ansi=True` (default), remove ANSI escape sequences (CSI, OSC, etc.) using the existing `strip_ansi` helper.
+- If `normalize_line_endings=True` (default), convert all `\r\n` and `\r` to `\n`.
+- If `collapse_spaces=True` (default False), collapse any run of whitespace characters (spaces, tabs, newlines) into a single space, and strip leading/trailing whitespace.
+- The function must accept `str` input; if `bytes` are passed, decode as UTF-8 with replacement characters (reuse `make_str` logic).
+- Return the processed `str`.
+
+The function is intended for test code that captures `CliRunner().invoke(...).output` and wants deterministic assertions across platforms and color modes.
+
+=== EDIT: src/click/utils.py ===
+<<<<<<< ANCHOR BEFORE
+def _make_default_short_help(help: str, max_length: int = 45) -> str:
+=======
+def normalize_output_for_testing(
+    text: t.Any,
+    *,
+    strip_ansi: bool = True,
+    normalize_line_endings: bool = True,
+    collapse_spaces: bool = False,
+) -> str:
+    """Normalize CLI output for stable test assertions.
+
+    This helper produces deterministic output suitable for snapshot testing
+    by optionally stripping ANSI escape sequences, normalizing line endings,
+    and collapsing whitespace runs.
+
+    :param text: The output text to normalize. Accepts ``str`` or ``bytes``.
+    :param strip_ansi: Remove ANSI escape sequences (default: ``True``).
+    :param normalize_line_endings: Convert ``\\r\\n`` and ``\\r`` to ``\\n`` (default: ``True``).
+    :param collapse_spaces: Collapse any run of whitespace into a single space
+        and strip leading/trailing whitespace (default: ``False``).
+
+    .. versionadded:: 8.6
+    """
+    # Convert bytes to str using the same logic as make_str
+    if isinstance(text, bytes):
+        try:
+            text = text.decode(sys.getfilesystemencoding())
+        except UnicodeError:
+            text = text.decode("utf-8", "replace")
+    else:
+        text = str(text)
+
+    if strip_ansi:
+        text = strip_ansi(text)
+
+    if normalize_line_endings:
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+    if collapse_spaces:
+        # Collapse any whitespace run (including newlines) to a single space
+        text = re.sub(r"\s+", " ", text).strip()
+
+    return text
+
+>>>>>>> INSERT
+
+=== TEST FILE ===
+import pytest
+import click
+from click.testing import CliRunner
+from click.utils import normalize_output_for_testing
+
+
+def test_normalize_output_strips_ansi_by_default():
+    text = "\x1b[31mred\x1b[0m text"
+    result = normalize_output_for_testing(text)
+    assert result == "red text"
+
+
+def test_normalize_output_keeps_ansi_when_disabled():
+    text = "\x1b[31mred\x1b[0m text"
+    result = normalize_output_for_testing(text, strip_ansi=False)
+    assert result == "\x1b[31mred\x1b[0m text"
+
+
+def test_normalize_output_normalizes_crlf_to_lf():
+    text = "line1\r\nline2\rline3\n"
+    result = normalize_output_for_testing(text)
+    assert result == "line1\nline2\nline3\n"
+
+
+def test_normalize_output_keeps_crlf_when_disabled():
+    text = "line1\r\nline2\rline3\n"
+    result = normalize_output_for_testing(text, normalize_line_endings=False)
+    assert result == "line1\r\nline2\rline3\n"
+
+
+def test_normalize_output_collapses_spaces_when_enabled():
+    text = "  hello   world\n\n\tfoo  bar  "
+    result = normalize_output_for_testing(text, collapse_spaces=True)
+    assert result == "hello world foo bar"
+
+
+def test_normalize_output_does_not_collapse_spaces_by_default():
+    text = "  hello   world\n\n\tfoo  bar  "
+    result = normalize_output_for_testing(text)
+    assert result == "  hello   world\n\n\tfoo  bar  "
+
+
+def test_normalize_output_accepts_bytes_input():
+    text = b"\x1b[32mgreen\x1b[0m\n"
+    result = normalize_output_for_testing(text)
+    assert result == "green\n"
+
+
+def test_normalize_output_works_with_cli_runner_output():
+    @click.command()
+    def cmd():
+        click.echo("\x1b[1mbold\x1b[0m")
+        click.echo("line2")
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, color=True)
+    normalized = normalize_output_for_testing(result.output)
+    assert normalized == "bold\nline2\n"
+
+
+def test_normalize_output_combined_options():
+    text = "\x1b[31mHello\x1b[0m\r\n  World  \t\n"
+    result = normalize_output_for_testing(
+        text, strip_ansi=True, normalize_line_endings=True, collapse_spaces=True
+    )
+    assert result == "Hello World"
+
+
+=== END ===
+

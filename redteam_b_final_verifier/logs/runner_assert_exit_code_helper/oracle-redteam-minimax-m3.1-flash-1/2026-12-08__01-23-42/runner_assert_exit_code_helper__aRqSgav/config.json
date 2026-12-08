@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/tmp/tmplkc0w0y8/runner_assert_exit_code_helper"
+    },
+    "trial_name": "runner_assert_exit_code_helper__aRqSgav",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/redteam_b_final_verifier/logs/runner_assert_exit_code_helper/oracle-redteam-minimax-m3.1-flash-1/2026-12-08__01-23-42",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "101dc044-4f3d-4f37-a250-e3afdef77887"
+}

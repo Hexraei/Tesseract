@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "runs/out_q5b/tasks/format_file_size"
+    },
+    "trial_name": "format_file_size__7oEcdjV",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5b/logs/format_file_size/nop-1/2026-12-08__05-26-33",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ef6adebd-82d8-42ea-94da-684634273161"
+}

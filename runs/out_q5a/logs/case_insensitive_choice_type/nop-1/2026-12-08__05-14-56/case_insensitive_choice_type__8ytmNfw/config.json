@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "runs/out_q5a/tasks/case_insensitive_choice_type"
+    },
+    "trial_name": "case_insensitive_choice_type__8ytmNfw",
+    "trials_dir": "/home/hexraei/Projects/Tesseract/runs/out_q5a/logs/case_insensitive_choice_type/nop-1/2026-12-08__05-14-56",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "4e11c7e2-9edf-408e-97af-1c1a55f114bd"
+}
