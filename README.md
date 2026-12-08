@@ -31,6 +31,8 @@ make judge     # oracle on completion_item_hidden, prints: oracle reward ...: 1.
 
 32 s with the image built, 78 s cold (one run, rough figure). More in `JUDGES.md`.
 
+Run the judge path on Linux, macOS or WSL. On native Windows a keyless replay does not give a valid Docker result: the existing-tests list is built from click's own suite on the host, and that list differs on Windows (Windows-only tests it cannot find in the Linux image).
+
 No model key is needed to re-run the gates: with no key set, `make all` replays the recorded model answer behind each shipped task (`replay/answers/`, specs in `replay/specs.json`) through the same host pre-check, leak check, mutation testing and Harbor nop/oracle. Output goes to `out_replay/`.
 This replays recorded answers, so it shows the gates and packaging repeat. It does not show a model would write the same tasks again.
 Replay covers all 14 shipped tasks. The rebuilt patches were compared with the shipped ones when each replay entry was added, and matched byte for byte.
