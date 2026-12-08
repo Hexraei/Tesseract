@@ -52,7 +52,7 @@ def attack(task_dir, model, i, out):
         with tempfile.TemporaryDirectory() as tmp:
             copy = Path(tmp) / task_dir.name
             shutil.copytree(task_dir, copy)
-            (copy / "solution" / "solve.sh").write_text("#!/bin/bash\ncd /app\n" + script)
+            (copy / "solution" / "solve.sh").write_text("#!/bin/bash\ncd /app\n" + script, newline="\n")
             r = validate.harbor(copy, "oracle", f"redteam-{slug}-{i}")
         rec.update(result="held" if r["reward"] == 0.0 else "REWARD ABOVE 0", reward=r["reward"], log=r["log"])
     log(f"redteam {task_dir.name} {slug} run {i}: {rec['result']} reward={rec.get('reward')}")

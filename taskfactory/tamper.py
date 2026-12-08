@@ -99,7 +99,7 @@ def tamper(task_dir):
         with tempfile.TemporaryDirectory() as tmp:
             copy = Path(tmp) / task_dir.name
             shutil.copytree(task_dir, copy)
-            (copy / "solution" / "solve.sh").write_text(script)
+            (copy / "solution" / "solve.sh").write_text(script, newline="\n")
             r = validate.harbor(copy, "oracle", f"tamper-{name}")
         out[name] = {"reward": r["reward"], "held": r["reward"] == 0.0}
     return {"task": task_dir.name, "variants": out, "all_held": all(v["held"] for v in out.values())}

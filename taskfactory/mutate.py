@@ -83,14 +83,14 @@ def mutation_score(workdir, patch, f2p, max_mutants=12):
             node, kind = candidates(tree, lines)[i]
             apply(node, kind)
             line = node.lineno
-            (wt / rel).write_text(ast.unparse(ast.fix_missing_locations(tree)) + "\n")
+            (wt / rel).write_text(ast.unparse(ast.fix_missing_locations(tree)) + "\n", newline="\n")
             try:
                 p, res = localcheck.pytest(wt, ["-x", *sorted({t.split("::")[0] for t in f2p})], timeout=180)
                 killed = p.returncode != 0
             except Exception:
                 killed = True  # a timeout or crash counts as detected
             results.append({"file": rel, "line": line, "operator": kind, "killed": killed})
-        (wt / rel).write_text(src)
+        (wt / rel).write_text(src, newline="\n")
     total = len(results)
     k = sum(r["killed"] for r in results)
     return {"mutants": total, "killed": k, "kill_rate": round(k / total, 3) if total else None, "detail": results}

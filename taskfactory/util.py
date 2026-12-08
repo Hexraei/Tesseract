@@ -1,8 +1,14 @@
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+# On Windows, git defaults to core.autocrlf=true, which turns every checked-out file and generated patch into CRLF;
+# the task images are Linux, so a CRLF solution.patch cannot be applied. Default it off for every git call we make.
+if os.name == "nt" and "GIT_CONFIG_COUNT" not in os.environ:
+    os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.autocrlf", GIT_CONFIG_VALUE_0="false")
 
 # On Windows a child process started from a process without a console opens its own console window.
 # CREATE_NO_WINDOW keeps every git, pytest, docker and harbor call hidden. It is 0 (no effect) elsewhere.
@@ -23,7 +29,7 @@ def log(msg):
 def write(path, text):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def read_json(path):

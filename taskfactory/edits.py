@@ -112,17 +112,17 @@ def apply_edits(root, edits):
         f = Path(root) / path
         src = f.read_text()
         if len(edit) == 4 and edit[3] == "FUNCTION":
-            f.write_text(_replace_function(src, search, edit[2]))
+            f.write_text(_replace_function(src, search, edit[2]), newline="\n")
             continue
         if len(edit) == 4:      # anchor edit: the anchor is one whole line that must occur exactly once
             n = src.split("\n").count(search)
             if n != 1:
                 raise ValueError(f"SEARCH block must match exactly once in {path} (matched {n})"
                                  + (_closest(src, search) if n == 0 else ""))
-            f.write_text(_anchor(src, search, edit[2], edit[3]))
+            f.write_text(_anchor(src, search, edit[2], edit[3]), newline="\n")
             continue
         replace = edit[2]
         if src.count(search) != 1:
             raise ValueError(f"SEARCH block must match exactly once in {path} (matched {src.count(search)})"
                              + (_closest(src, search) if src.count(search) == 0 else ""))
-        f.write_text(src.replace(search, replace))
+        f.write_text(src.replace(search, replace), newline="\n")
