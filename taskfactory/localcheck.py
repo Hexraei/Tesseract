@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import config
-from .util import run, write
+from .util import NO_WINDOW, run, write
 
 PY = os.environ.get("TF_PYTHON", sys.executable)
 GIT = ["git", "-c", "user.name=tf", "-c", "user.email=tf@example.invalid"]
@@ -35,7 +35,7 @@ def fresh_tree(clone, name):
         shutil.rmtree(wt, onexc=_force_remove)
     wt.mkdir(parents=True)
     import subprocess
-    subprocess.run(["tar", "-x", "-C", str(wt)], input=run_bytes(clone), check=True)
+    subprocess.run(["tar", "-x", "-C", str(wt)], input=run_bytes(clone), check=True, creationflags=NO_WINDOW)
     run(GIT + ["init", "-q"], cwd=wt, check=True)
     run(GIT + ["add", "-A"], cwd=wt, check=True)
     run(GIT + ["commit", "-qm", "base"], cwd=wt, check=True)
@@ -44,7 +44,8 @@ def fresh_tree(clone, name):
 
 def run_bytes(clone):
     import subprocess
-    return subprocess.run(["git", "archive", config.BASE_TAG], cwd=clone, capture_output=True, check=True).stdout
+    return subprocess.run(["git", "archive", config.BASE_TAG], cwd=clone, capture_output=True, check=True,
+                          creationflags=NO_WINDOW).stdout
 
 
 def pytest(wt, args, timeout=600):

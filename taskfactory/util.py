@@ -4,9 +4,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# On Windows a child process started from a process without a console opens its own console window.
+# CREATE_NO_WINDOW keeps every git, pytest, docker and harbor call hidden. It is 0 (no effect) elsewhere.
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 
 def run(cmd, cwd=None, env=None, timeout=900, check=False):
-    p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+    p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout, creationflags=NO_WINDOW)
     if check and p.returncode:
         raise RuntimeError(f"{' '.join(map(str, cmd))} failed:\n{p.stdout}\n{p.stderr}")
     return p
