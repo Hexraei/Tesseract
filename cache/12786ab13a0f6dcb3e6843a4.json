@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "minimaxai/minimax-m3.1-flash",
+ "tag": "solve:weak:split_option_args_helper:0:1",
+ "text": "=== EDIT: src/click/utils.py ===\n<<<<<<< ANCHOR BEFORE\ndef _posixify(name: str) -> str:\n=======\ndef split_option_args(args: cabc.Iterable[str]) -> list[str]:\n    \"\"\"Split ``--opt=value`` and ``-o=value`` tokens into separate tokens.\n\n    Tokens that do not match the ``--name=value`` or ``-o=value`` patterns\n    are left unchanged. Only the first ``=`` is treated as the separator,\n    so any additional ``=`` characters remain part of the value.\n\n    :param args: An iterable of command-line tokens.\n    :return: A list of the resulting tokens.\n    \"\"\"\n    result: list[str] = []\n\n    for arg in args:\n        if arg.startswith(\"--\"):\n            name, sep, value = arg.partition(\"=\")\n            if sep and len(name) > 2:\n                result.append(name)\n                result.append(value)\n                continue\n        elif arg.startswith(\"-\") and len(arg) > 2:\n            name, sep, value = arg.partition(\"=\")\n            if sep and len(name) == 2:\n                result.append(name)\n                result.append(value)\n                continue\n\n        result.append(arg)\n\n    return result\n\n\n>>>>>>> INSERT\n"
+}

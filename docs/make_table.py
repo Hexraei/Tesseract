@@ -5,7 +5,7 @@ from pathlib import Path
 
 TASKS = [("out", "dynamic_shell_completion"), ("runs/out_b", "typed_context_object"), ("runs/out_v", "enum_param_type"),
          ("runs/out_mv2", "completion_item_hidden"), ("runs/out_chs", "custom_help_sections"),
-         ("runs/out_c5b", "runner_assert_exit_code_helper"), ("runs/out_q2", "style_hyperlink"), ("runs/out_q3", "option_aliases"), ("runs/out_q3", "regex_param_type"), ("runs/out_q4e", "help_options_ordering"), ("runs/out_q5b", "format_file_size"), ("runs/out_q5a", "deprecated_command_decorator"), ("runs/out_q5a", "hinted_click_exception"), ("runs/out_q5a", "case_insensitive_choice_type"), ("runs/out_q5d", "option_default_factory")]
+         ("runs/out_c5b", "runner_assert_exit_code_helper"), ("runs/out_q2", "style_hyperlink"), ("runs/out_q3", "option_aliases"), ("runs/out_q3", "regex_param_type"), ("runs/out_q4e", "help_options_ordering"), ("runs/out_q5b", "format_file_size"), ("runs/out_q5a", "deprecated_command_decorator"), ("runs/out_q5a", "hinted_click_exception"), ("runs/out_q5a", "case_insensitive_choice_type"), ("runs/out_q5d", "option_default_factory"), ("runs/out_q5e", "get_cache_dir_helper"), ("runs/out_q5e", "normalize_output_for_testing_helper"), ("runs/out_q5e", "split_option_args_helper"), ("runs/out_q5e", "truncate_text_helper")]
 
 
 def load(path):

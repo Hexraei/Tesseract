@@ -1,0 +1,6 @@
+{
+ "provider": "openai",
+ "model": "minimaxai/minimax-m3.1-flash",
+ "tag": "solve:weak:normalize_output_for_testing_helper:0:1",
+ "text": "=== EDIT: src/click/utils.py ===\n<<<<<<< ANCHOR AFTER\ndef make_str(value: t.Any) -> str:\n=======\ndef normalize_output_for_testing(\n    text: str | bytes,\n    *,\n    strip_ansi: bool = True,\n    normalize_line_endings: bool = True,\n    collapse_spaces: bool = False,\n) -> str:\n    \"\"\"Normalize CLI output for stable snapshot testing.\n\n    :param text: The text to normalize. ``bytes`` are decoded using\n        :func:`make_str`.\n    :param strip_ansi: Remove ANSI escape sequences.\n    :param normalize_line_endings: Convert ``\\\\r\\\\n`` and ``\\\\r`` to ``\\\\n``.\n    :param collapse_spaces: Collapse runs of whitespace into a single\n        space and strip leading and trailing whitespace.\n\n    .. versionadded:: 8.5.0\n    \"\"\"\n    result = make_str(text)\n\n    if strip_ansi:\n        result = globals()[\"strip_ansi\"](result)\n\n    if normalize_line_endings:\n        result = result.replace(\"\\r\\n\", \"\\n\").replace(\"\\r\", \"\\n\")\n\n    if collapse_spaces:\n        result = \" \".join(result.split())\n\n    return result\n\n\n>>>>>>> INSERT\n"
+}

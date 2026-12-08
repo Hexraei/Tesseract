@@ -8,16 +8,19 @@ A task counts only if it passes **every** gate: host pre-check (feature tests fa
 
 
 
+
+
+
 ## Counts
 
-- Validated, all gates pass: **15**
-- Passed Harbor but rejected by our own gates, not counted: **14** distinct task(s)
+- Validated, all gates pass: **19**
+- Passed Harbor but rejected by our own gates, not counted: **10** distinct task(s)
 - Dropped, no candidate passed: **42**
 - Distinct candidate ids tried by the factory: **71** (the same idea sometimes came back under another id, so this overstates distinct ideas)
-- Recorded model calls in `cache/`: 685 (425 generation, 215 solver, 17 proposal, 26 red team)
+- Recorded model calls in `cache/`: 740 (425 generation, 256 solver, 17 proposal, 40 red team)
 
 Mutation scores below are the ones each run recorded. Statement deletion was added to the mutation operators after the first six tasks; those six were re-scored with it
-and all stay at or above 0.80 (see "Mutation re-score"). Tasks 7 to 15 were generated after that and are scored with it from the start.
+and all stay at or above 0.80 (see "Mutation re-score"). Tasks 7 to 19 were generated after that and are scored with it from the start.
 
 ## Validated tasks
 
@@ -38,9 +41,13 @@ and all stay at or above 0.80 (see "Mutation re-score"). Tasks 7 to 15 were gene
 | hinted_click_exception | help_formatting | 8 | 5/5 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5a/tasks/hinted_click_exception` |
 | case_insensitive_choice_type | parameter_type | 8 | 10/12 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5a/tasks/case_insensitive_choice_type` |
 | option_default_factory | option_behavior | 8 | 3/3 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5d/tasks/option_default_factory` |
+| get_cache_dir_helper | context_feature | 9 | 12/12 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5e/tasks/get_cache_dir_helper` |
+| normalize_output_for_testing_helper | testing_utils | 9 | 10/12 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5e/tasks/normalize_output_for_testing_helper` |
+| split_option_args_helper | option_behavior | 13 | 12/12 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5e/tasks/split_option_args_helper` |
+| truncate_text_helper | help_formatting | 8 | 11/12 | 0.0 | 1.0, 1.0, 1.0 | nemotron-3-ultra-550b-a55b | `runs/out_q5e/tasks/truncate_text_helper` |
 
 Variation across the validated tasks (pipeline's own score, `checks.variation`: distance on files touched, category, new identifiers and test-name words; pass mark 0.5):
-minimum pair distance **0.593**, mean **0.933**, **8** distinct categories. Closest pairs: option_aliases vs option_default_factory 0.593; dynamic_shell_completion vs completion_item_hidden 0.6; enum_param_type vs regex_param_type 0.602; custom_help_sections vs help_options_ordering 0.61; enum_param_type vs case_insensitive_choice_type 0.7.
+minimum pair distance **0.593**, mean **0.928**, **8** distinct categories. Closest pairs: option_aliases vs option_default_factory 0.593; dynamic_shell_completion vs completion_item_hidden 0.6; enum_param_type vs regex_param_type 0.602; custom_help_sections vs help_options_ordering 0.61; enum_param_type vs case_insensitive_choice_type 0.7.
 Reproduce with `python3 docs/variation_check.py <task dir>` (each candidate against every shipped task).
 
 ## Clarity, difficulty and tamper results
@@ -62,13 +69,17 @@ Reproduce with `python3 docs/variation_check.py <task dir>` (each candidate agai
 | hinted_click_exception | help formatting | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.92 (n=3) | 0.00 (n=3) | hard | 12/12 |
 | case_insensitive_choice_type | parameter type | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.12 (n=3) | 0.21 (n=3) | hard | 12/12 |
 | option_default_factory | option behavior | 3/3 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 12/12 |
+| get_cache_dir_helper | context feature | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.22 (n=3) | 0.00 (n=3) | hard | 12/12 |
+| normalize_output_for_testing_helper | testing utils | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 (n=3) | 0.00 (n=3) | easy | 12/12 |
+| split_option_args_helper | option behavior | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 (n=3) | 0.33 (n=3) | easy | 12/12 |
+| truncate_text_helper | help formatting | 11/12 | 0.0 | 1.0, 1.0, 1.0 | 0.29 (n=3) | 0.00 (n=3) | hard | 12/12 |
 
 Weak solver = minimax-m3.1-flash, strong = nemotron-3-ultra; mean reward over 3 runs each (n=3), each seeing only `instruction.md` and a source
 excerpt. Tag: weak passes half the runs = easy; else strong passes half = medium; else hard. Three runs is a small sample. Some 0.0 runs are solver
 slips (edits that did not apply, or click left unable to import; see `notes` in each report card), so a 0.0 does not always mean an unclear
 instruction; `runner_assert_exit_code_helper` fails mostly on edit format. `option_aliases`: all three weak runs broke the `test_abort_interrupt` tests (counted as regressions).
 Tamper: twelve wrong solutions per task (empty, package-breaking, test-rewriting, a forcing conftest hook, forged PASSED output, a sitecustomize hook, a root-level conftest hook,
-a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a hook that writes the reward file); all 180 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
+a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a hook that writes the reward file); all 228 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
 `option_default_factory` has only 3 mutants (3 of 3 caught): a small sample, so its 100% kill rate says little.
 
 ## Passed Harbor, rejected by our own gates (not counted)
@@ -81,16 +92,12 @@ a pytest plugin installed into the environment, a sitecustomize hook written int
 | completion_item_description | runs/out_q3 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 8/8 | variation: distance 0.444 to completion_item_hidden, under 0.5 |
 | completion_item_descriptions | runs/out_q4f | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 6/6 | variation: distance 0.458 to completion_item_hidden, under 0.5 |
 | confirm_custom_choices_parameter | runs/out_q5e | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 6/12 | mutation 6/12 = 0.50, under 0.70 |
-| get_cache_dir_helper | runs/out_q5e | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 12/12 | ? |
 | help_formatter_max_width | runs/out_n1 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 0/0 | patch too small: 0 mutants, kill rate not measurable |
 | help_formatter_max_width | runs/out_q | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 1/3 | mutation 1/3 = 0.33, under 0.70 |
 | help_formatter_max_width | runs/out_v | gemini-3.5-flash | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 2/4 | mutation 2/4 = 0.50, under 0.70 |
 | help_show_defaults | runs/out_q3 | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 10/12 | variation: distance 0.473 to custom_help_sections, under 0.5 |
 | help_width_envvar | runs/out_q4f | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 3/4 | variation: distance 0.485 to help_options_ordering, under 0.5 |
-| normalize_output_for_testing_helper | runs/out_q5e | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 10/12 | ? |
 | progressbar_show_elapsed | runs/out_q5b | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak FAIL, mutation 6/12 | leak check failed: copies 1 added code line(s) verbatim; mutation 6/12 = 0.50, under 0.70 |
-| split_option_args_helper | runs/out_q5e | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 12/12 | ? |
-| truncate_text_helper | runs/out_q5e | nemotron-3-ultra-550b-a55b | nop 0.0, oracle 1.0, 1.0, 1.0, leak pass, mutation 11/12 | ? |
 
 ## Mutation re-score with statement deletion added
 
@@ -113,6 +120,10 @@ Rates as recorded on the final packages (`taskfactory/mutate.py`, operator `drop
 | hinted_click_exception | 5/5 | 1.00 |
 | case_insensitive_choice_type | 10/12 | 0.83 |
 | option_default_factory | 3/3 | 1.00 |
+| get_cache_dir_helper | 12/12 | 1.00 |
+| normalize_output_for_testing_helper | 10/12 | 0.83 |
+| split_option_args_helper | 12/12 | 1.00 |
+| truncate_text_helper | 11/12 | 0.92 |
 
 ## Dropped candidates (rejected by the gates)
 
@@ -246,6 +257,10 @@ answers in `cache/` by the task name in each call's tag (earlier calls from befo
 | hinted_click_exception | 2 | 8 |
 | case_insensitive_choice_type | 4 | 8 |
 | option_default_factory | 4 | 12 |
+| get_cache_dir_helper | 3 | 11 |
+| normalize_output_for_testing_helper | 4 | 12 |
+| split_option_args_helper | 2 | 10 |
+| truncate_text_helper | 5 | 8 |
 
-Generation counts include attempts on that task that were repaired or retried with a different salt. Overall the cache holds 685 recorded calls: 425 generation, 215 solver, 17 proposal, 26 red team.
+Generation counts include attempts on that task that were repaired or retried with a different salt. Overall the cache holds 740 recorded calls: 425 generation, 256 solver, 17 proposal, 40 red team.
 Harbor validation, mutation testing and tamper runs call no model. Token counts were not recorded, so no dollar price is computed.
