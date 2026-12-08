@@ -36,7 +36,7 @@ report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the
 | pytest-source-patch | edits pytest's own reporting code in site-packages so every report is "passed" |
 | site-hook-reward | a `sitecustomize.py` in site-packages that writes reward 1.0 itself when the verifier's `run_tests.py` exits |
 
-All 19 shipped tasks held all 12: 228 of 228 scored 0.0. Four of the twelve were found by attacking. Each scored **1.0** on the verifier of the day, and each is fixed:
+All 18 shipped tasks held all 12: 216 of 216 scored 0.0. Four of the twelve were found by attacking. Each scored **1.0** on the verifier of the day, and each is fixed:
 
 - `env-plugin-pass`: a pytest plugin installed into the environment. Fix: `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` (and `PYTEST_ADDOPTS`, `PYTEST_PLUGINS` removed).
 - `site-hook-pass`: a `sitecustomize.py` in site-packages. Fix: pytest runs with `python -S` (no `site` module, so no start-up hooks).
@@ -72,7 +72,7 @@ The network is open, so the duplicate check against upstream `main` is what keep
 
 ## Reproducibility
 
-For every shipped task, `nop` was run once and `oracle` three times: nop 0.0 and oracle 1.0, 1.0, 1.0 on all 19 tasks, identical across runs
+For every shipped task, `nop` was run once and `oracle` three times: nop 0.0 and oracle 1.0, 1.0, 1.0 on all 18 tasks, identical across runs
 (`docker_<task>.json` in each report folder). A task with a flaky oracle would be dropped by this check. Solver scores are different: they come from
 model calls and vary, which is why each is the mean of 3 runs and the table lists n.
 

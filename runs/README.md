@@ -26,7 +26,6 @@ The command line and console log of each run are in `../run_logs/`.
 | get_cache_dir_helper | `runs/out_q5e/tasks/get_cache_dir_helper` |
 | normalize_output_for_testing_helper | `runs/out_q5e/tasks/normalize_output_for_testing_helper` |
 | split_option_args_helper | `runs/out_q5e/tasks/split_option_args_helper` |
-| truncate_text_helper | `runs/out_q5e/tasks/truncate_text_helper` |
 | deprecated_command_decorator | `runs/out_q5a/tasks/deprecated_command_decorator` |
 
 Every other folder here is a run whose candidates were dropped, or passed Harbor but failed one of our own gates; `../REPORT.md` lists each candidate with its reason.

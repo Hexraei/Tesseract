@@ -104,13 +104,14 @@ AI models used inside the pipeline, as recorded in the `model` field of every `c
   Free-tier quota ran out several times, so we rotated 6 keys from separate projects.
 - `minimaxai/minimax-m3.1-flash` on NVIDIA NIM, with reasoning turned off (`TF_REASONING_EFFORT=none`; with reasoning on it used the whole token budget thinking): proposes features, writes tasks and repairs.
 - Tried and not used for any result: `moonshotai/kimi-k3.1-pro` (NIM timeouts, aborted) and Groq `openai/gpt-oss-120b` (8000 tokens per minute is too small for our prompts).
-- Clarity solver and difficulty tag (`clarity.py`, `difficulty.py`): run on all 19 tasks with `python -m taskfactory measure` (results below).
+- Clarity solver and difficulty tag (`clarity.py`, `difficulty.py`): run on all 18 tasks with `python -m taskfactory measure` (results below).
 
 Rate limits (HTTP 429) are retried with backoff. Reasoning text is stripped from answers before parsing.
 
-Result: **19 generated tasks** pass every gate (leak check, mutation kill rate of at least 0.70, Harbor nop 0.0, oracle 1.0 three times, 12 of 12 tamper variants at 0.0):
-`Task`, `dynamic_shell_completion`, `typed_context_object`, `enum_param_type`, `completion_item_hidden`, `custom_help_sections`, `runner_assert_exit_code_helper`, `style_hyperlink`, `option_aliases`, `regex_param_type`, `help_options_ordering`, `format_file_size`, `deprecated_command_decorator`, `hinted_click_exception`, `case_insensitive_choice_type`, `option_default_factory`, `get_cache_dir_helper`, `normalize_output_for_testing_helper`, `split_option_args_helper`, `truncate_text_helper`. They cover 8 categories (variation: minimum pair distance 0.593, mean 0.928). Many other candidates were dropped by the gates; each one is listed with its reason in `REPORT.md`
-(10 passed Harbor but failed our own leak, mutation or variation gate; 42 more never passed). The validated packages sit in `out/tasks/` and `runs/out_*/tasks/`; `runs/README.md` maps every task to its folder, and `REPORT.md` lists every task with its path.
+Result: **18 generated tasks** pass every gate (leak check, mutation kill rate of at least 0.70, Harbor nop 0.0, oracle 1.0 three times, 12 of 12 tamper variants at 0.0):
+`Task`, `dynamic_shell_completion`, `typed_context_object`, `enum_param_type`, `completion_item_hidden`, `custom_help_sections`, `runner_assert_exit_code_helper`, `style_hyperlink`, `option_aliases`, `regex_param_type`, `help_options_ordering`, `format_file_size`, `deprecated_command_decorator`, `hinted_click_exception`, `case_insensitive_choice_type`, `option_default_factory`, `get_cache_dir_helper`, `normalize_output_for_testing_helper`, `split_option_args_helper`. They cover 8 categories (variation: minimum pair distance 0.593, mean 0.932). Many other candidates were dropped by the gates; each one is listed with its reason in `REPORT.md`
+(11 passed Harbor but failed our own leak, mutation, variation or clarity check; 42 more never passed). The validated packages sit in `out/tasks/` and `runs/out_*/tasks/`; `runs/README.md` maps every task to its folder, and `REPORT.md` lists every task with its path.
+One of the 11, `truncate_text_helper`, was dropped after a clarity review: its instruction does not tell the solver to import `unicodedata` inside the function, and a module-level import breaks click's own `test_light_imports`, so a solver following the text as written scores 0.0. We did not edit the task; the evidence stays in `runs/out_q5e`.
 
 ### Results per task
 
@@ -134,7 +135,6 @@ Result: **19 generated tasks** pass every gate (leak check, mutation kill rate o
 | get_cache_dir_helper | context feature | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.22 (n=3) | 0.00 (n=3) | hard | 12/12 |
 | normalize_output_for_testing_helper | testing utils | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 (n=3) | 0.00 (n=3) | easy | 12/12 |
 | split_option_args_helper | option behavior | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 (n=3) | 0.33 (n=3) | easy | 12/12 |
-| truncate_text_helper | help formatting | 11/12 | 0.0 | 1.0, 1.0, 1.0 | 0.29 (n=3) | 0.00 (n=3) | hard | 12/12 |
 
 ![Solve rates and tamper results](docs/results.svg)
 
@@ -162,7 +162,7 @@ Most of these zeros are empty answers, not wrong code: mistral often returned no
 (`typed_context_object`) it scored 0.83, above nemotron's 0.25 there. These two models do not give a clean extra tier, so the difficulty tags above still use minimax and nemotron only.
 
 Caveats, in short:
-- Three runs per model is a small sample; the tags are rough. Spread: four easy, two medium, thirteen hard. `option_default_factory` has only 3 mutants (3 of 3 caught), a small sample.
+- Three runs per model is a small sample; the tags are rough. Spread: four easy, two medium, twelve hard. `option_default_factory` has only 3 mutants (3 of 3 caught), a small sample.
 - The strong solver (nemotron-3-ultra) scores below the weak one on most tasks. The notes show why: it often writes edits across two files, and one block is not read or
   does not apply, which leaves click unable to import. That happens even after one repair round. So this mostly measures its edit format, not that it is worse at the task.
 - A 0.0 is not always "the instruction was unclear". Some solver runs wrote edits that did not apply, or left click unable to import
@@ -170,7 +170,7 @@ Caveats, in short:
   is 0.0 for both solvers and mostly fails on edit format, so its "hard" tag is the least trustworthy one.
 - Only two free models were usable; the others returned empty answers, errors or rate limits.
 - Tamper: 12 wrong solutions per task (empty, package-breaking, test-rewriting, a conftest hook forcing every test to pass, a conftest printing forged PASSED lines, a sitecustomize hook, a root-level conftest hook,
-  a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a hook that writes the reward file); all 228 scored 0.0 (design: `docs/DESIGN.md`).
+  a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a hook that writes the reward file); all 216 scored 0.0 (design: `docs/DESIGN.md`).
   Holes found by attacking, each scored 1.0 before its fix, all fixed in the verifier of every shipped task (details in `REPORT.md`, "Red team: holes found and fixed"): a forcing conftest, a pytest plugin in the environment,
   a sitecustomize in site-packages, and a replaced `pytest/__main__.py` (found by a model attacker). The verifier now runs pytest from wheels mounted only at verify time.
   What is still not stopped: a solution running as root can replace the Python interpreter or system tools themselves; see `docs/DESIGN.md`.

@@ -15,7 +15,8 @@ VAL = {t for _, t in TASKS}
 OLD_GEN = {"dynamic_shell_completion": "gemini-3.5-flash", "enum_param_type": "gemini-3.5-flash", "typed_context_object": "nemotron-3-ultra-550b-a55b",
            "completion_item_hidden": "minimax-m3.1-flash", "custom_help_sections": "minimax-m3.1-flash", "runner_assert_exit_code_helper": "minimax-m3.1-flash"}
 RUNMODEL = {"runs/out_n1": "nemotron-3-ultra-550b-a55b", "runs/out_q": "gemini-3.5-flash", "runs/out_v": "gemini-3.5-flash"}   # the three older runs of one task
-VARIATION_NOTE = {"completion_item_append_space": "variation: distance 0.429 to completion_item_hidden, under 0.5",
+VARIATION_NOTE = {"truncate_text_helper": "clarity: the instruction does not say the helper must import unicodedata inside the function; a module-level import breaks tests/test_imports.py::test_light_imports, so solvers that follow the instruction as written score 0.0 (weak 2 of 3 runs, strong 1 of 3)",
+                  "completion_item_append_space": "variation: distance 0.429 to completion_item_hidden, under 0.5",
                   "completion_item_description": "variation: distance 0.444 to completion_item_hidden, under 0.5",
                   "completion_item_descriptions": "variation: distance 0.458 to completion_item_hidden, under 0.5",
                   "help_show_defaults": "variation: distance 0.473 to custom_help_sections, under 0.5",
@@ -144,7 +145,7 @@ body("## Counts", f"""- Validated, all gates pass: **{len(VAL)}**
 - Recorded model calls in `cache/`: {sum(tot.values())} ({tot['generate']} generation, {tot['solve']} solver, {tot['propose']} proposal, {tot['redteam']} red team)
 
 Mutation scores below are the ones each run recorded. Statement deletion was added to the mutation operators after the first six tasks; those six were re-scored with it
-and all stay at or above 0.80 (see "Mutation re-score"). Tasks 7 to 19 were generated after that and are scored with it from the start.""")
+and all stay at or above 0.80 (see "Mutation re-score"). Tasks 7 to 18 were generated after that and are scored with it from the start.""")
 body("## Validated tasks", "\n".join(rows) + f"""
 
 Variation across the validated tasks (pipeline's own score, `checks.variation`: distance on files touched, category, new identifiers and test-name words; pass mark 0.5):
@@ -157,7 +158,7 @@ excerpt. Tag: weak passes half the runs = easy; else strong passes half = medium
 slips (edits that did not apply, or click left unable to import; see `notes` in each report card), so a 0.0 does not always mean an unclear
 instruction; `runner_assert_exit_code_helper` fails mostly on edit format. `option_aliases`: all three weak runs broke the `test_abort_interrupt` tests (counted as regressions).
 Tamper: twelve wrong solutions per task (empty, package-breaking, test-rewriting, a forcing conftest hook, forged PASSED output, a sitecustomize hook, a root-level conftest hook,
-a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a hook that writes the reward file); all 228 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
+a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a hook that writes the reward file); all 216 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
 `option_default_factory` has only 3 mutants (3 of 3 caught): a small sample, so its 100% kill rate says little.""")
 body("## Passed Harbor, rejected", "\n".join(fl))
 body("## Mutation re-score", "Rates as recorded on the final packages (`taskfactory/mutate.py`, operator `drop_call`: a call statement on an added line becomes a no-op).\n\n" + "\n".join(mut))
