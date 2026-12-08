@@ -1,0 +1,173 @@
+=== INSTRUCTION ===
+Add a new public function `split_option_args(args)` in `src/click/utils.py` that takes an iterable of command-line tokens and splits any `--opt=value` or `-o=value` forms into separate `('--opt', 'value')` or `('-o', 'value')` pairs, leaving other tokens unchanged.
+
+Behavior:
+- For each token in the input iterable:
+  - If the token matches `--<name>=<value>` (long option with equals), yield two tokens: `--<name>` and `<value>`
+  - If the token matches `-<single_char>=<value>` (short option with equals), yield two tokens: `-<single_char>` and `<value>`
+  - Otherwise, yield the token unchanged
+- The function returns a list of the resulting tokens.
+- Empty value after `=` is allowed (e.g., `--opt=` yields `('--opt', '')`).
+- Only the first `=` is treated as the separator; additional `=` characters remain in the value.
+- Short options combined without `=` (e.g., `-abc`) are NOT split; only the `-x=value` form is handled.
+- The function does not validate whether the option names are known to Click; it purely splits on the syntactic pattern.
+
+Example:
+```python
+split_option_args(['--name=John', '-o=output.txt', 'arg', '--flag'])
+# Returns ['--name', 'John', '-o', 'output.txt', 'arg', '--flag']
+```
+
+=== EDIT: src/click/utils.py ===
+<<<<<<< ANCHOR BEFORE
+def _make_default_short_help(help: str, max_length: int = 45) -> str:
+=======
+def split_option_args(args: t.Iterable[str]) -> list[str]:
+    """Split option strings with ``=`` into separate name/value pairs.
+
+    This mirrors Click's internal parsing logic for ``--opt=value`` and
+    ``-o=value`` forms. Tokens not matching these patterns are returned
+    unchanged.
+
+    :param args: An iterable of command-line argument strings.
+    :return: A new list with ``--opt=value`` split into ``('--opt', 'value')``
+        and ``-o=value`` split into ``('-o', 'value')``.
+
+    .. versionadded:: 8.6
+    """
+    result: list[str] = []
+    for arg in args:
+        if arg.startswith("--") and "=" in arg:
+            # Long option with equals: --opt=value
+            name, value = arg.split("=", 1)
+            result.append(name)
+            result.append(value)
+        elif arg.startswith("-") and not arg.startswith("--") and "=" in arg:
+            # Short option with equals: -o=value
+            # Only split if it's a single-character short option (-x=value)
+            # not a combined short option (-abc=value which is invalid anyway)
+            name, value = arg.split("=", 1)
+            if len(name) == 2:  # -x
+                result.append(name)
+                result.append(value)
+            else:
+                result.append(arg)
+        else:
+            result.append(arg)
+    return result
+
+
+>>>>>>> INSERT
+=== TEST FILE ===
+import pytest
+from click.testing import CliRunner
+import click
+
+
+def test_split_option_args_long_option_with_value():
+    from click.utils import split_option_args
+
+    result = split_option_args(["--name=John", "--age=30"])
+    assert result == ["--name", "John", "--age", "30"]
+
+
+def test_split_option_args_short_option_with_value():
+    from click.utils import split_option_args
+
+    result = split_option_args(["-o=output.txt", "-v=verbose"])
+    assert result == ["-o", "output.txt", "-v", "verbose"]
+
+
+def test_split_option_args_mixed_with_regular_args():
+    from click.utils import split_option_args
+
+    result = split_option_args(["--name=John", "positional", "-o=out", "--flag"])
+    assert result == ["--name", "John", "positional", "-o", "out", "--flag"]
+
+
+def test_split_option_args_empty_value():
+    from click.utils import split_option_args
+
+    result = split_option_args(["--opt=", "-o="])
+    assert result == ["--opt", "", "-o", ""]
+
+
+def test_split_option_args_multiple_equals_in_value():
+    from click.utils import split_option_args
+
+    result = split_option_args(["--opt=a=b=c", "-o=x=y"])
+    assert result == ["--opt", "a=b=c", "-o", "x=y"]
+
+
+def test_split_option_args_combined_short_options_not_split():
+    from click.utils import split_option_args
+
+    # Combined short options like -abc are not split (no = present)
+    result = split_option_args(["-abc", "-xyz"])
+    assert result == ["-abc", "-xyz"]
+
+
+def test_split_option_args_long_option_without_equals_unchanged():
+    from click.utils import split_option_args
+
+    # --opt value form (already separate tokens) should be unchanged
+    result = split_option_args(["--name", "John", "--flag"])
+    assert result == ["--name", "John", "--flag"]
+
+
+def test_split_option_args_short_option_without_equals_unchanged():
+    from click.utils import split_option_args
+
+    # -o value form (already separate tokens) should be unchanged
+    result = split_option_args(["-o", "output", "-v"])
+    assert result == ["-o", "output", "-v"]
+
+
+def test_split_option_args_invalid_short_option_with_equals_not_split():
+    from click.utils import split_option_args
+
+    # -abc=value is not a valid single-char short option, should not split
+    result = split_option_args(["-abc=value", "--long=value"])
+    assert result == ["-abc=value", "--long", "value"]
+
+
+def test_split_option_args_empty_input():
+    from click.utils import split_option_args
+
+    result = split_option_args([])
+    assert result == []
+
+
+def test_split_option_args_returns_list():
+    from click.utils import split_option_args
+
+    result = split_option_args(["--a=1"])
+    assert isinstance(result, list)
+
+
+def test_split_option_args_works_with_tuple_input():
+    from click.utils import split_option_args
+
+    result = split_option_args(("--a=1", "-b=2"))
+    assert result == ["--a", "1", "-b", "2"]
+
+
+def test_split_option_args_integration_with_cli():
+    from click.utils import split_option_args
+
+    @click.command()
+    @click.option("--name", default="World")
+    @click.option("-o", "--output", default="stdout")
+    def cli(name, output):
+        click.echo(f"name={name}, output={output}")
+
+    runner = CliRunner()
+    # Simulate pre-processing argv with split_option_args
+    raw_args = ["--name=John", "-o=file.txt"]
+    processed = split_option_args(raw_args)
+    result = runner.invoke(cli, processed)
+    assert result.exit_code == 0
+    assert "name=John" in result.output
+    assert "output=file.txt" in result.output
+=== END ===
+

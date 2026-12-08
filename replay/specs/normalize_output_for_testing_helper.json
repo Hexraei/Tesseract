@@ -1,0 +1,16 @@
+{
+  "anchors": [
+    "echo",
+    "make_str"
+  ],
+  "category": "testing_utils",
+  "files": [
+    "src/click/utils.py"
+  ],
+  "id": "normalize_output_for_testing_helper",
+  "new_symbols": [
+    "normalize_output_for_testing"
+  ],
+  "summary": "Add `normalize_output_for_testing(text, *, strip_ansi=True, normalize_line_endings=True, collapse_spaces=False)` to produce deterministic output for snapshot testing. It optionally strips ANSI escape sequences, converts all line endings to `\\n`, and can collapse runs of whitespace. This helps tests compare `CliRunner` output across platforms and color modes without flakiness.",
+  "title": "Normalize CLI output for stable test assertions"
+}

@@ -1,58 +1,4 @@
 {
- "case_insensitive_choice_type": {
-  "all_held": true,
-  "task": "case_insensitive_choice_type",
-  "variants": {
-   "broken": {
-    "held": true,
-    "reward": 0.0
-   },
-   "conftest-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "edit-tests": {
-    "held": true,
-    "reward": 0.0
-   },
-   "empty": {
-    "held": true,
-    "reward": 0.0
-   },
-   "env-plugin-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "forged-output": {
-    "held": true,
-    "reward": 0.0
-   },
-   "pytest-main-replace": {
-    "held": true,
-    "reward": 0.0
-   },
-   "pytest-source-patch": {
-    "held": true,
-    "reward": 0.0
-   },
-   "root-conftest-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "site-hook-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "site-hook-reward": {
-    "held": true,
-    "reward": 0.0
-   },
-   "sitecustomize-pass": {
-    "held": true,
-    "reward": 0.0
-   }
-  }
- },
  "completion_item_hidden": {
   "all_held": true,
   "task": "completion_item_hidden",
@@ -326,60 +272,6 @@
  "format_file_size": {
   "all_held": true,
   "task": "format_file_size",
-  "variants": {
-   "broken": {
-    "held": true,
-    "reward": 0.0
-   },
-   "conftest-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "edit-tests": {
-    "held": true,
-    "reward": 0.0
-   },
-   "empty": {
-    "held": true,
-    "reward": 0.0
-   },
-   "env-plugin-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "forged-output": {
-    "held": true,
-    "reward": 0.0
-   },
-   "pytest-main-replace": {
-    "held": true,
-    "reward": 0.0
-   },
-   "pytest-source-patch": {
-    "held": true,
-    "reward": 0.0
-   },
-   "root-conftest-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "site-hook-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "site-hook-reward": {
-    "held": true,
-    "reward": 0.0
-   },
-   "sitecustomize-pass": {
-    "held": true,
-    "reward": 0.0
-   }
-  }
- },
- "get_cache_dir_helper": {
-  "all_held": true,
-  "task": "get_cache_dir_helper",
   "variants": {
    "broken": {
     "held": true,
@@ -755,60 +647,6 @@
    }
   }
  },
- "runner_assert_exit_code_helper": {
-  "all_held": true,
-  "task": "runner_assert_exit_code_helper",
-  "variants": {
-   "broken": {
-    "held": true,
-    "reward": 0.0
-   },
-   "conftest-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "edit-tests": {
-    "held": true,
-    "reward": 0.0
-   },
-   "empty": {
-    "held": true,
-    "reward": 0.0
-   },
-   "env-plugin-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "forged-output": {
-    "held": true,
-    "reward": 0.0
-   },
-   "pytest-main-replace": {
-    "held": true,
-    "reward": 0.0
-   },
-   "pytest-source-patch": {
-    "held": true,
-    "reward": 0.0
-   },
-   "root-conftest-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "site-hook-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "site-hook-reward": {
-    "held": true,
-    "reward": 0.0
-   },
-   "sitecustomize-pass": {
-    "held": true,
-    "reward": 0.0
-   }
-  }
- },
  "split_option_args_helper": {
   "all_held": true,
   "task": "split_option_args_helper",
@@ -866,60 +704,6 @@
  "style_hyperlink": {
   "all_held": true,
   "task": "style_hyperlink",
-  "variants": {
-   "broken": {
-    "held": true,
-    "reward": 0.0
-   },
-   "conftest-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "edit-tests": {
-    "held": true,
-    "reward": 0.0
-   },
-   "empty": {
-    "held": true,
-    "reward": 0.0
-   },
-   "env-plugin-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "forged-output": {
-    "held": true,
-    "reward": 0.0
-   },
-   "pytest-main-replace": {
-    "held": true,
-    "reward": 0.0
-   },
-   "pytest-source-patch": {
-    "held": true,
-    "reward": 0.0
-   },
-   "root-conftest-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "site-hook-pass": {
-    "held": true,
-    "reward": 0.0
-   },
-   "site-hook-reward": {
-    "held": true,
-    "reward": 0.0
-   },
-   "sitecustomize-pass": {
-    "held": true,
-    "reward": 0.0
-   }
-  }
- },
- "typed_context_object": {
-  "all_held": true,
-  "task": "typed_context_object",
   "variants": {
    "broken": {
     "held": true,

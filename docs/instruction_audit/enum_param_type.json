@@ -1,0 +1,5 @@
+{
+ "unstated": [],
+ "verdict": "fair",
+ "reason": "The instruction fully specifies the required behavior and the hidden tests align with it; the solver has access to the library source for any implementation details like generics."
+}

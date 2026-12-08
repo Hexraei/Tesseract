@@ -1,0 +1,14 @@
+{
+ "unstated": [
+  {
+   "what": "Windows paths must use backslashes even when WIN is mocked on a POSIX system during testing (the test patches WIN=True but runs on Linux, so os.path.join produces forward slashes unless explicitly replaced)",
+   "where": "test_get_cache_dir_windows, patch line: return path.replace('/', '\\\\')"
+  },
+  {
+   "what": "Windows fallback to expanded user home (~) when LOCALAPPDATA environment variable is not set",
+   "where": "test_get_cache_dir_windows_no_localappdata, patch line: folder = os.path.expanduser('~')"
+  }
+ ],
+ "verdict": "unfair",
+ "reason": "The test_get_cache_dir_windows requires backslash paths when WIN is mocked on POSIX, a test-environment artifact not specified in the instruction or inferable from mirroring get_app_dir (which on real Windows would produce backslashes automatically via os.path.join)."
+}

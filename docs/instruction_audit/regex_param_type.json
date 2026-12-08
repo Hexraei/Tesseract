@@ -1,0 +1,22 @@
+{
+ "unstated": [
+  {
+   "what": "The base ParamType.to_info_dict() returns a dict with 'param_type' and 'name' keys that must be preserved; the test asserts specific values ('Regex' and 'regex') that come from the base implementation.",
+   "where": "test_regex_param_type_to_info_dict"
+  },
+  {
+   "what": "The shell_complete method signature requires specific parameter types (Context, Parameter, str) and returns list[CompletionItem], as defined in the base class.",
+   "where": "library source (click/types.py)"
+  },
+  {
+   "what": "The convert method signature requires type hints for value (Any), param (Parameter | None), ctx (Context | None) and returns str, per the base class.",
+   "where": "library source (click/types.py)"
+  },
+  {
+   "what": "The re module must be imported to use re.Pattern and re.compile.",
+   "where": "implied by re.Pattern[str] in instruction, explicit in patch"
+  }
+ ],
+ "verdict": "fair",
+ "reason": "The instruction fully specifies all behavioral requirements; the few implementation details not explicitly stated (base class method signatures, import needs, to_info_dict base keys) are directly inferable from the provided library source code."
+}

@@ -1,0 +1,5 @@
+{
+ "unstated": [],
+ "verdict": "fair",
+ "reason": "The instruction fully specifies the function behavior, error conditions, formatting rules, and placement; the hidden tests align with the explicit requirements including the 'non-negative' terminology used in the instruction."
+}

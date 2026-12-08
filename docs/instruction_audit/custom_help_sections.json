@@ -1,0 +1,5 @@
+{
+ "unstated": [],
+ "verdict": "fair",
+ "reason": "The instruction fully specifies both APIs including signatures, behavior, indentation rules, wrapping behavior, hook placement, and default implementation; all hidden tests align with the stated requirements and no additional constraints are needed to pass them."
+}

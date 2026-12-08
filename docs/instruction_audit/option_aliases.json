@@ -1,0 +1,10 @@
+{
+ "unstated": [
+  {
+   "what": "The `aliases` property must return the alias option strings in the same order as they were provided in the `aliases` sequence.",
+   "where": "test_option_multiple_aliases"
+  }
+ ],
+ "verdict": "fair",
+ "reason": "The instruction covers all functional requirements; the only minor unstated detail is the preservation of alias order, which a careful solver would likely implement by converting the sequence to a list."
+}

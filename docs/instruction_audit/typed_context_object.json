@@ -1,0 +1,14 @@
+{
+ "unstated": [
+  {
+   "what": "Exact TypeError message format in set_typed_obj: 'Object is of type {actual_type}, expected {expected_type}'",
+   "where": "test_set_typed_obj_raises_type_error_on_mismatch"
+  },
+  {
+   "what": "ctx.obj must not be modified when set_typed_obj raises TypeError",
+   "where": "test_set_typed_obj_raises_type_error_on_mismatch"
+  }
+ ],
+ "verdict": "unfair",
+ "reason": "The instruction specifies only that TypeError should be raised on type mismatch, but the hidden tests require a specific error message format and that obj remains unset, which a solver following the instruction exactly would not know to implement."
+}

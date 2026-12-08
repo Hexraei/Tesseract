@@ -1,0 +1,5 @@
+{
+ "unstated": [],
+ "verdict": "fair",
+ "reason": "The instruction fully specifies the required classes, attributes, callback signatures, detection logic, and behavior; the hidden tests align exactly with the described functionality and no test asserts requirements absent from the instruction."
+}

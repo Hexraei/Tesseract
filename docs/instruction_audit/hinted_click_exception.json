@@ -1,0 +1,10 @@
+{
+ "unstated": [
+  {
+   "what": "Empty string hint should be treated as no hint (falsy check) and not produce a 'Hint:' line.",
+   "where": "test_hinted_click_exception_empty_hint"
+  }
+ ],
+ "verdict": "unfair",
+ "reason": "The instruction does not specify how an empty string hint should be handled; a solver following the instruction exactly might treat an empty string as a provided hint and include a blank 'Hint:' line, causing the test to fail."
+}

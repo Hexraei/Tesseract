@@ -1,0 +1,26 @@
+{
+ "unstated": [
+  {
+   "what": "Implementation of get_metavar method returning choices in original casing joined by '|' within brackets",
+   "where": "test_case_insensitive_choice_preserves_case_in_help"
+  },
+  {
+   "what": "Implementation of __repr__ method showing class name and choices list",
+   "where": "test_case_insensitive_choice_repr"
+  },
+  {
+   "what": "Exact error message format: \"Invalid value: {value!r}. Choose from {choices}\"",
+   "where": "test_case_insensitive_choice_invalid_raises"
+  },
+  {
+   "what": "When multiple choices have the same lowercase form, the first occurrence in the choices list is returned",
+   "where": "test_case_insensitive_choice_duplicate_lowercase_keeps_first"
+  },
+  {
+   "what": "Error message for empty choices list must contain \"Choose from\"",
+   "where": "test_case_insensitive_choice_empty_choices"
+  }
+ ],
+ "verdict": "unfair",
+ "reason": "The instruction omits several required behaviors (get_metavar, __repr__, exact error wording, duplicate handling, empty choices message) that the hidden tests enforce, so a solver following only the instruction would fail."
+}

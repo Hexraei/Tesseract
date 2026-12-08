@@ -1,0 +1,30 @@
+{
+ "unstated": [
+  {
+   "what": "Behavior when reset=False: hyperlink sequences should still be emitted but reset sequence (\\033[0m) should be omitted",
+   "where": "test_style_hyperlink_reset_false"
+  },
+  {
+   "what": "When link=None, no hyperlink sequences should be added at all (not even closing sequence)",
+   "where": "test_style_hyperlink_none_no_sequence"
+  },
+  {
+   "what": "_make_hyperlink helper signature and behavior: must accept str | None, return opening sequence for URL, closing sequence for None",
+   "where": "test_make_hyperlink_helper"
+  },
+  {
+   "what": "termui.py must import _compat to use _make_hyperlink",
+   "where": "patch line: bits.append(_compat._make_hyperlink(link))"
+  },
+  {
+   "what": "Sequence order: hyperlink opening before text, hyperlink closing after text but before reset sequence",
+   "where": "test_style_hyperlink_with_other_styles / patch lines 763-766"
+  },
+  {
+   "what": "unstyle() strips hyperlinks via strip_ansi() in _compat.py (which is updated to also strip OSC 8 sequences), not by direct modification",
+   "where": "patch lines 493-496"
+  }
+ ],
+ "verdict": "unfair",
+ "reason": "Multiple specific behaviors tested (reset=False handling, link=None behavior, _make_hyperlink signature with None, import requirements, sequence ordering) are not specified in the instruction, so a solver following it exactly would fail hidden tests."
+}

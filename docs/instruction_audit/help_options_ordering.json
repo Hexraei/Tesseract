@@ -1,0 +1,5 @@
+{
+ "unstated": [],
+ "verdict": "fair",
+ "reason": "The instruction fully specifies all required behaviors tested (alphabetical, required_first, context override, help option last, defaults) and the solver has access to the library source for implementation details like get_help_option and help record structure."
+}

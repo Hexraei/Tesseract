@@ -1,0 +1,18 @@
+{
+ "unstated": [
+  {
+   "what": "Help invocation (--help) should not trigger the deprecation warning",
+   "where": "test_deprecated_command_preserves_metadata"
+  },
+  {
+   "what": "Exact warning message format includes single quotes around command name and trailing period",
+   "where": "test_deprecated_command_basic, test_deprecated_command_with_explicit_name"
+  },
+  {
+   "what": "Return value preservation when using standalone_mode=False",
+   "where": "test_deprecated_command_invoke_preserves_return_value"
+  }
+ ],
+ "verdict": "fair",
+ "reason": "All test requirements either follow directly from the instruction (e.g., 'before executing the command' implies --help doesn't warn) or are explicit in the instruction (calling conventions, stderr warning, metadata preservation); a careful solver implementing by wrapping Command.invoke would pass all tests."
+}

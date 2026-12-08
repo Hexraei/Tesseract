@@ -1,0 +1,5 @@
+{
+ "unstated": [],
+ "verdict": "fair",
+ "reason": "The instruction fully specifies all requirements tested by the hidden tests, including parameter signature, precedence rules, call conditions, boolean flag behavior, and help generation exclusion."
+}

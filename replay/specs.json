@@ -20,24 +20,6 @@
   },
   {
     "anchors": [
-      "Context.ensure_object",
-      "Context.find_object",
-      "Context.obj"
-    ],
-    "category": "context_feature",
-    "files": [
-      "src/click/core.py"
-    ],
-    "id": "typed_context_object",
-    "new_symbols": [
-      "Context.get_typed_obj",
-      "Context.set_typed_obj"
-    ],
-    "summary": "Add generic-typed helpers get_typed_obj(T) and set_typed_obj(obj) to Context for type-safe storage and retrieval of the context object. They wrap the existing obj attribute with runtime type checking and optional default factory, improving IDE support and reducing casting in user code. The underlying obj attribute remains unchanged.",
-    "title": "Typed context object storage and retrieval"
-  },
-  {
-    "anchors": [
       "ParamType",
       "Choice",
       "convert_type"
@@ -87,22 +69,6 @@
     ],
     "summary": "Extend HelpFormatter with a write_section(title, content) method and add a format_custom_sections hook on Command that subclasses can override to inject arbitrary formatted sections (e.g., examples, environment variables) into the help output. The default implementation does nothing, preserving current output.",
     "title": "Custom help sections via formatter API"
-  },
-  {
-    "anchors": [
-      "Result.output",
-      "CliRunner.invoke"
-    ],
-    "category": "testing_utils",
-    "files": [
-      "src/click/testing.py"
-    ],
-    "id": "runner_assert_exit_code_helper",
-    "new_symbols": [
-      "Result.assert_success"
-    ],
-    "summary": "Add an `assert_success` method to `click.testing.Result` that asserts the command exited with status code 0 and optionally checks that standard error is empty. If the assertion fails, it raises an AssertionError containing full stdout/stderr details for easier test debugging.",
-    "title": "Add helper assertion utilities on testing Result objects"
   },
   {
     "anchors": [
@@ -225,21 +191,6 @@
   },
   {
     "anchors": [
-      "option"
-    ],
-    "category": "parameter_type",
-    "files": [
-      "src/click/decorators.py"
-    ],
-    "id": "case_insensitive_choice_type",
-    "new_symbols": [
-      "CaseInsensitiveChoice"
-    ],
-    "summary": "Define a `CaseInsensitiveChoice` parameter type in decorators.py that matches choice values case-insensitively while preserving the original case in the value.",
-    "title": "Case-insensitive choice parameter type"
-  },
-  {
-    "anchors": [
       "Option.get_default",
       "Option.process_value",
       "Parameter.get_default"
@@ -254,5 +205,37 @@
     ],
     "summary": "Add a default_factory parameter to Option that accepts a zero-argument callable. When the option is not provided and no envvar is set, the callable is invoked to produce the default value. This allows dynamic defaults such as timestamps or random values without eager evaluation at decoration time.",
     "title": "Callable default factory for Option"
+  },
+  {
+    "anchors": [
+      "echo",
+      "make_str"
+    ],
+    "category": "testing_utils",
+    "files": [
+      "src/click/utils.py"
+    ],
+    "id": "normalize_output_for_testing_helper",
+    "new_symbols": [
+      "normalize_output_for_testing"
+    ],
+    "summary": "Add `normalize_output_for_testing(text, *, strip_ansi=True, normalize_line_endings=True, collapse_spaces=False)` to produce deterministic output for snapshot testing. It optionally strips ANSI escape sequences, converts all line endings to `\\n`, and can collapse runs of whitespace. This helps tests compare `CliRunner` output across platforms and color modes without flakiness.",
+    "title": "Normalize CLI output for stable test assertions"
+  },
+  {
+    "anchors": [
+      "make_str",
+      "echo"
+    ],
+    "category": "option_behavior",
+    "files": [
+      "src/click/utils.py"
+    ],
+    "id": "split_option_args_helper",
+    "new_symbols": [
+      "split_option_args"
+    ],
+    "summary": "Add `split_option_args(args)` that takes an iterable of command-line tokens and splits any `--opt=value` or `-o=value` forms into separate `('--opt', 'value')` or `('-o', 'value')` pairs, leaving other tokens unchanged. This mirrors the parser's internal splitting logic and helps custom parameter types or callbacks pre-process raw argv before Click's parser runs, without duplicating parsing rules.",
+    "title": "Split option strings into name/value pairs"
   }
 ]

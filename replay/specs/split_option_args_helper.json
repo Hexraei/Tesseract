@@ -1,0 +1,16 @@
+{
+  "anchors": [
+    "make_str",
+    "echo"
+  ],
+  "category": "option_behavior",
+  "files": [
+    "src/click/utils.py"
+  ],
+  "id": "split_option_args_helper",
+  "new_symbols": [
+    "split_option_args"
+  ],
+  "summary": "Add `split_option_args(args)` that takes an iterable of command-line tokens and splits any `--opt=value` or `-o=value` forms into separate `('--opt', 'value')` or `('-o', 'value')` pairs, leaving other tokens unchanged. This mirrors the parser's internal splitting logic and helps custom parameter types or callbacks pre-process raw argv before Click's parser runs, without duplicating parsing rules.",
+  "title": "Split option strings into name/value pairs"
+}

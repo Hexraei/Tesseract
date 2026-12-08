@@ -1,0 +1,18 @@
+{
+ "unstated": [
+  {
+   "what": "Exact error message format for non-zero exit code: 'Expected exit code 0, got {exit_code}.' followed by '--- stdout ---\\n{stdout}\\n--- stderr ---\\n{stderr}'",
+   "where": "test_assert_success_raises_with_details_on_failure, test_assert_success_failure_message_contains_full_streams, test_assert_success_reports_exit_code_one"
+  },
+  {
+   "what": "Exact error message format for non-empty stderr when check_stderr=True: 'Expected empty stderr, but stderr was not empty.' followed by '--- stdout ---\\n{stdout}\\n--- stderr ---\\n{stderr}'",
+   "where": "test_assert_success_check_stderr_detects_output, test_assert_success_check_stderr_message_contains_full_streams"
+  },
+  {
+   "what": "Order of stdout and stderr sections in error messages: stdout section must appear before stderr section",
+   "where": "test_assert_success_failure_message_contains_full_streams, test_assert_success_check_stderr_message_contains_full_streams"
+  }
+ ],
+ "verdict": "unfair",
+ "reason": "The instruction does not specify the exact wording and formatting of the AssertionError messages, but the hidden tests require specific strings and order, so a solver following the instruction exactly could still fail."
+}
