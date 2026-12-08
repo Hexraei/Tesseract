@@ -23,9 +23,16 @@ def parse_ra(out):
     return res
 
 
+def _force_remove(func, path, _exc):
+    # Windows: git object files are read-only, so a plain rmtree leaves the old tree behind.
+    os.chmod(path, 0o700)
+    func(path)
+
+
 def fresh_tree(clone, name):
     wt = config.WORK / "wt" / name
-    shutil.rmtree(wt, ignore_errors=True)
+    if wt.exists():
+        shutil.rmtree(wt, onexc=_force_remove)
     wt.mkdir(parents=True)
     import subprocess
     subprocess.run(["tar", "-x", "-C", str(wt)], input=run_bytes(clone), check=True)
