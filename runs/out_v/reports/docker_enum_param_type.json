@@ -3,7 +3,7 @@
     "exit": 0,
     "log": "/home/hexraei/Projects/Tesseract/runs/out_v/logs/enum_param_type/nop-1",
     "reward": 0.0,
-    "seconds": 33
+    "seconds": 59
   },
   "nop_ok": true,
   "oracle_ok": true,
@@ -12,19 +12,19 @@
       "exit": 0,
       "log": "/home/hexraei/Projects/Tesseract/runs/out_v/logs/enum_param_type/oracle-1",
       "reward": 1.0,
-      "seconds": 33
+      "seconds": 59
     },
     {
       "exit": 0,
       "log": "/home/hexraei/Projects/Tesseract/runs/out_v/logs/enum_param_type/oracle-2",
       "reward": 1.0,
-      "seconds": 38
+      "seconds": 63
     },
     {
       "exit": 0,
       "log": "/home/hexraei/Projects/Tesseract/runs/out_v/logs/enum_param_type/oracle-3",
       "reward": 1.0,
-      "seconds": 38
+      "seconds": 57
     }
   ],
   "oracle_stable": true,

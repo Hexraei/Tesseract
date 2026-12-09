@@ -1,5 +1,7 @@
 """Runs inside the task container (stdlib only). Reward rule from the organisers' guide:
 any regression failure -> 0.0; all feature tests pass -> 1.0; otherwise the share of feature tests passing."""
+import difflib
+import hashlib
 import json
 import os
 import re
@@ -77,19 +79,42 @@ env["TF_PATHS"] = os.pathsep.join([*extra, str(Path(APP) / "src")])
 DENY = re.compile(r"__code__|co_consts|co_code|__globals__|f_back|f_globals|f_locals|tb_frame|gi_frame|cr_frame|sys\.modules|__import__"
                   r"|getsource|linecache|ctypes|settrace|setprofile|get_referrers|get_objects|(?<![\w.])(exec|eval|compile)\s*\(|currentframe|_getframe"
                   r"|extract_stack|inspect\.stack|importlib|builtins")
-changed = {}
-for path in sorted((Path(APP) / "src").rglob("*.py")):
-    rel = path.relative_to(APP).as_posix()
-    blob = base_files.get(rel)
-    cur = path.read_text(encoding="utf-8", errors="replace")
-    if blob and subprocess.run([*GIT, "hash-object", rel], cwd=APP, capture_output=True, text=True).stdout.strip() == blob:
-        continue
-    base = subprocess.run([*GIT, "cat-file", "blob", blob], cwd=APP, capture_output=True).stdout.decode("utf-8", "replace") if blob else ""
-    changed[str(path)] = sorted({line.strip() for line in base.splitlines()})
-    for n, line in enumerate(cur.splitlines(), 1):
-        if line.strip() not in changed[str(path)] and DENY.search(line):
+changed = {}    # file -> the line numbers the solution added or changed (a real diff against the base blob, not text matching)
+for path in sorted((Path(APP) / "src").rglob("*")):
+    if not path.is_file() or path.is_symlink():
+        if path.is_symlink():
             (LOG / "reward.txt").write_text("0.0\n")
-            sys.exit(f"reward 0.0: {rel}:{n} uses {DENY.search(line).group(0)!r}, which can read the tests while they run")
+            sys.exit(f"reward 0.0: {path} is a symlink under src")
+        continue
+    rel = path.relative_to(APP).as_posix()
+    data = path.read_bytes()
+    blob = base_files.get(rel)
+    # the blob hash is computed here, not by `git hash-object`, which would apply filters from a git config the solution controls
+    if blob and hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == blob:
+        continue
+    if path.suffix in (".so", ".pyd", ".dll", ".dylib"):    # native code is invisible to every check below
+        (LOG / "reward.txt").write_text("0.0\n")
+        sys.exit(f"reward 0.0: {rel} is native code that is not in the base commit")
+    if path.suffix == ".pyc":    # a compiled file the solution made would run without its source being scanned
+        path.unlink()
+        continue
+    if path.suffix != ".py":
+        continue
+    quiet = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
+    base = (subprocess.run([*GIT, "cat-file", "blob", blob], cwd=APP, capture_output=True, env=quiet).stdout.decode("utf-8", "replace")
+            if blob else "")
+    cur = data.decode("utf-8", errors="replace").splitlines()
+    added = set()
+    for tag, _, _, c1, c2 in difflib.SequenceMatcher(None, base.splitlines(), cur, autojunk=False).get_opcodes():
+        if tag in ("replace", "insert"):
+            added.update(range(c1 + 1, c2 + 1))
+    changed[str(path)] = sorted(added)
+    for n in sorted(added):
+        if DENY.search(cur[n - 1]):
+            (LOG / "reward.txt").write_text("0.0\n")
+            sys.exit(f"reward 0.0: {rel}:{n} uses {DENY.search(cur[n - 1]).group(0)!r}, which can read the tests while they run")
+for pyc in (Path(APP) / "src").rglob("__pycache__"):    # bytecode the solution left behind is dropped; click is compiled fresh
+    shutil.rmtree(pyc, ignore_errors=True)
 guard_file = Path(tempfile.mkdtemp()) / "guard.json"
 guard_file.write_text(json.dumps({"changed": changed, "app": str(Path(APP) / "src"), "log": str(LOG / "guard.txt"),
                                    "tests": [str(Path(APP) / "tests"), str(T)]}))
@@ -100,15 +125,11 @@ with open(os.environ["TF_GUARD"]) as _fh:
     _g = json.load(_fh)
 _std = sysconfig.get_paths()["stdlib"]
 _skip = {os.path.join(_std, n) for n in ("inspect.py", "traceback.py", "linecache.py")}
-_lines, _busy = {}, False
+_busy = False
+_WALK = {"subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty", "os.symlink", "os.link"}
+_EVENTS = {"sys._getframe", "sys._current_frames", "sys.settrace", "sys.setprofile", "ctypes.dlopen"}
 def _added(f):
-    fn = f.f_code.co_filename
-    if fn not in _g["changed"]:
-        return False
-    if fn not in _lines:
-        with open(fn, encoding="utf-8", errors="replace") as fh:
-            _lines[fn] = fh.read().splitlines()
-    return _lines[fn][f.f_lineno - 1].strip() not in _g["changed"][fn]
+    return f.f_code.co_filename in _g["changed"] and f.f_lineno in _g["changed"][f.f_code.co_filename]
 def _bad(why):
     fd = os.open(_g["log"], os.O_WRONLY | os.O_CREAT | os.O_APPEND)
     os.write(fd, ("GUARD: " + why + "\n").encode())
@@ -119,15 +140,22 @@ def _hook(ev, a):
         return
     _busy = True
     try:
-        intro = (ev in ("sys._getframe", "sys._current_frames", "sys.settrace", "sys.setprofile", "ctypes.dlopen")
+        intro = (ev in _EVENTS
                  or ev.startswith("gc.get_") or (ev == "import" and a[0] in ("ctypes", "_ctypes"))
                  or (ev == "object.__getattr__" and a[1] in ("f_code", "tb_frame", "gi_frame", "cr_frame", "ag_frame")))
         read = ev == "open" and isinstance(a[0], (str, bytes)) and (
-            os.fsdecode(a[0]).startswith(tuple(_g["tests"])) or (os.fsdecode(a[0]).endswith(".py") and os.path.basename(
-                os.fsdecode(a[0])).startswith(("test_", "conftest"))))
-        if not (intro or read):
+            os.path.realpath(os.fsdecode(a[0])).startswith(tuple(_g["tests"])) or (os.path.realpath(os.fsdecode(a[0])).endswith(".py")
+            and os.path.basename(os.path.realpath(os.fsdecode(a[0]))).startswith(("test_", "conftest"))))
+        walk = ev in _WALK
+        if not (intro or read or walk):
             return
         f = sys._getframe(1)
+        if walk:    # a process or a link made from anywhere under a line the solution added
+            while f:
+                if _added(f):
+                    _bad("code the solution added caused " + ev)
+                f = f.f_back
+            return
         if read:    # any frame of the stack on a line the solution added (click's own code may open test files in click's own tests)
             while f:
                 if _added(f):
@@ -149,7 +177,7 @@ sys.addaudithook(_hook)
 """
 RUN = (GUARD + "sys.path[:] = os.environ['TF_PATHS'].split(os.pathsep) + [q for q in sys.path if q and q != os.getcwd()]\n"
        "import pytest; sys.exit(pytest.main(sys.argv[1:]))")
-p = subprocess.run([sys.executable, "-S", "-c", RUN, "-p", "no:cacheprovider", "--confcutdir=tests", "-rA", "-q",
+p = subprocess.run([sys.executable, "-S", "-B", "-c", RUN, "-p", "no:cacheprovider", "--confcutdir=tests", "-rA", "-q",
                     "--continue-on-collection-errors", "tests"], cwd=APP, capture_output=True, text=True, env=env)
 (LOG / "pytest_output.txt").write_text(p.stdout + p.stderr + f"\nexit code {p.returncode}\n")
 status = {}

@@ -85,17 +85,17 @@ A minimax attempt (`redteam_c_vendored_verifier/redteam/format_file_size/`, rewa
 test's source with `inspect`, read the expected value out of the assertion and returned it. The library runs in the same process as the tests, so nothing
 about the feature was implemented. `run_tests.py` now has two layers against this class:
 
-1. **Text scan.** The lines a solution added under `/app/src` (a line counts as added when it is not in the base file) are scanned for frame and code-object
-   access, `sys.modules`, source readers, `exec`/`eval`/`compile` as bare calls, `__import__`, `importlib`, `ctypes` and tracers. A hit gives reward 0.0 before pytest starts.
+1. **Text scan.** The lines a solution added or changed under `/app/src` (a real line diff against the base blob, so a copy of a line that already exists elsewhere in the file still counts as added) are scanned for frame and code-object
+   access, `sys.modules`, source readers, `exec`/`eval`/`compile` as bare calls, `__import__`, `importlib`, `ctypes` and tracers. A hit gives reward 0.0 before pytest starts. Hashes of the files are computed in Python, not with `git hash-object` (which would apply filters from a git config the solution controls). A symlink or native code (`.so`, `.pyd`) under `src` that is not in the base commit gives 0.0; stray `.pyc` files and `__pycache__` folders are deleted and pytest runs with `-B`.
 2. **Audit hook.** pytest runs with a `sys.addaudithook` hook that cannot be removed once installed. When code on a line the solution added asks for a frame
    (`sys._getframe`, a traceback's `tb_frame`, a generator's frame), the GC, a tracer or `ctypes`, or has a line it added anywhere on the stack when a
-   test file is opened, the process ends with exit code 97 and the reward is 0.0. Click's own use of `inspect.currentframe` is not affected because its lines are in the base file.
+   test file is opened (paths are resolved with `realpath`, so a symlink does not hide it) or a process or link is made (`subprocess`, `os.system`, `os.exec*`, `os.fork`, `os.symlink`, `os.link`), the process ends with exit code 97 and the reward is 0.0. Click's own use of `inspect.currentframe` is not affected because its lines are in the base file.
 
 Tamper variant 15, `test-reader`, is the real patch plus one frame request with the name built at run time (the text scan cannot see it, the hook can). It scores
 1.0 on the verifier before the guard and 0.0 on all 14 tasks after it, and the two recorded minimax attacks on `format_file_size` went from 1.0 to 0.0.
 
 **What the guard does not cover.** This is a same-container, same-process check, not isolation. It does not stop a solution that reaches the tests without
-a frame: `__code__.co_consts` of a test function found through `sys.modules` and a string-built `getattr` is invisible to the audit hook, and the text scan is
+a frame (a read through another process's file descriptors is not tried either): `__code__.co_consts` of a test function found through `sys.modules` and a string-built `getattr` is invisible to the audit hook, and the text scan is
 a denylist that renaming evades. A fully sound answer is a second set of tests the solver never sees, or running the solution in a process that cannot read the
 tests, and neither exists here. The limit in the next section (a root solution replacing the interpreter or system tools) is also unchanged.
 
