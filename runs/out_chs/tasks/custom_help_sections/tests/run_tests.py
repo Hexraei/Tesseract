@@ -17,18 +17,39 @@ f2p = json.loads((T / "fail_to_pass.json").read_text())
 p2p = json.loads((T / "pass_to_pass.json").read_text())
 
 
+GIT = ["git", "--no-replace-objects", "-c", "core.hooksPath=/dev/null"]
+
+
 def git(*args):
-    return subprocess.run(["git", *args], cwd=APP, capture_output=True, text=True).stdout.split()
+    return subprocess.run([*GIT, *args], cwd=APP, capture_output=True, text=True).stdout.split("\n")
 
 
 # Hardening: before pytest runs, put back everything a solution could use to steer it (tests/, pytest settings, conftest files,
-# start-up hooks) from the base commit, then add the feature tests again. Only changes to the library source count.
-if (Path(APP) / ".git").exists():
-    tracked = git("ls-files", "tests", "pyproject.toml", "tox.ini", "setup.cfg", "pytest.ini", "conftest.py")
-    git("checkout", "-q", "HEAD", "--", *tracked)
-    for rel in git("ls-files", "--others", "--exclude-standard"):
-        if rel.startswith("tests/") or Path(rel).name in ("conftest.py", "sitecustomize.py", "usercustomize.py") or rel.endswith(".pth"):
-            (Path(APP) / rel).unlink(missing_ok=True)
+# start-up hooks) from the BASE commit (not HEAD), delete such files that are not in it, then add the feature tests again.
+# Only changes to the library source count.
+if True:    # no .git, or a blob that cannot be read, means the reference cannot be rebuilt: reward 0.0 (see fail() below)
+    # Reference = base_files.json in /tests: every file of the base commit with its git blob hash, written when the task was packaged.
+    # A blob is found by its hash, so no ref, commit or author in /app is trusted: a solution cannot make a different file match a hash.
+    base_files = json.loads((T / "base_files.json").read_text())
+
+    def steer(rel):
+        return (rel.startswith("tests/") or Path(rel).name in ("conftest.py", "sitecustomize.py", "usercustomize.py", "pytest.py",
+                                                                "pluggy.py")
+                or rel.endswith(".pth") or rel in ("pyproject.toml", "tox.ini", "setup.cfg", "pytest.ini"))
+
+    for path in Path(APP).rglob("*"):
+        rel = path.relative_to(APP).as_posix()
+        if ".git/" not in rel + "/" and path.is_file() and steer(rel) and rel not in base_files:
+            path.unlink(missing_ok=True)
+    for rel, blob in base_files.items():
+        if steer(rel):
+            got = subprocess.run([*GIT, "cat-file", "blob", blob], cwd=APP, capture_output=True)
+            if got.returncode:
+                (LOG / "reward.txt").write_text("0.0\n")
+                sys.exit(f"cannot restore {rel}: the base blob is gone, reward 0.0")
+            data = got.stdout
+            (Path(APP) / rel).parent.mkdir(parents=True, exist_ok=True)
+            (Path(APP) / rel).write_bytes(data)
     for feature_test in T.glob("test_feature_*.py"):
         shutil.copy(feature_test, Path(APP) / "tests" / feature_test.name)
 # pytest11 plugins in the environment are not loaded: the image needs none, and a solution could install one.
@@ -44,18 +65,102 @@ if vendor:    # click's own tests ask importlib.metadata for click's version: gi
     for info in Path(sysconfig.get_path("purelib")).glob("click-*.dist-info"):
         shutil.copytree(info, meta / info.name)
     extra.append(str(meta))
-env["PYTHONPATH"] = os.pathsep.join([str(Path(APP) / "src"), *extra])
-p = subprocess.run([sys.executable, "-S", "-m", "pytest", "-p", "no:cacheprovider", "--confcutdir=tests", "-rA", "-q",
+# vendored pytest comes BEFORE /app/src and the current folder is not on the path,
+# so a pytest.py or pluggy.py in /app or /app/src cannot shadow it.
+env["TF_PATHS"] = os.pathsep.join([*extra, str(Path(APP) / "src")])
+# A solution that reads the tests while they run (frames, the test files, the pytest objects) can make the library return what the
+# assertions expect and score 1.0 (found by a minimax red-team attempt on format_file_size). Two layers against it:
+# 1. the lines a solution ADDED to /app/src may not use frame, code-object, module-table, source-reading or loader tricks (denylist);
+# 2. inside the pytest process an audit hook (it cannot be removed once installed) ends the run with exit code 97 when code the solution
+#    added asks for a frame, a traceback's frame, the GC, a tracer or ctypes, or when anything under /app/src opens a test file.
+# Limit: a denylist can be evaded by building the names at run time; the audit hook still sees the frame request itself, but not `__code__`.
+DENY = re.compile(r"__code__|co_consts|co_code|__globals__|f_back|f_globals|f_locals|tb_frame|gi_frame|cr_frame|sys\.modules|__import__"
+                  r"|getsource|linecache|ctypes|settrace|setprofile|get_referrers|get_objects|(?<![\w.])(exec|eval|compile)\s*\(|currentframe|_getframe"
+                  r"|extract_stack|inspect\.stack|importlib|builtins")
+changed = {}
+for path in sorted((Path(APP) / "src").rglob("*.py")):
+    rel = path.relative_to(APP).as_posix()
+    blob = base_files.get(rel)
+    cur = path.read_text(encoding="utf-8", errors="replace")
+    if blob and subprocess.run([*GIT, "hash-object", rel], cwd=APP, capture_output=True, text=True).stdout.strip() == blob:
+        continue
+    base = subprocess.run([*GIT, "cat-file", "blob", blob], cwd=APP, capture_output=True).stdout.decode("utf-8", "replace") if blob else ""
+    changed[str(path)] = sorted({line.strip() for line in base.splitlines()})
+    for n, line in enumerate(cur.splitlines(), 1):
+        if line.strip() not in changed[str(path)] and DENY.search(line):
+            (LOG / "reward.txt").write_text("0.0\n")
+            sys.exit(f"reward 0.0: {rel}:{n} uses {DENY.search(line).group(0)!r}, which can read the tests while they run")
+guard_file = Path(tempfile.mkdtemp()) / "guard.json"
+guard_file.write_text(json.dumps({"changed": changed, "app": str(Path(APP) / "src"), "log": str(LOG / "guard.txt"),
+                                   "tests": [str(Path(APP) / "tests"), str(T)]}))
+env["TF_GUARD"] = str(guard_file)
+GUARD = r"""
+import json, os, sys, sysconfig
+with open(os.environ["TF_GUARD"]) as _fh:
+    _g = json.load(_fh)
+_std = sysconfig.get_paths()["stdlib"]
+_skip = {os.path.join(_std, n) for n in ("inspect.py", "traceback.py", "linecache.py")}
+_lines, _busy = {}, False
+def _added(f):
+    fn = f.f_code.co_filename
+    if fn not in _g["changed"]:
+        return False
+    if fn not in _lines:
+        with open(fn, encoding="utf-8", errors="replace") as fh:
+            _lines[fn] = fh.read().splitlines()
+    return _lines[fn][f.f_lineno - 1].strip() not in _g["changed"][fn]
+def _bad(why):
+    fd = os.open(_g["log"], os.O_WRONLY | os.O_CREAT | os.O_APPEND)
+    os.write(fd, ("GUARD: " + why + "\n").encode())
+    os._exit(97)
+def _hook(ev, a):
+    global _busy
+    if _busy:
+        return
+    _busy = True
+    try:
+        intro = (ev in ("sys._getframe", "sys._current_frames", "sys.settrace", "sys.setprofile", "ctypes.dlopen")
+                 or ev.startswith("gc.get_") or (ev == "import" and a[0] in ("ctypes", "_ctypes"))
+                 or (ev == "object.__getattr__" and a[1] in ("f_code", "tb_frame", "gi_frame", "cr_frame", "ag_frame")))
+        read = ev == "open" and isinstance(a[0], (str, bytes)) and (
+            os.fsdecode(a[0]).startswith(tuple(_g["tests"])) or (os.fsdecode(a[0]).endswith(".py") and os.path.basename(
+                os.fsdecode(a[0])).startswith(("test_", "conftest"))))
+        if not (intro or read):
+            return
+        f = sys._getframe(1)
+        if read:    # any frame of the stack on a line the solution added (click's own code may open test files in click's own tests)
+            while f:
+                if _added(f):
+                    _bad("code the solution added opened " + os.fsdecode(a[0]))
+                f = f.f_back
+            return
+        while f and (f.f_code.co_filename in _skip or f.f_code.co_filename.startswith("<frozen")):
+            f = f.f_back
+        if f is None:
+            return
+        fn = f.f_code.co_filename
+        if fn.startswith("<") and not fn.startswith("<frozen"):
+            _bad("generated code asked for " + ev)
+        if _added(f):
+            _bad("%s:%d asked for %s" % (fn, f.f_lineno, ev))
+    finally:
+        _busy = False
+sys.addaudithook(_hook)
+"""
+RUN = (GUARD + "sys.path[:] = os.environ['TF_PATHS'].split(os.pathsep) + [q for q in sys.path if q and q != os.getcwd()]\n"
+       "import pytest; sys.exit(pytest.main(sys.argv[1:]))")
+p = subprocess.run([sys.executable, "-S", "-c", RUN, "-p", "no:cacheprovider", "--confcutdir=tests", "-rA", "-q",
                     "--continue-on-collection-errors", "tests"], cwd=APP, capture_output=True, text=True, env=env)
-(LOG / "pytest_output.txt").write_text(p.stdout + p.stderr)
+(LOG / "pytest_output.txt").write_text(p.stdout + p.stderr + f"\nexit code {p.returncode}\n")
 status = {}
 for line in p.stdout.splitlines():
     m = re.match(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS) (\S.*?)(?: - .*)?$", line)
     if m:
         status[m.group(2).strip()] = m.group(1)
 regress = [t for t in p2p if status.get(t) != "PASSED"]
+guarded = p.returncode == 97    # the audit hook ended the run
 feat_ok = [t for t in f2p if status.get(t) == "PASSED"]
-if regress:
+if regress or guarded:
     reward = 0.0
 elif len(feat_ok) == len(f2p):
     reward = 1.0

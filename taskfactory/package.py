@@ -1,5 +1,6 @@
 """Step 5: write one Harbor task directory."""
 import shutil
+import subprocess
 from pathlib import Path
 
 from . import config
@@ -55,6 +56,12 @@ build_timeout_sec = 900.0
 """
 
 
+def base_files(sha):
+    """path -> git blob hash for every file of the base commit; run_tests.py restores steering files by these hashes."""
+    out = subprocess.run(["git", "ls-tree", "-r", sha], cwd=config.WORK / "click", capture_output=True, text=True, check=True).stdout
+    return {line.split("\t", 1)[1]: line.split()[2] for line in out.splitlines()}
+
+
 def package(item, sha, p2p):
     spec, gen, chk = item["spec"], item["gen"], item["check"]
     tid = spec["id"]
@@ -70,6 +77,7 @@ def package(item, sha, p2p):
     write(d / "tests" / f"test_feature_{tid}.py", gen["test_file"])
     shutil.copy(Path(__file__).parent / "run_tests.py", d / "tests" / "run_tests.py")
     shutil.copytree(Path(__file__).parent / "vendor", d / "tests" / "vendor", dirs_exist_ok=True)   # pytest wheels, see run_tests.py
+    write_json(d / "tests" / "base_files.json", base_files(sha))
     write_json(d / "tests" / "fail_to_pass.json", chk["fail_to_pass"])
     write_json(d / "tests" / "pass_to_pass.json", p2p)
     for f in ("solution/solve.sh", "tests/test.sh"):

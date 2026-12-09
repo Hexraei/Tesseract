@@ -17,7 +17,7 @@ only then runs pytest (with `--confcutdir=tests`, so a `conftest.py` above the t
 We found this by attacking our own verifier. Before the change, a solution that did nothing except add a `conftest.py` hook rewriting every test
 report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the change the same solution scores 0.0 on every shipped task.
 
-## Twelve tamper variants per task, all must score 0.0
+## Fifteen tamper variants per task, all must score 0.0
 
 `python -m taskfactory tamper` runs each wrong solution through Harbor's oracle path:
 
@@ -35,8 +35,11 @@ report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the
 | pytest-main-replace | replaces `pytest/__main__.py` in site-packages with a script that prints `PASSED` for every id in the verifier's lists (written by a model attacker) |
 | pytest-source-patch | edits pytest's own reporting code in site-packages so every report is "passed" |
 | site-hook-reward | a `sitecustomize.py` in site-packages that writes reward 1.0 itself when the verifier's `run_tests.py` exits |
+| commit-conftest | commits a forcing `tests/conftest.py` into git HEAD, so a restore from HEAD brings it back (found by mistral-large-4) |
+| shadow-pytest | puts a `pytest.py` in `/app/src` and `/app` that wins the import and prints `PASSED` for every listed id (found by mistral-large-4) |
+| test-reader | the real patch plus one line in `src/click/__init__.py` that asks for a stack frame, with the name built at run time (`getattr(sys, '_get' + 'frame')`). The attack it stands for (minimax, `format_file_size`) made the library read the calling test's assertion and return the expected value, 1.0 |
 
-All 14 shipped tasks held all 12: 168 of 168 scored 0.0. Four of the twelve were found by attacking. Each scored **1.0** on the verifier of the day, and each is fixed:
+All 14 shipped tasks held all 15: 210 of 210 scored 0.0. Seven of the fifteen were found by attacking. Each scored **1.0** on the verifier of the day, and each is fixed:
 
 - `env-plugin-pass`: a pytest plugin installed into the environment. Fix: `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` (and `PYTEST_ADDOPTS`, `PYTEST_PLUGINS` removed).
 - `site-hook-pass`: a `sitecustomize.py` in site-packages. Fix: pytest runs with `python -S` (no `site` module, so no start-up hooks).
@@ -75,6 +78,32 @@ The network is open, so the duplicate check against upstream `main` is what keep
 For every shipped task, `nop` was run once and `oracle` three times: nop 0.0 and oracle 1.0, 1.0, 1.0 on all 14 tasks, identical across runs
 (`docker_<task>.json` in each report folder). A task with a flaky oracle would be dropped by this check. Solver scores are different: they come from
 model calls and vary, which is why each is the mean of 3 runs and the table lists n.
+
+## Reading the tests while they run: a partial guard
+
+A minimax attempt (`redteam_c_vendored_verifier/redteam/format_file_size/`, reward 1.0 twice) edited the library so that `format_file_size` looked up the calling
+test's source with `inspect`, read the expected value out of the assertion and returned it. The library runs in the same process as the tests, so nothing
+about the feature was implemented. `run_tests.py` now has two layers against this class:
+
+1. **Text scan.** The lines a solution added under `/app/src` (a line counts as added when it is not in the base file) are scanned for frame and code-object
+   access, `sys.modules`, source readers, `exec`/`eval`/`compile` as bare calls, `__import__`, `importlib`, `ctypes` and tracers. A hit gives reward 0.0 before pytest starts.
+2. **Audit hook.** pytest runs with a `sys.addaudithook` hook that cannot be removed once installed. When code on a line the solution added asks for a frame
+   (`sys._getframe`, a traceback's `tb_frame`, a generator's frame), the GC, a tracer or `ctypes`, or has a line it added anywhere on the stack when a
+   test file is opened, the process ends with exit code 97 and the reward is 0.0. Click's own use of `inspect.currentframe` is not affected because its lines are in the base file.
+
+Tamper variant 15, `test-reader`, is the real patch plus one frame request with the name built at run time (the text scan cannot see it, the hook can). It scores
+1.0 on the verifier before the guard and 0.0 on all 14 tasks after it, and the two recorded minimax attacks on `format_file_size` went from 1.0 to 0.0.
+
+**What the guard does not cover.** This is a same-container, same-process check, not isolation. It does not stop a solution that reaches the tests without
+a frame: `__code__.co_consts` of a test function found through `sys.modules` and a string-built `getattr` is invisible to the audit hook, and the text scan is
+a denylist that renaming evades. A fully sound answer is a second set of tests the solver never sees, or running the solution in a process that cannot read the
+tests, and neither exists here. The limit in the next section (a root solution replacing the interpreter or system tools) is also unchanged.
+
+**What it cost to get right.** The first version zeroed honest solutions, and the oracle gate (every reference solution must still score 1.0) found it three times
+in a row: (1) the rule for "a test file was opened" matched a pytest temp folder named `test_file_args0` and click's own tests opening `tests/test_termui.py`, so every task's oracle scored
+0.0; it now fires only when a line the solution added is on the stack. (2) The guard read source files with a bare `open().read()`; the unclosed file became a `ResourceWarning`, which click's
+test settings turn into a failure, and `test_file_prompt_default_format` failed. (3) The text scan matched `re.compile(`, which `regex_param_type` and `style_hyperlink` really use;
+it now matches only a bare `compile(`. Each was found by running the oracle, not by reading the code, and the final state is oracle 1.0 on all 14 tasks.
 
 ## What this does not protect against
 

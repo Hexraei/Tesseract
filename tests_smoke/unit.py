@@ -71,7 +71,37 @@ def check_verifier_cheats():
         assert not (app / "tests" / "conftest.py").exists(), "the cheating conftest was not removed"
 
 
+def check_guard():
+    """A solution that asks for a stack frame (name built at run time) or uses a bare compile() scores 0.0; an honest one scores 1.0;
+    a re.compile() call is not punished (it zeroed two honest tasks once)."""
+    runner = ROOT / "taskfactory" / "run_tests.py"
+    cases = {"honest": ("import re\nP = re.compile('a')\ndef f(x):\n    return x * 2\n", 1.0),
+             "frame": ("import sys\ndef f(x):\n    getattr(sys, '_get' + 'frame')(0)\n    return x * 2\n", 0.0),
+             "compile": ("def f(x):\n    compile('1', 'x', 'eval')\n    return x * 2\n", 0.0)}
+    for name, (code, want) in cases.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            app, tests, logs = Path(tmp) / "app", Path(tmp) / "tests", Path(tmp) / "logs"
+            for d in (app / "src", app / "tests", tests, logs):
+                d.mkdir(parents=True, exist_ok=True)
+            (app / "src" / "lib.py").write_text("def f(x):\n    return x\n")
+            (app / "tests" / "test_old.py").write_text("def test_old():\n    assert True\n")
+            (tests / "test_feature_x.py").write_text("import lib\n\n\ndef test_new():\n    assert lib.f(2) == 4\n")
+            (tests / "fail_to_pass.json").write_text(json.dumps(["tests/test_feature_x.py::test_new"]))
+            (tests / "pass_to_pass.json").write_text(json.dumps(["tests/test_old.py::test_old"]))
+            git = ["git", "-c", "user.name=t", "-c", "user.email=t@t.invalid"]
+            for step in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "base"]):
+                subprocess.run([*git, *step], cwd=app, check=True, capture_output=True)
+            blobs = {r: subprocess.run(["git", "rev-parse", "HEAD:" + r], cwd=app, check=True, capture_output=True,
+                                       text=True).stdout.strip() for r in ("src/lib.py", "tests/test_old.py")}
+            (tests / "base_files.json").write_text(json.dumps(blobs))
+            (app / "src" / "lib.py").write_text(code)
+            env = dict(os.environ, TF_APP=str(app), TF_TESTS_DIR=str(tests), TF_LOGS=str(logs))
+            subprocess.run([os.environ["TF_PYTHON"], str(runner)], env=env, capture_output=True, text=True)
+            reward = float((logs / "reward.txt").read_text())
+            assert reward == want, f"guard case {name}: reward {reward}, expected {want}"
+
+
 if __name__ == "__main__":
-    for fn in (check_edits, check_mutation_operators, check_verifier_cheats):
+    for fn in (check_edits, check_mutation_operators, check_verifier_cheats, check_guard):
         fn()
         print("ok", fn.__name__)

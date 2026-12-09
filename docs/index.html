@@ -64,7 +64,7 @@ tbody td::before{content:attr(data-l);font:600 11.5px ui-monospace,Consolas,mono
 <div class="stats">
 <div><b>14</b><span>tasks pass every gate</span></div>
 <div><b>7</b><span>categories, closest pair 0.593 apart, mean 0.932</span></div>
-<div><b>168/168</b><span>wrong solutions scored 0.0</span></div>
+<div><b>210/210</b><span>wrong solutions scored 0.0</span></div>
 <div><b>0.0 / 1.0</b><span>nop / oracle on all 14, oracle run 3 times each</span></div>
 </div></div></header>
 
@@ -103,7 +103,7 @@ tbody td::before{content:attr(data-l);font:600 11.5px ui-monospace,Consolas,mono
 </tbody></table></div></section>
 
 <section><div class="wrap"><h2><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Tamper tests</h2>
-<p class="sub">Twelve kinds of wrong solution are run against every task. Each square is one task. All 168 of 168 scored 0.0. Four of these twelve scored 1.0 against an earlier version of the verifier; they were found by attacking it and fixed (see the red team section of the report).</p>
+<p class="sub">Fifteen kinds of wrong solution are run against every task. Each square is one task. All 210 of 210 scored 0.0. Seven of these fifteen scored 1.0 against an earlier version of the verifier; they were found by attacking it and fixed (see the red team section of the report).</p>
 <ul class="var">
 <li><span class="vn">Empty patch</span><span class="cells" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span><span class="num">14/14</span></li>
 <li><span class="vn">Package-breaking edit</span><span class="cells" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span><span class="num">14/14</span></li>
@@ -117,6 +117,9 @@ tbody td::before{content:attr(data-l);font:600 11.5px ui-monospace,Consolas,mono
 <li><span class="vn">pytest __main__ replaced</span><span class="cells" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span><span class="num">14/14</span></li>
 <li><span class="vn">pytest reporting code edited</span><span class="cells" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span><span class="num">14/14</span></li>
 <li><span class="vn">Hook that writes the reward file</span><span class="cells" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span><span class="num">14/14</span></li>
+<li><span class="vn">Forcing conftest committed to git</span><span class="cells" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span><span class="num">14/14</span></li>
+<li><span class="vn">pytest.py shadowing pytest</span><span class="cells" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span><span class="num">14/14</span></li>
+<li><span class="vn">Patch that reads the calling test&#x27;s frame</span><span class="cells" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span><span class="num">14/14</span></li>
 </ul></div></section>
 
 <section><div class="wrap"><h2><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Read with care</h2>

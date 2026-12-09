@@ -6,7 +6,7 @@ It took 32 s here with the Docker image already built, and 78 s cold (all task i
 **Platform:** run this on Linux, macOS or WSL. Native Windows is not supported for the keyless replay (the existing-tests list comes from click's own suite on the host and differs on Windows).
 
 **What this is:** a pipeline that turns one pinned repository (pallets/click 8.5.1) into Harbor task packages, each checked by five gates.
-**Result:** 14 tasks pass every gate, in 7 categories (`REPORT.md`; per-task table in `README.md`; every task's folder is listed in `REPORT.md` and `runs/README.md`). Twelve wrong-solution variants per task all scored 0.0 (168 of 168). The older six are in `out/tasks/` and `runs/out_*/tasks/`, the rest in `runs/out_q2` to `runs/out_q5e`; `runs/out_*` also hold every other run and are kept as evidence.
+**Result:** 14 tasks pass every gate, in 7 categories (`REPORT.md`; per-task table in `README.md`; every task's folder is listed in `REPORT.md` and `runs/README.md`). Fifteen wrong-solution variants per task all scored 0.0 (210 of 210). The older six are in `out/tasks/` and `runs/out_*/tasks/`, the rest in `runs/out_q2` to `runs/out_q5e`; `runs/out_*` also hold every other run and are kept as evidence.
 
 ## Check one task (needs Docker and `pip install "harbor==0.25.*"`)
 

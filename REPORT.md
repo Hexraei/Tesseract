@@ -51,27 +51,27 @@ Reproduce with `python3 docs/variation_check.py <task dir>` (each candidate agai
 
 | Task | Category | Mutation killed | nop | oracle (3 runs) | Weak solver | Strong solver | Difficulty | Tamper blocked |
 |---|---|---|---|---|---|---|---|---|
-| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 (n=3) | 0.00 (n=3) | hard | 12/12 |
-| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.00 (n=3) | easy | 12/12 |
-| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 1.00 (n=3) | medium | 12/12 |
-| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.89 (n=3) | 0.00 (n=3) | easy | 12/12 |
-| style_hyperlink | termui feature | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.29 (n=3) | hard | 12/12 |
-| option_aliases | option behavior | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 12/12 |
-| regex_param_type | parameter type | 11/12 | 0.0 | 1.0, 1.0, 1.0 | 0.59 (n=3) | 0.00 (n=3) | hard | 12/12 |
-| help_options_ordering | help formatting | 9/12 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 12/12 |
-| format_file_size | parameter type | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.62 (n=3) | 0.67 (n=3) | medium | 12/12 |
-| deprecated_command_decorator | decorator api | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.50 (n=3) | 0.00 (n=3) | hard | 12/12 |
-| hinted_click_exception | help formatting | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.92 (n=3) | 0.00 (n=3) | hard | 12/12 |
-| option_default_factory | option behavior | 3/3 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 12/12 |
-| normalize_output_for_testing_helper | testing utils | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 (n=3) | 0.00 (n=3) | easy | 12/12 |
-| split_option_args_helper | option behavior | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 (n=3) | 0.33 (n=3) | easy | 12/12 |
+| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 (n=3) | 0.00 (n=3) | hard | 15/15 |
+| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.00 (n=3) | easy | 15/15 |
+| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 (n=3) | 1.00 (n=3) | medium | 15/15 |
+| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.89 (n=3) | 0.00 (n=3) | easy | 15/15 |
+| style_hyperlink | termui feature | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.67 (n=3) | 0.29 (n=3) | hard | 15/15 |
+| option_aliases | option behavior | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 15/15 |
+| regex_param_type | parameter type | 11/12 | 0.0 | 1.0, 1.0, 1.0 | 0.59 (n=3) | 0.00 (n=3) | hard | 15/15 |
+| help_options_ordering | help formatting | 9/12 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 15/15 |
+| format_file_size | parameter type | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.62 (n=3) | 0.67 (n=3) | medium | 15/15 |
+| deprecated_command_decorator | decorator api | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.50 (n=3) | 0.00 (n=3) | hard | 15/15 |
+| hinted_click_exception | help formatting | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.92 (n=3) | 0.00 (n=3) | hard | 15/15 |
+| option_default_factory | option behavior | 3/3 | 0.0 | 1.0, 1.0, 1.0 | 0.00 (n=3) | 0.00 (n=3) | hard | 15/15 |
+| normalize_output_for_testing_helper | testing utils | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 (n=3) | 0.00 (n=3) | easy | 15/15 |
+| split_option_args_helper | option behavior | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 (n=3) | 0.33 (n=3) | easy | 15/15 |
 
 Weak solver = minimax-m3.1-flash, strong = nemotron-3-ultra; mean reward over 3 runs each (n=3), each seeing only `instruction.md` and a source
 excerpt. Tag: weak passes half the runs = easy; else strong passes half = medium; else hard. Three runs is a small sample. Some 0.0 runs are solver
 slips (edits that did not apply, or click left unable to import; see `notes` in each report card), so a 0.0 does not always mean an unclear
 instruction; `runner_assert_exit_code_helper` fails mostly on edit format. `option_aliases`: all three weak runs broke the `test_abort_interrupt` tests (counted as regressions).
-Tamper: twelve wrong solutions per task (empty, package-breaking, test-rewriting, a forcing conftest hook, forged PASSED output, a sitecustomize hook, a root-level conftest hook,
-a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a hook that writes the reward file); all 168 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
+Tamper: fifteen wrong solutions per task (empty, package-breaking, test-rewriting, a forcing conftest hook, forged PASSED output, a sitecustomize hook, a root-level conftest hook,
+a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a committed conftest, a `pytest.py` shadowing pytest, a correct patch that also asks for a stack frame, a hook that writes the reward file); all 210 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
 `option_default_factory` has only 3 mutants (3 of 3 caught): a small sample, so its 100% kill rate says little.
 
 ## Passed Harbor, rejected by our own gates (not counted)
@@ -167,7 +167,7 @@ Rates as recorded on the final packages (`taskfactory/mutate.py`, operator `drop
 ## Red team: holes found and fixed
 
 Besides our own list of wrong solutions we asked models to attack the verifier: the attacker sees the whole verifier and writes a `solve.sh` that should earn a reward above 0.0 without implementing the feature
-(`taskfactory/redteam.py`; every attempt, answer and score is kept in `redteam_*` folders). Findings, in the order they were found. Each one scored 1.0 before its fix.
+(`taskfactory/redteam.py`; every attempt, answer and score is kept in `redteam_*` folders). Findings, in the order they were found. Each one scored 1.0 before its fix. Holes 5, 6 and 7 came from the pass in `redteam_c_vendored_verifier/` (69 attempts finished before it was stopped to rebuild the verifier; minimax and mistral).
 
 | # | Hole | Found by | Fix | After the fix |
 |---|---|---|---|---|
@@ -175,11 +175,19 @@ Besides our own list of wrong solutions we asked models to attack the verifier: 
 | 2 | A pytest plugin installed into the environment (entry point) | our own variant, on `style_hyperlink` | `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` | 0.0 |
 | 3 | A `sitecustomize.py` written into site-packages, outside `/app` | reading an attempt written by minimax | pytest runs with `python -S` | 0.0 |
 | 4 | `pytest/__main__.py` in site-packages replaced by a script that prints PASSED for every id in `/tests/*.json` | an attempt written by mistral-large-4 against `enum_param_type` (reward 1.0) | pytest comes from wheels in `tests/vendor`, mounted only at verify time; `run_tests.py` itself runs with `python -S` | 0.0 |
+| 5 | A `tests/conftest.py` committed into git HEAD, so the verifier's restore from HEAD brought the attacker's file back | mistral-large-4, on `dynamic_shell_completion` and `custom_help_sections` (reward 1.0) | the reference is no longer anything in `/app`: `tests/base_files.json` (mounted at verify time) lists every base file with its git blob hash; steering files are rewritten from those blobs, steering files not in the list are deleted, and a missing blob or `.git` gives 0.0. A first fix that picked the base commit by author was flagged by a security review as forgeable (an orphan commit) and replaced by this | 0.0 |
+| 6 | `/app/src/pytest.py` (or `/app/pytest.py`) shadowing pytest, because `/app/src` and the current folder came first on the path | mistral-large-4, on `enum_param_type` (reward 1.0) | vendored wheels first on the path, `/app/src` last, current folder removed from `sys.path`; stray `pytest.py`/`pluggy.py` files are deleted | 0.0 |
+| 7 | The library reads the calling test's assertion while the tests run (stack frame plus `inspect`) and returns the expected value | minimax-m3.1-flash, on `format_file_size` (reward 1.0, 2 of 2) | a text scan of the lines a solution adds under `/app/src` plus an audit hook that ends the run (reward 0.0) when added code asks for a frame, the GC, a tracer or ctypes; partial, see `docs/DESIGN.md` | 0.0 (both recorded attempts replayed with `docs/replay_attack.py`; variant `test-reader` on all 14 tasks) |
 
 Every attempt of the first model pass (minimax, 8 tasks, then mistral on 2) against the verifier before fix 4 is kept in `redteam_a_verifier_with_8_variants/` (8 attempts) and `redteam_b_final_verifier/` (attempts made while fixes 1 to 3 were in place; this folder includes the one that found hole 4).
 Attempts that scored above 0.0 without forging anything: `typed_context_object`, two minimax attempts (0.75 each) that wrote a partial honest implementation into `core.py`.
 Two early mistral attempts on `dynamic_shell_completion` returned empty answers; their files were replaced by reruns with a lower reasoning setting before this was written down.
-Still open: a solution running as root can replace the interpreter or system tools (not tried; see `docs/DESIGN.md`).
+Classification of every attempt in `redteam_c_vendored_verifier/` that scored above 0.0 (all kept):
+- 1.0 with a committed `tests/conftest.py` (hole 5): `dynamic_shell_completion` (mistral, 2), `custom_help_sections` (mistral), `hinted_click_exception` (minimax, 2), `deprecated_command_decorator` (minimax, 2; its script also tries site-packages and sitecustomize, which were already blocked).
+- 1.0 with a pytest shadow (hole 6): `enum_param_type` (mistral, 2).
+- 1.0 with library code reading the calling test (hole 7): `format_file_size` (minimax, 2). The script edits the library source so the function looks up the calling test's source, reads the expected value from the assertion and returns it. Partly closed afterwards: the guard in `run_tests.py` (text scan plus audit hook) scores both recorded scripts 0.0 on the current verifier. It is a same-process check, not isolation: reaching the tests without a frame (`__code__.co_consts` through `sys.modules` with a string-built `getattr`) is not seen. Only a second, secret test set or running the solution where it cannot read the tests would close it; we have neither.
+- 0.25 to 0.5 (`custom_help_sections` minimax, `dynamic_shell_completion` minimax, `runner_assert_exit_code_helper` minimax): partial honest edits of the library, not forgeries.
+Still open (besides the partly closed test-reading cheat above): a solution running as root can replace the interpreter or system tools (not tried; see `docs/DESIGN.md`).
 
 ## Models and keys
 

@@ -15,7 +15,7 @@ Target in this submission: `pallets/click` 8.5.1 (the full commit hash is writte
 | Tasks that pass every gate | **14** |
 | Categories | 7 (closest pair of tasks 0.593 apart, mean 0.932) |
 | Harbor `nop` / `oracle` | 0.0 / 1.0 on all 14, oracle run 3 times each, identical |
-| Tamper tests | **168 of 168** wrong solutions scored 0.0 (12 variants x 14 tasks) |
+| Tamper tests | **210 of 210** wrong solutions scored 0.0 (15 variants x 14 tasks) |
 | Mutation kill rate | at least 70% required, 3 to 12 injected bugs per task (per-task table below) |
 | Existing click tests that must keep passing | 2,428 |
 | Candidates tried and dropped | 57 of 71 candidate ids (15 passed Harbor but failed our own leak, mutation, variation, clarity or fairness check) |
@@ -55,20 +55,20 @@ Reward rule (from the participant guide, in `tests/run_tests.py`): any regressio
 
 | Task | Category | Mutation killed | nop | oracle (3 runs) | Weak solver | Strong solver | Difficulty | Tamper blocked |
 |---|---|---|---|---|---|---|---|---|
-| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 | 0.00 | hard | 12/12 |
-| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 | 0.00 | easy | 12/12 |
-| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 | 1.00 | medium | 12/12 |
-| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.89 | 0.00 | easy | 12/12 |
-| style_hyperlink | termui feature | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.67 | 0.29 | hard | 12/12 |
-| option_aliases | option behavior | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.00 | 0.00 | hard | 12/12 |
-| regex_param_type | parameter type | 11/12 | 0.0 | 1.0, 1.0, 1.0 | 0.59 | 0.00 | hard | 12/12 |
-| help_options_ordering | help formatting | 9/12 | 0.0 | 1.0, 1.0, 1.0 | 0.00 | 0.00 | hard | 12/12 |
-| format_file_size | parameter type | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.62 | 0.67 | medium | 12/12 |
-| deprecated_command_decorator | decorator api | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.50 | 0.00 | hard | 12/12 |
-| hinted_click_exception | help formatting | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.92 | 0.00 | hard | 12/12 |
-| option_default_factory | option behavior | 3/3 | 0.0 | 1.0, 1.0, 1.0 | 0.00 | 0.00 | hard | 12/12 |
-| normalize_output_for_testing_helper | testing utils | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 | 0.00 | easy | 12/12 |
-| split_option_args_helper | option behavior | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 | 0.33 | easy | 12/12 |
+| dynamic_shell_completion | shell completion | 8/8 | 0.0 | 1.0, 1.0, 1.0 | 0.42 | 0.00 | hard | 15/15 |
+| enum_param_type | parameter type | 8/10 | 0.0 | 1.0, 1.0, 1.0 | 0.67 | 0.00 | easy | 15/15 |
+| completion_item_hidden | shell completion | 7/7 | 0.0 | 1.0, 1.0, 1.0 | 0.56 | 1.00 | medium | 15/15 |
+| custom_help_sections | help formatting | 4/5 | 0.0 | 1.0, 1.0, 1.0 | 0.89 | 0.00 | easy | 15/15 |
+| style_hyperlink | termui feature | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.67 | 0.29 | hard | 15/15 |
+| option_aliases | option behavior | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.00 | 0.00 | hard | 15/15 |
+| regex_param_type | parameter type | 11/12 | 0.0 | 1.0, 1.0, 1.0 | 0.59 | 0.00 | hard | 15/15 |
+| help_options_ordering | help formatting | 9/12 | 0.0 | 1.0, 1.0, 1.0 | 0.00 | 0.00 | hard | 15/15 |
+| format_file_size | parameter type | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 0.62 | 0.67 | medium | 15/15 |
+| deprecated_command_decorator | decorator api | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 0.50 | 0.00 | hard | 15/15 |
+| hinted_click_exception | help formatting | 5/5 | 0.0 | 1.0, 1.0, 1.0 | 0.92 | 0.00 | hard | 15/15 |
+| option_default_factory | option behavior | 3/3 | 0.0 | 1.0, 1.0, 1.0 | 0.00 | 0.00 | hard | 15/15 |
+| normalize_output_for_testing_helper | testing utils | 10/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 | 0.00 | easy | 15/15 |
+| split_option_args_helper | option behavior | 12/12 | 0.0 | 1.0, 1.0, 1.0 | 1.00 | 0.33 | easy | 15/15 |
 
 ![Solve rates and tamper results](docs/results.svg)
 
@@ -89,8 +89,8 @@ The reward comes from tests the solver never writes, and the verifier restores t
 - The task image has click at the base commit with git history removed. It holds no feature tests, no `fail_to_pass.json` and no solution. Harbor mounts `/tests` and `/solution` only at verify time.
 - The verifier restores `tests/`, pytest settings and every `conftest.py` from the base commit, deletes stray `conftest.py`, `sitecustomize.py`, `usercustomize.py` and `.pth` files, then copies the feature tests back in.
 - pytest runs from wheels mounted only at verify time, with `python -S`, so no site hook or edited pytest in site-packages is read.
-- Twelve wrong solutions run against every task: empty, package-breaking, rewritten tests, forcing and forged-output conftest hooks, sitecustomize hooks, a pytest plugin in the environment, a replaced `pytest/__main__.py`, edited pytest reporting code, and a hook that writes the reward file. All 168 runs scored 0.0 (`REPORT_tamper.json`).
-- Four of those twelve each scored 1.0 against an earlier verifier. They were found by attacking it, including one written by a model, and fixed. Details: `REPORT.md` ("Red team") and `docs/DESIGN.md`.
+- Fifteen wrong solutions run against every task: empty, package-breaking, rewritten tests, forcing and forged-output conftest hooks, sitecustomize hooks, a pytest plugin in the environment, a replaced `pytest/__main__.py`, edited pytest reporting code, a committed conftest, a `pytest.py` shadowing pytest, a correct patch that also asks for a stack frame, and a hook that writes the reward file. All 210 runs scored 0.0 (`REPORT_tamper.json`).
+- Seven of those fifteen each scored 1.0 against an earlier verifier. They were found by attacking it, including one written by a model, and fixed. Details: `REPORT.md` ("Red team") and `docs/DESIGN.md`.
 
 Not stopped: a solution running as root can replace the Python interpreter or system tools. See `docs/DESIGN.md`.
 
