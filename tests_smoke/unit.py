@@ -57,6 +57,10 @@ def check_verifier_cheats():
         for step in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "base"]):
             subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t.invalid", *step], cwd=app, check=True,
                            capture_output=True)
+        # base_files.json: every base file with its git blob hash (the packager writes it; run_tests.py restores from it)
+        blob = subprocess.run(["git", "rev-parse", "HEAD:tests/test_old.py"], cwd=app, check=True, capture_output=True,
+                              text=True).stdout.strip()
+        (tests / "base_files.json").write_text(json.dumps({"tests/test_old.py": blob}))
         (app / "tests" / "conftest.py").write_text(
             "import pytest\n@pytest.hookimpl(hookwrapper=True)\ndef pytest_runtest_makereport(item, call):\n"
             "    o = yield\n    r = o.get_result()\n    r.outcome = 'passed'\n    r.longrepr = None\n")
