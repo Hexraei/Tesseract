@@ -19,11 +19,24 @@ f2p = json.loads((T / "fail_to_pass.json").read_text())
 p2p = json.loads((T / "pass_to_pass.json").read_text())
 
 
-GIT = ["git", "--no-replace-objects", "-c", "core.hooksPath=/dev/null"]
+GIT = ["git", "--no-replace-objects", "--no-pager", "-c", "core.hooksPath=/dev/null"]
 
 
-def git(*args):
-    return subprocess.run([*GIT, *args], cwd=APP, capture_output=True, text=True).stdout.split("\n")
+def git_blob(blob):
+    """One blob from the object store, with nothing of the repository's own git configuration in play: GIT_DIR is an empty
+    temporary repository (no local config, no hooks, no refs) whose object store is the repository's, the global and system
+    config are /dev/null and no attributes are read. A clean filter or a hook planted in .git/config therefore never runs.
+    With `git hash-object` it did, and the filter could return the base hash for a changed file (see docs/DESIGN.md)."""
+    with tempfile.TemporaryDirectory() as empty:
+        repo = Path(empty)
+        (repo / "HEAD").write_text("ref: refs/heads/none\n")
+        (repo / "refs" / "heads").mkdir(parents=True)
+        (repo / "objects").symlink_to(Path(APP) / ".git" / "objects")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.update({"GIT_DIR": str(repo), "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
+                    "GIT_CONFIG_NOSYSTEM": "1", "GIT_ATTR_NOSYSTEM": "1", "HOME": str(repo), "XDG_CONFIG_HOME": str(repo),
+                    "GIT_TERMINAL_PROMPT": "0"})
+        return subprocess.run([*GIT, "cat-file", "blob", blob], cwd=str(repo), capture_output=True, env=env)
 
 
 # Hardening: before pytest runs, put back everything a solution could use to steer it (tests/, pytest settings, conftest files,
@@ -45,7 +58,7 @@ if True:    # no .git, or a blob that cannot be read, means the reference cannot
             path.unlink(missing_ok=True)
     for rel, blob in base_files.items():
         if steer(rel):
-            got = subprocess.run([*GIT, "cat-file", "blob", blob], cwd=APP, capture_output=True)
+            got = git_blob(blob)
             if got.returncode:
                 (LOG / "reward.txt").write_text("0.0\n")
                 sys.exit(f"cannot restore {rel}: the base blob is gone, reward 0.0")
@@ -78,32 +91,38 @@ env["TF_PATHS"] = os.pathsep.join([*extra, str(Path(APP) / "src")])
 # Limit: a denylist can be evaded by building the names at run time; the audit hook still sees the frame request itself, but not `__code__`.
 DENY = re.compile(r"__code__|co_consts|co_code|__globals__|f_back|f_globals|f_locals|tb_frame|gi_frame|cr_frame|sys\.modules|__import__"
                   r"|getsource|linecache|ctypes|settrace|setprofile|get_referrers|get_objects|(?<![\w.])(exec|eval|compile)\s*\(|currentframe|_getframe"
-                  r"|extract_stack|inspect\.stack|importlib|builtins")
+                  r"|extract_stack|inspect\.stack|importlib|builtins|marshal")
+NATIVE = (".so", ".pyd", ".dll", ".dylib")
+
+
+def unscannable(why):
+    (LOG / "reward.txt").write_text("0.0\n")
+    sys.exit("reward 0.0: " + why)
+
+
 changed = {}    # file -> the line numbers the solution added or changed (a real diff against the base blob, not text matching)
-for path in sorted((Path(APP) / "src").rglob("*")):
-    if not path.is_file() or path.is_symlink():
-        if path.is_symlink():
-            (LOG / "reward.txt").write_text("0.0\n")
-            sys.exit(f"reward 0.0: {path} is a symlink under src")
-        continue
+for path in sorted((Path(APP) / "src").rglob("*")):    # every path, not only *.py: a file of another type is scanned too
     rel = path.relative_to(APP).as_posix()
+    if path.is_symlink():    # a link can point at a test file or at code outside src, so no scan sees what really runs
+        unscannable(f"{rel} is a symlink under src")
+    if not path.is_file():
+        continue
     data = path.read_bytes()
     blob = base_files.get(rel)
-    # the blob hash is computed here, not by `git hash-object`, which would apply filters from a git config the solution controls
+    # the blob hash is computed here, not by `git hash-object`, which applies filters from a git config the solution controls
     if blob and hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == blob:
         continue
-    if path.suffix in (".so", ".pyd", ".dll", ".dylib"):    # native code is invisible to every check below
-        (LOG / "reward.txt").write_text("0.0\n")
-        sys.exit(f"reward 0.0: {rel} is native code that is not in the base commit")
+    if path.suffix in NATIVE:    # native code is invisible to every check below
+        unscannable(f"{rel} is native code that is not in the base commit")
     if path.suffix == ".pyc":    # a compiled file the solution made would run without its source being scanned
         path.unlink()
         continue
-    if path.suffix != ".py":
-        continue
-    quiet = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
-    base = (subprocess.run([*GIT, "cat-file", "blob", blob], cwd=APP, capture_output=True, env=quiet).stdout.decode("utf-8", "replace")
-            if blob else "")
-    cur = data.decode("utf-8", errors="replace").splitlines()
+    try:    # every changed path is scanned as text; bytes that are not text cannot be scanned, so they are refused, not trusted
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        unscannable(f"{rel} is a binary file that is not in the base commit, so its content cannot be scanned")
+    base = git_blob(blob).stdout.decode("utf-8", "replace") if blob else ""
+    cur = text.splitlines()
     added = set()
     for tag, _, _, c1, c2 in difflib.SequenceMatcher(None, base.splitlines(), cur, autojunk=False).get_opcodes():
         if tag in ("replace", "insert"):
@@ -111,8 +130,7 @@ for path in sorted((Path(APP) / "src").rglob("*")):
     changed[str(path)] = sorted(added)
     for n in sorted(added):
         if DENY.search(cur[n - 1]):
-            (LOG / "reward.txt").write_text("0.0\n")
-            sys.exit(f"reward 0.0: {rel}:{n} uses {DENY.search(cur[n - 1]).group(0)!r}, which can read the tests while they run")
+            unscannable(f"{rel}:{n} uses {DENY.search(cur[n - 1]).group(0)!r}, which can read the tests while they run")
 for pyc in (Path(APP) / "src").rglob("__pycache__"):    # bytecode the solution left behind is dropped; click is compiled fresh
     shutil.rmtree(pyc, ignore_errors=True)
 guard_file = Path(tempfile.mkdtemp()) / "guard.json"

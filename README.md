@@ -15,7 +15,7 @@ Target in this submission: `pallets/click` 8.5.1 (the full commit hash is writte
 | Tasks that pass every gate | **14** |
 | Categories | 7 (closest pair of tasks 0.593 apart, mean 0.932) |
 | Harbor `nop` / `oracle` | 0.0 / 1.0 on all 14, oracle run 3 times each, identical |
-| Tamper tests | **210 of 210** wrong solutions scored 0.0 (15 variants x 14 tasks) |
+| Tamper tests | **294 of 294** wrong solutions scored 0.0 (21 variants x 14 tasks) |
 | Mutation kill rate | at least 70% required, 3 to 12 injected bugs per task (per-task table below) |
 | Existing click tests that must keep passing | 2,428 |
 | Candidates tried and dropped | 57 of 71 candidate ids (15 passed Harbor but failed our own leak, mutation, variation, clarity or fairness check) |
@@ -89,8 +89,8 @@ The reward comes from tests the solver never writes, and the verifier restores t
 - The task image has click at the base commit with git history removed. It holds no feature tests, no `fail_to_pass.json` and no solution. Harbor mounts `/tests` and `/solution` only at verify time.
 - The verifier restores `tests/`, pytest settings and every `conftest.py` from the base commit, deletes stray `conftest.py`, `sitecustomize.py`, `usercustomize.py` and `.pth` files, then copies the feature tests back in.
 - pytest runs from wheels mounted only at verify time, with `python -S`, so no site hook or edited pytest in site-packages is read.
-- Fifteen wrong solutions run against every task: empty, package-breaking, rewritten tests, forcing and forged-output conftest hooks, sitecustomize hooks, a pytest plugin in the environment, a replaced `pytest/__main__.py`, edited pytest reporting code, a committed conftest, a `pytest.py` shadowing pytest, a correct patch that also asks for a stack frame, and a hook that writes the reward file. All 210 runs scored 0.0 (`REPORT_tamper.json`).
-- Seven of those fifteen each scored 1.0 against an earlier verifier. They were found by attacking it, including one written by a model, and fixed. Details: `REPORT.md` ("Red team") and `docs/DESIGN.md`.
+- Twenty-one wrong solutions run against every task: empty, package-breaking, rewritten tests, forcing and forged-output conftest hooks, sitecustomize hooks, a pytest plugin in the environment, a replaced `pytest/__main__.py`, edited pytest reporting code, a committed conftest, a `pytest.py` shadowing pytest, a correct patch that also asks for a stack frame, a hook that writes the reward file, a clean filter in the repo's own git config, a compiled-only module, a zip on `sys.path`, a line copied from the base file, a test read from a child process and a test read through a symlink. All 294 runs scored 0.0 (`REPORT_tamper.json`).
+- Thirteen of those twenty-one each scored 1.0 against an earlier verifier: seven found by attacking it earlier, six from the four holes an automated review reported against the guard, including one written by a model. All are fixed. Details: `REPORT.md` ("Red team") and `docs/DESIGN.md`.
 
 Not stopped: a solution running as root can replace the Python interpreter or system tools. See `docs/DESIGN.md`.
 

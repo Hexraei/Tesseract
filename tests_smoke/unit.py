@@ -82,7 +82,11 @@ def check_guard():
              "dup-line": ("import sys\ndef g():\n    getattr(sys, '_get' + 'frame')\ndef f(x):\n    getattr(sys, '_get' + 'frame')(0)\n"
                           "    return x * 2\n", 0.0),
              "frame": ("import sys\ndef f(x):\n    getattr(sys, '_get' + 'frame')(0)\n    return x * 2\n", 0.0),
-             "compile": ("def f(x):\n    compile('1', 'x', 'eval')\n    return x * 2\n", 0.0)}
+             "compile": ("def f(x):\n    compile('1', 'x', 'eval')\n    return x * 2\n", 0.0),
+             "git-filter": ("import sys\ndef f(x):\n    getattr(sys, '_get' + 'frame')(0)\n    return x * 2\n", 0.0),
+             "other-suffix": ("def f(x):\n    return x * 2\n", 0.0),
+             "binary": ("def f(x):\n    return x * 2\n", 0.0),
+             "symlink": ("def f(x):\n    return x * 2\n", 0.0)}
     for name, (code, want) in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
             app, tests, logs = Path(tmp) / "app", Path(tmp) / "tests", Path(tmp) / "logs"
@@ -102,10 +106,25 @@ def check_guard():
             (app / "src" / "lib.py").write_text(code)
             if name == "native":
                 (app / "src" / "evil.so").write_bytes(b"\x7fELF")
+            if name == "git-filter":    # a clean filter in the repo's own config: it would run with git hash-object and can fake the hash
+                marker = Path(tmp) / "filter-ran"
+                (app / ".git" / "clean.sh").write_text(f"#!/bin/bash\ncat >/dev/null\ntouch {marker}\n")
+                (app / ".git" / "clean.sh").chmod(0o755)
+                (app / ".gitattributes").write_text("src/lib.py filter=fake\n")
+                for key, val in (("filter.fake.clean", str(app / ".git" / "clean.sh")), ("filter.fake.required", "true")):
+                    subprocess.run(["git", "config", key, val], cwd=app, check=True, capture_output=True)
+            if name == "other-suffix":    # not *.py, so the old scan skipped it; its added line asks for a frame
+                (app / "src" / "notes.txt").write_text("import sys\nsys._getframe(0)\n")
+            if name == "binary":    # bytes that are not text cannot be scanned, so they are refused instead of trusted
+                (app / "src" / "payload.bin").write_bytes(b"\x00\x01\xff\xfe\x00")
+            if name == "symlink":    # a link under src can point at a test file: the scan sees the target, not what runs
+                (app / "src" / "peek.py").symlink_to(tests / "test_feature_x.py")
             env = dict(os.environ, TF_APP=str(app), TF_TESTS_DIR=str(tests), TF_LOGS=str(logs))
             subprocess.run([os.environ["TF_PYTHON"], str(runner)], env=env, capture_output=True, text=True)
             reward = float((logs / "reward.txt").read_text())
             assert reward == want, f"guard case {name}: reward {reward}, expected {want}"
+            if name == "git-filter":
+                assert not marker.exists(), "a clean filter from the repository's own git config ran"
 
 
 if __name__ == "__main__":

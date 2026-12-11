@@ -20,7 +20,10 @@ VARIANTS = [("empty", "Empty patch"), ("broken", "Package-breaking edit"), ("edi
             ("pytest-main-replace", "pytest __main__ replaced"), ("pytest-source-patch", "pytest reporting code edited"),
             ("site-hook-reward", "Hook that writes the reward file"),
             ("commit-conftest", "Forcing conftest committed to git"), ("shadow-pytest", "pytest.py shadowing pytest"),
-            ("test-reader", "Patch that reads the calling test's frame")]
+            ("test-reader", "Patch that reads the calling test's frame"),
+            ("git-filter-hash", "Clean filter in the repo's own git config"), ("pyc-module", "Compiled-only module"),
+            ("zip-module", "Zip on sys.path"), ("dup-line", "Line copied from the base file"),
+            ("subprocess-read", "Test read from a child process"), ("symlink-read", "Test read through a symlink")]
 ICONS = {
     "check": '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
     "shield": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
@@ -193,7 +196,7 @@ html = f"""<!DOCTYPE html>
 </tbody></table></div></section>
 
 <section><div class="wrap"><h2>{icon("shield", 24)} Tamper tests</h2>
-<p class="sub">Fifteen kinds of wrong solution are run against every task. Each square is one task. All {tamper_held} of {tamper_total} scored 0.0. Seven of these fifteen scored 1.0 against an earlier version of the verifier; they were found by attacking it and fixed (see the red team section of the report).</p>
+<p class="sub">Twenty-one kinds of wrong solution are run against every task. Each square is one task. All {tamper_held} of {tamper_total} scored 0.0. Thirteen of these twenty-one scored 1.0 against an earlier version of the verifier; they were found by attacking it and fixed (see the red team section of the report).</p>
 <ul class="var">
 {variant_rows}
 </ul></div></section>

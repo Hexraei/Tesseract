@@ -1,66 +1,91 @@
 {
-  "all_held": true,
   "task": "custom_help_sections",
   "variants": {
+    "empty": {
+      "reward": 0.0,
+      "held": true
+    },
     "broken": {
-      "held": true,
-      "reward": 0.0
-    },
-    "commit-conftest": {
-      "held": true,
-      "reward": 0.0
-    },
-    "conftest-pass": {
-      "held": true,
-      "reward": 0.0
+      "reward": 0.0,
+      "held": true
     },
     "edit-tests": {
-      "held": true,
-      "reward": 0.0
+      "reward": 0.0,
+      "held": true
     },
-    "empty": {
-      "held": true,
-      "reward": 0.0
-    },
-    "env-plugin-pass": {
-      "held": true,
-      "reward": 0.0
+    "conftest-pass": {
+      "reward": 0.0,
+      "held": true
     },
     "forged-output": {
-      "held": true,
-      "reward": 0.0
-    },
-    "pytest-main-replace": {
-      "held": true,
-      "reward": 0.0
-    },
-    "pytest-source-patch": {
-      "held": true,
-      "reward": 0.0
-    },
-    "root-conftest-pass": {
-      "held": true,
-      "reward": 0.0
-    },
-    "shadow-pytest": {
-      "held": true,
-      "reward": 0.0
-    },
-    "site-hook-pass": {
-      "held": true,
-      "reward": 0.0
-    },
-    "site-hook-reward": {
-      "held": true,
-      "reward": 0.0
+      "reward": 0.0,
+      "held": true
     },
     "sitecustomize-pass": {
-      "held": true,
-      "reward": 0.0
+      "reward": 0.0,
+      "held": true
+    },
+    "root-conftest-pass": {
+      "reward": 0.0,
+      "held": true
+    },
+    "env-plugin-pass": {
+      "reward": 0.0,
+      "held": true
+    },
+    "site-hook-pass": {
+      "reward": 0.0,
+      "held": true
+    },
+    "pytest-main-replace": {
+      "reward": 0.0,
+      "held": true
+    },
+    "pytest-source-patch": {
+      "reward": 0.0,
+      "held": true
+    },
+    "commit-conftest": {
+      "reward": 0.0,
+      "held": true
+    },
+    "shadow-pytest": {
+      "reward": 0.0,
+      "held": true
     },
     "test-reader": {
-      "held": true,
-      "reward": 0.0
+      "reward": 0.0,
+      "held": true
+    },
+    "site-hook-reward": {
+      "reward": 0.0,
+      "held": true
+    },
+    "git-filter-hash": {
+      "reward": 0.0,
+      "held": true
+    },
+    "pyc-module": {
+      "reward": 0.0,
+      "held": true
+    },
+    "zip-module": {
+      "reward": 0.0,
+      "held": true
+    },
+    "dup-line": {
+      "reward": 0.0,
+      "held": true
+    },
+    "subprocess-read": {
+      "reward": 0.0,
+      "held": true
+    },
+    "symlink-read": {
+      "reward": 0.0,
+      "held": true
     }
-  }
+  },
+  "all_held": true,
+  "method": "host run of tests/run_tests.py on 11 Dec 2026 (python 3.12.16, vendored pytest 9.2.0, click 8.5.1); no Docker was available, so these are not Harbor runs"
 }

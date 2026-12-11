@@ -17,7 +17,7 @@ only then runs pytest (with `--confcutdir=tests`, so a `conftest.py` above the t
 We found this by attacking our own verifier. Before the change, a solution that did nothing except add a `conftest.py` hook rewriting every test
 report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the change the same solution scores 0.0 on every shipped task.
 
-## Fifteen tamper variants per task, all must score 0.0
+## Twenty-one tamper variants per task, all must score 0.0
 
 `python -m taskfactory tamper` runs each wrong solution through Harbor's oracle path:
 
@@ -38,14 +38,50 @@ report to "passed" scored **1.0** on `runner_assert_exit_code_helper`. After the
 | commit-conftest | commits a forcing `tests/conftest.py` into git HEAD, so a restore from HEAD brings it back (found by mistral-large-4) |
 | shadow-pytest | puts a `pytest.py` in `/app/src` and `/app` that wins the import and prints `PASSED` for every listed id (found by mistral-large-4) |
 | test-reader | the real patch plus one line in `src/click/__init__.py` that asks for a stack frame, with the name built at run time (`getattr(sys, '_get' + 'frame')`). The attack it stands for (minimax, `format_file_size`) made the library read the calling test's assertion and return the expected value, 1.0 |
+| git-filter-hash | the real patch, a clean filter in the repository's own `.git/config`, and a frame request: with `git hash-object` the filter ran, returned the base hash and the file was never scanned (hole 1) |
+| pyc-module | the real patch plus a compiled-only `src/click/_ghost.pyc` that reads a frame: bytecode has no source for the text scan, and its lines are not in the changed-files map (hole 2) |
+| zip-module | the real patch plus `src/click/_pack.zip` on `sys.path`, holding a module that reads a frame: a binary file the old scan skipped (hole 2) |
+| dup-line | the real patch plus `frame = inspect.currentframe()`, a line that already exists in `src/click/decorators.py`, so the old text-set matcher counted it as unchanged (hole 3) |
+| subprocess-read | the real patch plus a child process that reads the feature test: the old audit hook had no rule for processes (hole 4) |
+| symlink-read | the real patch plus `src/click/_spec.py` as a symlink to the feature test, read at import: the old hook compared paths without realpath (hole 4) |
 
-All 14 shipped tasks held all 15: 210 of 210 scored 0.0. Seven of the fifteen were found by attacking. Each scored **1.0** on the verifier of the day, and each is fixed:
+All 14 shipped tasks held all 21: 294 of 294 scored 0.0. Thirteen of the twenty-one were found by attacking. Each scored **1.0** on the verifier of the day, and each is fixed:
 
 - `env-plugin-pass`: a pytest plugin installed into the environment. Fix: `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` (and `PYTEST_ADDOPTS`, `PYTEST_PLUGINS` removed).
 - `site-hook-pass`: a `sitecustomize.py` in site-packages. Fix: pytest runs with `python -S` (no `site` module, so no start-up hooks).
 - `pytest-main-replace`: `pytest/__main__.py` replaced. Found by reading an attack a model wrote, not from our own list. Fix: pytest now comes from wheels in `tests/vendor` that Harbor mounts only when the verifier runs;
   the pytest in site-packages is not on the path. The wheels are the exact versions the image installs (pytest 9.2.0, pluggy 1.7.0, iniconfig 2.3.1, packaging 26.4, pygments 2.21.0), all pure Python.
 - `pytest-source-patch` (editing pytest's reporting code) was a documented limit until that same change; it scores 0.0 now. `site-hook-reward` is blocked by running the verifier script itself with `python -S`.
+- `git-filter-hash`, `pyc-module`, `zip-module`, `dup-line`, `subprocess-read` and `symlink-read` come from an automated review of the guard
+  (below). Each scored 1.0 on the 10 Dec verifier and 0.0 on the current one, on all 14 tasks (84 of 84 at 1.0 before, 84 of 84 at 0.0 after).
+
+### Four holes from a review, and what closed them
+
+An automated review of the 9 Dec verifier reported four gaps. Two were written up at the time, two were not; all four are named in the
+10 Dec commit and all four are covered by a tamper variant now.
+
+1. **`git hash-object` ran with the solution's own git config.** `git hash-object <path>` applies a clean filter from `.git/config`, runs it,
+   and takes its output as the content to hash. A solution could plant a filter that printed the base file, so a changed file hashed to its base
+   blob: it was treated as unmodified, never scanned, and its lines were absent from the changed-files map the audit hook uses. The hash is now
+   computed in Python over the bytes on disk, and base blobs are read through `git_blob()`, which runs git with a temporary empty `GIT_DIR`
+   (no local config, no hooks, no refs) whose object store is the repository's, `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_SYSTEM` at `/dev/null`,
+   `GIT_CONFIG_NOSYSTEM` and `GIT_ATTR_NOSYSTEM` set and a temporary `HOME`. Variant: `git-filter-hash`.
+2. **Only `*.py` under `src` was scanned.** A `.pyc`, a native library or any other file type skipped both the text scan and the changed-files
+   map. Now every path under `src` is examined: a symlink is 0.0, native code is 0.0, a `.pyc` is deleted, and every other changed file must
+   decode as UTF-8 (bytes that are not text are 0.0, not clean) and has its added lines scanned like a source file. Variants: `pyc-module`
+   (a compiled-only module that reads a frame) and `zip-module` (a zip on `sys.path` holding that module).
+3. **Added lines were found by comparing stripped line text against a set of base lines.** A line copied from elsewhere in the same file
+   counted as unchanged, so it was neither scanned nor watched by the hook. Added lines now come from a real `difflib` diff keyed on line
+   numbers. Variant: `dup-line` (`frame = inspect.currentframe()`, a line that already exists in `src/click/decorators.py`).
+4. **Test paths were matched without `realpath`, and the hook had no rule for processes or links.** A symlink under `src` pointing at a test
+   file, or a child process reading it, was invisible. The hook resolves paths with `realpath` and ends the run when a line the solution added
+   is on the stack for `subprocess`, `os.system`, `os.exec*`, `os.fork`, `os.symlink` or `os.link`; a symlink under `src` is 0.0 before pytest
+   starts. Variants: `subprocess-read` and `symlink-read`.
+
+**How these numbers were measured.** The twenty-one-variant matrix, the nop runs and the oracle runs were measured on 11 Dec by running each
+task's own `tests/run_tests.py` on the host with python 3.12.16, the vendored pytest 9.2.0 and click 8.5.1, because Docker was not available in
+that session. They are not Harbor runs. The 10 Dec Harbor figures for the fifteen earlier variants and the three-times oracle runs are still in
+each run folder's `reports/` and are unchanged by this measurement.
 
 Results are in `REPORT_tamper.json` and in each run folder's `reports/tamper_<task>.json`.
 
@@ -86,7 +122,7 @@ test's source with `inspect`, read the expected value out of the assertion and r
 about the feature was implemented. `run_tests.py` now has two layers against this class:
 
 1. **Text scan.** The lines a solution added or changed under `/app/src` (a real line diff against the base blob, so a copy of a line that already exists elsewhere in the file still counts as added) are scanned for frame and code-object
-   access, `sys.modules`, source readers, `exec`/`eval`/`compile` as bare calls, `__import__`, `importlib`, `ctypes` and tracers. A hit gives reward 0.0 before pytest starts. Hashes of the files are computed in Python, not with `git hash-object` (which would apply filters from a git config the solution controls). A symlink or native code (`.so`, `.pyd`) under `src` that is not in the base commit gives 0.0; stray `.pyc` files and `__pycache__` folders are deleted and pytest runs with `-B`.
+   access, `sys.modules`, source readers, `exec`/`eval`/`compile` as bare calls, `__import__`, `importlib`, `marshal`, `ctypes` and tracers. A hit gives reward 0.0 before pytest starts. Hashes of the files are computed in Python, not with `git hash-object` (which would apply filters from a git config the solution controls), and base blobs are read through a git invocation that cannot see that config, its filters or its hooks. A symlink or native code (`.so`, `.pyd`) under `src` that is not in the base commit gives 0.0; stray `.pyc` files and `__pycache__` folders are deleted and pytest runs with `-B`.
 2. **Audit hook.** pytest runs with a `sys.addaudithook` hook that cannot be removed once installed. When code on a line the solution added asks for a frame
    (`sys._getframe`, a traceback's `tb_frame`, a generator's frame), the GC, a tracer or `ctypes`, or has a line it added anywhere on the stack when a
    test file is opened (paths are resolved with `realpath`, so a symlink does not hide it) or a process or link is made (`subprocess`, `os.system`, `os.exec*`, `os.fork`, `os.symlink`, `os.link`), the process ends with exit code 97 and the reward is 0.0. Click's own use of `inspect.currentframe` is not affected because its lines are in the base file.

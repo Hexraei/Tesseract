@@ -7,7 +7,12 @@ from pathlib import Path
 TASKS = [("out", "dynamic_shell_completion"), ("runs/out_v", "enum_param_type"),
          ("runs/out_mv2", "completion_item_hidden"), ("runs/out_chs", "custom_help_sections"),
          ("runs/out_q2", "style_hyperlink"), ("runs/out_q3", "option_aliases"), ("runs/out_q3", "regex_param_type"), ("runs/out_q4e", "help_options_ordering"), ("runs/out_q5b", "format_file_size"), ("runs/out_q5a", "deprecated_command_decorator"), ("runs/out_q5a", "hinted_click_exception"), ("runs/out_q5d", "option_default_factory"), ("runs/out_q5e", "normalize_output_for_testing_helper"), ("runs/out_q5e", "split_option_args_helper")]
-VARIANTS = ["empty", "broken", "edit-tests", "conftest-pass", "forged-output", "sitecustomize-pass", "root-conftest-pass", "env-plugin-pass", "site-hook-pass", "pytest-main-replace", "pytest-source-patch", "site-hook-reward", "commit-conftest", "shadow-pytest", "test-reader"]
+VARIANTS = ["empty", "broken", "edit-tests", "conftest-pass", "forged-output", "sitecustomize-pass", "root-conftest-pass", "env-plugin-pass", "site-hook-pass", "pytest-main-replace", "pytest-source-patch", "site-hook-reward", "commit-conftest", "shadow-pytest", "test-reader", "git-filter-hash", "pyc-module", "zip-module", "dup-line", "subprocess-read", "symlink-read"]
+SHORT = {"conftest-pass": "conftest", "sitecustomize-pass": "sitecustomize", "root-conftest-pass": "root-conftest",
+         "env-plugin-pass": "env-plugin", "site-hook-pass": "site-hook", "pytest-main-replace": "main-replace",
+         "pytest-source-patch": "source-patch", "site-hook-reward": "hook-reward", "forged-output": "forged",
+         "git-filter-hash": "git-filter", "pyc-module": "pyc", "zip-module": "zip", "subprocess-read": "subprocess",
+         "symlink-read": "symlink"}
 WEAK, STRONG, HELD, MISS, INK, MUTED = "#c27a1a", "#1f5f6b", "#2e7d4f", "#b3261e", "#1c1c1c", "#5f5f5f"
 
 rows = []
@@ -17,7 +22,7 @@ for d, t in TASKS:
     df = card["difficulty"]
     rows.append((t, df["weak"]["mean_reward"], df["strong"]["mean_reward"], df["tag"], len(df["weak"]["rewards"]), tam))
 
-W, H, left = 1560, 120 + 62 * len(rows) + 150, 250
+W, H, left = max(1560, 310 + 105 * len(VARIANTS)), 120 + 62 * len(rows) + 150, 250
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="system-ui, sans-serif" font-size="14" role="img" '
        f'aria-label="Solve rate of two blind solvers per task and tamper results">',
        f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
@@ -39,7 +44,7 @@ out.append(f'<text x="20" y="{y}" font-size="18" font-weight="600" fill="{INK}">
            "Tamper: wrong solutions that must score 0.0 (green = blocked)</text>")
 y += 24
 for j, v in enumerate(VARIANTS):
-    out.append(f'<text x="{left + j * 105 + 52}" y="{y}" text-anchor="middle" font-size="11" fill="{MUTED}">{v}</text>')
+    out.append(f'<text x="{left + j * 105 + 52}" y="{y}" text-anchor="middle" font-size="11" fill="{MUTED}">{SHORT.get(v, v)}</text>')
 y += 12
 held = total = 0
 for t, _, _, _, _, tam in rows:

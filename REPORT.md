@@ -70,8 +70,9 @@ Weak solver = minimax-m3.1-flash, strong = nemotron-3-ultra; mean reward over 3 
 excerpt. Tag: weak passes half the runs = easy; else strong passes half = medium; else hard. Three runs is a small sample. Some 0.0 runs are solver
 slips (edits that did not apply, or click left unable to import; see `notes` in each report card), so a 0.0 does not always mean an unclear
 instruction; `runner_assert_exit_code_helper` fails mostly on edit format. `option_aliases`: all three weak runs broke the `test_abort_interrupt` tests (counted as regressions).
-Tamper: fifteen wrong solutions per task (empty, package-breaking, test-rewriting, a forcing conftest hook, forged PASSED output, a sitecustomize hook, a root-level conftest hook,
-a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a committed conftest, a `pytest.py` shadowing pytest, a correct patch that also asks for a stack frame, a hook that writes the reward file); all 210 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
+Tamper: twenty-one wrong solutions per task (empty, package-breaking, test-rewriting, a forcing conftest hook, forged PASSED output, a sitecustomize hook, a root-level conftest hook,
+a pytest plugin installed into the environment, a sitecustomize hook written into site-packages, pytest's `__main__` replaced, pytest's reporting code edited, a committed conftest, a `pytest.py` shadowing pytest, a correct patch that also asks for a stack frame, a hook that writes the reward file,
+a clean filter in the repo's own git config, a compiled-only module, a zip on `sys.path`, a line copied from the base file, a test read from a child process, a test read through a symlink); all 294 scored 0.0 (`docs/DESIGN.md`, `REPORT_tamper.json`).
 `option_default_factory` has only 3 mutants (3 of 3 caught): a small sample, so its 100% kill rate says little.
 
 ## Passed Harbor, rejected by our own gates (not counted)
