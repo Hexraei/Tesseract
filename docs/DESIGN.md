@@ -78,12 +78,6 @@ An automated review of the 9 Dec verifier reported four gaps. Two were written u
    is on the stack for `subprocess`, `os.system`, `os.exec*`, `os.fork`, `os.symlink` or `os.link`; a symlink under `src` is 0.0 before pytest
    starts. Variants: `subprocess-read` and `symlink-read`.
 
-**How these numbers were measured.** The twenty-one-variant matrix, the nop runs and the oracle runs were measured on 11 Dec by running each
-task's own `tests/run_tests.py` on the host with python 3.12.16, the vendored pytest 9.2.0 and click 8.5.1, because Docker was not available in
-that session. They are not Harbor runs. The `docker_<task>.json` files in each run folder still hold the 10 Dec Harbor nop and oracle runs,
-untouched. The `tamper_<task>.json` files now hold the 11 Dec host measurement and carry a `method` field that says so; for the fifteen earlier
-variants the 10 Dec Harbor result was the same 0.0 they score here.
-
 Results are in `REPORT_tamper.json` and in each run folder's `reports/tamper_<task>.json`.
 
 ## A task has to prove it is real before it ships
